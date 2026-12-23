@@ -244,7 +244,7 @@ const P=[mk('boy',0,4.72,2.12,.15),mk('man',1,5.5,2.10,0),mk('girl',2,5.02,2.0,.
 const JUMP={T:.74,H:.74},SLIDE={T:.82};
 let V=SPEED,Vt=SPEED,shake=0;                       // V: anlık hız, Vt: hedef hız
 // ---- hareket motoru: tek giriş noktası do(oyuncu, hareket)
-function act(p,a){
+function act(p,a){if(hold)return;
  if(a=='left'||a=='right'){const l=p.lane+(a=='left'?-1:1);if(l<0||l>2){p.vlat+=(a=='left'?-1:1)*1.6;return}if(mode=='play'&&P.some(q=>q!=p&&q.lane==l&&Math.abs(q.X-p.X)<.95)){bump(p,l);return}p.lane=l;return}
  if(p.hit>.25)return;
  if(a=='jump'){if(p.act=='jump'){if(p.at>JUMP.T*.6)p.buf='jump';return}p.act='jump';p.at=0;push(p);aim(p);if(p==ME)SFX.jump();puffAt(p,3)}
@@ -316,7 +316,7 @@ function pickups(t){if(mode=='menu')return;const all=[];
  for(const o of all){if(o.gone||o.wait)continue;const d=o.s-S;if(d<.9||d>78)continue;const f=Math.min(1,(78-d)/24),a=itemPos(o),b=at(LANES[o.lane],d,.012),n=o.n=='boost'?'bolt':o.n;
   add('atlas',UVA.shade,b[0]-.05,b[1],b[2],o.air?.5:.62,o.air?.34:.44,{flat:1,k:.3,c:[1,1,1,(o.air?.3:.42)*f]});
   if(o.n=='boost'||o.gift){const w=1.35+.14*Math.sin(t*6);add('atlas',UVA.glow,a[0],a[1]+.28,a[2]+.02,w,w,{mid:1,c:[1,.93,.45,f]});add('atlas',UVA.spark,a[0]+.3*Math.cos(t*3),a[1]+.3+.3*Math.sin(t*3),a[2]-.02,.26,.26,{mid:1,c:[1,1,1,f]})}
-  prop(n,a[0],a[1],a[2],n=='banana'?.42:n[0]=='c'?.52:.62,{r:o.air&&n[0]!='c'?.12*Math.sin(t*2+o.s):0,c:[1,1,1,f]})}
+  prop(n,a[0],a[1],a[2],n=='banana'?.42:n[0]=='c'?.52:n[0]=='b'&&n!='bolt'?.74:.62,{r:o.air&&n[0]!='c'?.12*Math.sin(t*2+o.s):0,c:[1,1,1,f]})}
  if(mode!='play')return;
  vis=all;
  for(const o of all)if(o.gift&&!o.gone&&!o.wait&&o.n!='boost'&&o.s-S<ME.d-.7){o.gone=true;const q=spot(16);q.n=o.n;q.gift=1;q.air=false}
@@ -489,28 +489,28 @@ const SFX=(()=>{let ac,out,mus,lp,on=true,last=0,combo=0,nb,MG=.8;const F0=523.2
 // need: kaçlı eşleşme, br: kırılmaz tuğla, t: süre (sn), don: yuvarlanan donut oranı, all: 3 şeridi kapatan çit oranı, ban: muz sıklığı, riv: rakip hızı, lost: kaybetme mesafesi
 const KIND={u:{n:'grape',f:'cp',bear:'bpur'},c:{n:'straw',f:'cr',bear:'bred'},m:{n:'mango',f:'cy',bear:'borg'},l:{n:'leaf',f:'cg',bear:'bgrn'}};
 const RAW=[
- {g:{u:1,c:1},y:1,fruit:1,v:4.4,gap:14},
- {g:{c:2},v:4.5,gap:14,tip:'3 çilek = 1 haribo'},
- {g:{u:1,c:2},v:4.6,gap:13.5},
- {g:{u:1,c:1,m:1},v:4.7,gap:13.5,t:120,tip:'Süreye karşı!'},
- {g:{u:2,c:2},v:4.8,gap:13},
- {g:{m:2,c:2},v:4.9,gap:13,don:.35,tip:'Yuvarlanan donuta dikkat!'},
- {g:{u:2,c:1,m:1},v:5,gap:13,don:.3,t:120},
- {g:{c:2,m:3},v:5,gap:12.5,don:.3,br:3,tip:'Çikolata tuğlalar kırılmaz'},
- {g:{u:2,c:1,m:1},v:5.1,gap:12.5,don:.3,br:3,t:120},
- {g:{u:2,c:2,m:2},v:5.2,gap:12.5,don:.35,br:4,ban:1},
- {g:{l:2,c:2},v:5.3,gap:12.5,don:.3,c4:1,tip:'Yeni renk: yeşil'},
- {g:{l:2,c:1,m:2},v:5.4,gap:12,don:.3,c4:1,t:150},
- {g:{l:3,u:2},v:5.5,gap:12,don:.35,c4:1,br:4,ban:1},
- {g:{u:1,c:2,m:1,l:2},v:5.6,gap:12,don:.35,c4:1,br:3,t:150},
- {g:{c:3,l:2,u:2},v:5.7,gap:11.5,don:.4,c4:1,br:5,ban:1},
- {g:{u:2,c:2},v:5.6,gap:12,don:.35,need:4,tip:"Artık 4'lü eşleştir!"},
- {g:{u:2,c:1,m:2},v:5.8,gap:11.5,don:.4,need:4,t:150},
- {g:{c:3,l:2,m:3},v:6,gap:11.5,don:.4,c4:1,br:4,ban:1},
- {g:{u:2,c:2,m:1},v:6.1,gap:11,don:.4,need:4,br:4,t:150},
- {g:{u:2,c:2,m:2,l:2},v:6.3,gap:11,don:.45,need:4,c4:1,br:4,ban:1,t:180,tip:'Büyük final!'}];
-const LEVELS=RAW.map((r,i)=>{const goals=Object.entries(r.g).map(([k,b])=>({...KIND[k],k,b,ic:r.fruit?KIND[k].n:KIND[k].bear})),chain={};for(const k in KIND){const q=KIND[k];chain[q.f]=r.g[k]?q.n:'boost'}
- return{id:i+1,goals,chain,cubes:r.c4?['cp','cr','cy','cg']:['cp','cr','cy'],need:r.need||3,y:r.y||3,v:r.v,gap:r.gap,t:r.t||0,don:r.don||0,all:Math.min(.5,.14+i*.02),ban:r.ban||0,br:r.br||0,riv:.985+i*.004,lost:80-i,tip:r.tip||'',th:Math.floor(i/5)}});
+ {g:{u:1,c:1},y:1,fruit:1,v:4.4,gap:14,tip:"3 küpü yan yana getir, meyve yola çıksın. Meyveyi topla, 3'ünü patlat!"},
+ {g:{c:2},v:4.5,gap:14,tip:"Meyveler bitti, sıra haribolarda!"},
+ {g:{u:1,c:2},v:4.6,gap:13.5,tip:"Bu turda iki ayrı renk haribo var!"},
+ {g:{u:1,c:1,m:1},v:4.7,gap:13.5,t:150,tip:"Bu turda zaman da seninle yarışıyor!"},
+ {g:{u:2,c:2},v:4.8,gap:13,tip:"Hedef büyüdü: tam 4 haribo!"},
+ {g:{m:2,c:2},v:4.9,gap:13,don:.35,tip:"Donutlar yuvarlanıyor, üstlerinden atla!"},
+ {g:{u:2,c:1,m:1},v:5,gap:13,don:.3,t:180,tip:"Hem donutlar hem saat peşinde!"},
+ {g:{c:2,m:2},v:5,gap:12.5,don:.3,br:3,tip:"Gridde kırılmaz çikolata tuğlalar var, etraflarından dolan!"},
+ {g:{u:1,c:1,m:1},v:5.1,gap:12.5,don:.3,br:3,t:150,tip:"Tuğlalar yolunu kesiyor, saat de işliyor!"},
+ {g:{u:2,c:1,m:2},v:5.2,gap:12.5,don:.35,br:4,ban:1,tip:"Yola daha çok muz döküldü, basarsan yavaşlarsın!"},
+ {g:{l:2,c:2},v:5.3,gap:12.5,don:.3,c4:1,tip:"Yeni bir renk geldi: yeşil küpler!"},
+ {g:{l:1,c:1,m:1},v:5.4,gap:12,don:.3,c4:1,t:170,tip:"Dört renk küp var, süre de kısıtlı!"},
+ {g:{l:2,u:2},v:5.5,gap:12,don:.35,c4:1,br:4,ban:1,tip:"Muz, tuğla ve donut aynı turda!"},
+ {g:{u:1,c:1,m:1,l:1},v:5.6,gap:12,don:.35,c4:1,br:3,t:210,tip:"Dört renkten birer haribo, süre bitmeden!"},
+ {g:{c:2,l:2,u:1},v:5.7,gap:11.5,don:.4,c4:1,br:5,ban:1,tip:"Grid daraldı: bu kez 5 tuğla var!"},
+ {g:{u:2,c:2},v:5.6,gap:12,don:.35,need:4,tip:"3 küp artık yetmez, 4 küpü yan yana getir!"},
+ {g:{u:1,c:1,m:1},v:5.8,gap:11.5,don:.4,need:4,t:200,tip:"4 küp kuralı sürüyor, bu kez zamana karşı!"},
+ {g:{c:2,l:2,m:2},v:6,gap:11.5,don:.4,c4:1,br:4,ban:1,tip:"3 küp yine yeter ama yol çok hızlandı!"},
+ {g:{u:1,c:1,m:1},v:6.1,gap:11,don:.4,need:4,br:4,t:210,tip:"4 küp, tuğlalar ve saat: üçü birden!"},
+ {g:{u:1,c:1,m:1,l:1},v:6.3,gap:11,don:.45,need:4,c4:1,br:4,ban:1,t:270,tip:"Büyük final: ne gördüysen hepsi burada!"}];
+const LEVELS=RAW.map((r,i)=>{const ob=k=>r.fruit?KIND[k].n:KIND[k].bear,goals=Object.entries(r.g).map(([k,b])=>({...KIND[k],n:ob(k),k,b,ic:ob(k)})),chain={};for(const k in KIND){const q=KIND[k];chain[q.f]=r.g[k]?ob(k):'boost'}
+ return{id:i+1,goals,chain,cubes:r.c4?['cp','cr','cy','cg']:['cp','cr','cy'],need:r.need||3,v:r.v,gap:r.gap,t:r.t||0,don:r.don||0,all:Math.min(.5,.14+i*.02),ban:r.ban||0,br:r.br||0,riv:.985+i*.004,lost:80-i,tip:r.tip||'',th:Math.floor(i/5)}});
 let LV=0,G=LEVELS[0],tl=0,tsec=0;
 const save={get:()=>{try{return JSON.parse(localStorage.getItem('bb_lv')||'{}')}catch(e){return MEM}},set:o=>{MEM=o;try{localStorage.setItem('bb_lv',JSON.stringify(o))}catch(e){}}};let MEM={};
 function setLevel(i){LV=Math.max(0,Math.min(LEVELS.length-1,i));G=LEVELS[LV];GAP=G.gap;theme(G.th)}
@@ -523,7 +523,7 @@ function paintMap(){const d=save.get();let h='';const T=['Şeker Diyarı','Çiko
 const COLS=9,ROWN=4,N=COLS*ROWN;
 let mode='menu',seed=1,goal={},drag=null,swaps=0,idle=0,handT=0,hintP=null,bonusV=0,taught={},gridTouch=null;
 const unlocked=new Set(),cells=new Array(N).fill(null),fl=[],fxp=[],says=[],rings=[],ghosts=[];
-const PCOL={cp:['#b06be0','#8f45cf','#e2b8ff'],grape:['#b06be0','#7a35c0','#e2b8ff'],cr:['#ff5a4d','#e23a3a','#ffc0b0'],straw:['#ff5a4d','#e23a3a','#ffd0c0'],cy:['#ffb31f','#ff8f1f','#ffe9a0'],mango:['#ffb31f','#ffd23f','#ffe9a0'],cg:['#4fd06a','#1f9d48','#c9f7cf'],leaf:['#4fd06a','#1f9d48','#c9f7cf'],bolt:['#ffd23f','#25c46b','#fff']};
+const PCOL={cp:['#b06be0','#8f45cf','#e2b8ff'],grape:['#b06be0','#7a35c0','#e2b8ff'],cr:['#ff5a4d','#e23a3a','#ffc0b0'],straw:['#ff5a4d','#e23a3a','#ffd0c0'],cy:['#ffb31f','#ff8f1f','#ffe9a0'],mango:['#ffb31f','#ffd23f','#ffe9a0'],cg:['#4fd06a','#1f9d48','#c9f7cf'],leaf:['#4fd06a','#1f9d48','#c9f7cf'],bolt:['#ffd23f','#25c46b','#fff']};Object.assign(PCOL,{bpur:PCOL.grape,bred:PCOL.straw,borg:PCOL.mango,bgrn:PCOL.leaf});
 const fx=$('fx'),g2=fx.getContext('2d'),tray=$('tray');let W=0,H=0,C=40,GP=3,X0=0,Y0=0,DPR=1;const spC={};
 function toScreen(p){const y=p[1]-CAM_H,c=Math.cos(PITCH),n=Math.sin(PITCH),yc=y*c+p[2]*n,w=p[2]*c-y*n;return[W*(.5+.5*p[0]*F*zm/asp/w),H*(.5-.5*yc*F*zm/w),H*.5*F*zm/w]}
 function layout(){const r=$('stage').getBoundingClientRect();if(r.width==W&&r.height==H)return;W=r.width;H=r.height;DPR=Math.min(2,devicePixelRatio||1);fx.width=W*DPR;fx.height=H*DPR;for(const k in spC)delete spC[k];
@@ -563,33 +563,36 @@ function score(n,k){SFX.goal();const q=G.goals.find(q=>q.n==n);if(!q||mode!='pla
 const refresh=()=>{for(const[k,o]of items)if(o.s-S>30&&!o.gift&&!o.wait)items.delete(k)};
 // grid doluyken bir satır iner; tuğlalar yerinde kalır, objeler onların üzerinden atlar
 const below=i=>{for(i+=COLS;i<N&&cells[i]?.fix;)i+=COLS;return i<N?i:-1};
-function pushRow(){const dn=new Map();for(let i=0;i<N;i++)if(!cells[i]?.fix)dn.set(i,below(i));const old=cells.slice();for(const i of dn.keys())cells[i]=null;for(const[i,j]of dn){const o=old[i];if(!o)continue;if(j<0)ghosts.push({...o,l:.45});else cells[j]=o}
- if(drag){const j=dn.get(drag.i);if(j==null||j<0)drag=null;else{drag.i=j;drag.mv=new Set([...drag.mv].map(i=>dn.get(i)).filter(i=>i>=0))}}}
+function pushRow(){const dn=new Map(),keep=[];for(let i=0;i<N;i++)if(!cells[i]?.fix)dn.set(i,below(i));const old=cells.slice();for(const i of dn.keys())cells[i]=null;for(const[i,j]of dn){const o=old[i];if(!o)continue;if(j<0)(G.goals.some(q=>q.n==o.n)?keep:ghosts).push(o);else cells[j]=o}for(const o of keep){const i=cells.indexOf(null);if(i>=0)cells[i]=o}for(const o of ghosts)o.l??=.45;
+ if(drag){const j=dn.get(drag.i);if(j==null||j<0)drag=null;else drag.i=j}}
 function find(){const hit=new Set(),runs=[];const scan=(st,dx,n)=>{for(let k=0;k<n;){const o=cells[st+k*dx];let e=k+1;while(o&&!o.fix&&e<n&&cells[st+e*dx]&&cells[st+e*dx].n==o.n)e++;if(o&&!o.fix&&e-k>=need(o.n)){const r=[];for(let q=k;q<e;q++){hit.add(st+q*dx);r.push(st+q*dx)}runs.push(r)}k=e}};
  for(let y=0;y<ROWN;y++)scan(y*COLS,1,COLS);for(let x=0;x<COLS;x++)scan(x,COLS,ROWN);return{hit,runs}}
 // sadece oyuncunun oynattığı objelerin (mv) içinde olduğu diziler patlar
-function match(mv){const runs=find().runs.filter(r=>r.some(i=>mv.includes(i))),hit=new Set(runs.flat());if(!runs.length)return false;const seen=new Set();
+function match(mv){const runs=find().runs.filter(r=>r.some(i=>mv.includes(i))),hit=new Set(runs.flat());if(!runs.length)return false;
  for(const r of runs){const n=cells[r[0]].n;let mx=0,my=0;for(const i of r){const p=cellXY(i);mx+=p[0]/r.length;my+=p[1]/r.length}
-  if(G.goals.some(q=>q.n==n))fl.push({n,sp:G.goals.find(q=>q.n==n).ic,x:mx,y:my,k0:1.9,u:-.15,tr:[],to:'goal'});SFX.pop(!G.chain[n]);rings.push({x:mx,y:my,l:.5,c:PCOL[n]?.[0]||'#fff',w:r.length});if(!seen.has(n)){seen.add(n);taught[G.chain[n]?'c':'f']=1;const q=G.chain[n];if(q)gift(q,mx,my)}}
+  if(G.goals.some(q=>q.n==n))fl.push({n,sp:G.goals.find(q=>q.n==n).ic,x:mx,y:my,k0:1.9,u:-.15,tr:[],to:'goal'});SFX.pop(!G.chain[n]);rings.push({x:mx,y:my,l:.5,c:PCOL[n]?.[0]||'#fff',w:r.length});taught[G.chain[n]?'c':'f']=1;if(G.chain[n])gift(G.chain[n],mx,my)}
  for(const i of hit){const p=cellXY(i),c=PCOL[cells[i].n]||['#fff'];boom(p[0],p[1],c,13);cells[i]=null}
  if(drag&&hit.has(drag.i))drag=null;hintP=null;idle=0;return true}
 function boom(x,y,c,n,v=1){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=(60+Math.random()*190)*v*C/40;fxp.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-50,r:(1.5+Math.random()*4)*C/40,c:i%5==0?'#fff':c[i%c.length],l:.45+Math.random()*.4,sq:i%3==0,a})}}
 const spot=far=>{for(let i=Math.ceil((S+far-3)/PS);;i++){const o=item(i);if(!o.gone&&!o.gift&&!o.wait&&o.n!='banana'&&o.n!='boost')return o}};
 // eşleşmenin ödülü grid'den yola uçar
-function gift(n,x,y){if(mode!='play')return;const q=G.goals.find(q=>q.n==n);if(q&&(goal[n]||0)>=q.b)n='boost';const ln=Math.max(0,Math.min(2,ME.lane+[-1,0,1][Math.floor(Math.random()*3)]));for(let k=0;k<(n=='boost'?1:G.y);k++)gift1(n,x,y,k,ln)}
+function gift(n,x,y){if(mode!='play')return;const q=G.goals.find(q=>q.n==n);if(q&&(goal[n]||0)>=q.b)n='boost';const ln=Math.max(0,Math.min(2,ME.lane+[-1,0,1][Math.floor(Math.random()*3)]));for(let k=0;k<1;k++)gift1(n,x,y,k,ln)}
 function gift1(n,x,y,k,ln){const o=spot(13);
  o.n=n;o.gift=1;o.wait=1;o.air=n=='boost';o.lane=ln;fl.push({n:n=='boost'?'bolt':n,x,y,k0:1.25,u:-.16*k,tr:[],to:'road',o})}
 
-// ---- sürükleme: parmağın altındaki obje komşu karelerle yer değiştirerek ilerler
+// ---- kaydırma: her parmak hareketi bir objeyi yalnızca bitişik kareye taşır
 const ptr=e=>{const r=$('stage').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 const cellAt=(x,y)=>[Math.max(0,Math.min(COLS-1,Math.floor((x-X0+GP/2)/(C+GP)))),Math.max(0,Math.min(ROWN-1,Math.floor((y-Y0+GP/2)/(C+GP))))];
-tray.addEventListener('pointerdown',e=>{if(mode!='play')return;gridTouch=e.pointerId;tray.setPointerCapture(e.pointerId);const[x,y]=ptr(e),[a,b]=cellAt(x,y);let i=a+b*COLS;
+tray.addEventListener('pointerdown',e=>{if(mode!='play')return;gridTouch=e.pointerId;slowT=1.5;tray.setPointerCapture(e.pointerId);const[x,y]=ptr(e),[a,b]=cellAt(x,y);let i=a+b*COLS;
  if(!cells[i]||cells[i].fix){let best=C*.95;i=-1;cells.forEach((o,k)=>{if(o&&!o.fix){const p=cellXY(k),d=Math.hypot(p[0]-x,p[1]-y);if(d<best){best=d;i=k}}})}
- if(i<0)return;const p=cellXY(i);drag={i,x,y,ox:p[0]-x,oy:p[1]-y,id:e.pointerId,mv:new Set()};tray.setPointerCapture(e.pointerId);idle=0;e.preventDefault()});
-tray.addEventListener('pointermove',e=>{if(!drag||drag.id!=e.pointerId)return;[drag.x,drag.y]=ptr(e);
- for(let k=0;k<12&&drag;k++){const[a,b]=cellAt(drag.x+drag.ox,drag.y+drag.oy),x=drag.i%COLS,y=Math.floor(drag.i/COLS),dx=a-x,dy=b-y;if(!dx&&!dy)break;
-  const jx=dx?drag.i+Math.sign(dx):-1,jy=dy?drag.i+Math.sign(dy)*COLS:-1,hop=(j,d)=>{while(j>=0&&j<N&&cells[j]?.fix){const k=j+d;if(k<0||k>=N||d*d==1&&Math.floor(k/COLS)!=Math.floor(j/COLS))return-1;j=k}return j},ok=j=>j>=0,[j1,j2]=Math.abs(dx)>=Math.abs(dy)?[jx,jy]:[jy,jx],dir=j=>j==jx?Math.sign(dx):Math.sign(dy)*COLS,free=j=>ok(j)&&!cells[j]?.fix,far=j=>ok(j)&&cells[a+b*COLS]?.fix?-1:ok(j)?hop(j,dir(j)):-1,j=free(j1)?j1:free(j2)?j2:far(j1);if(j<0)break;const q=cells[j];cells[j]=cells[drag.i];cells[drag.i]=q;drag.mv.add(drag.i).add(j);drag.i=j;SFX.tick()}});
-for(const n of['pointerup','pointercancel'])tray.addEventListener(n,e=>{if(gridTouch==e.pointerId)gridTouch=null;if(!drag||drag.id!=e.pointerId)return;const mv=[...drag.mv];if(mv.length&&match(mv)){swaps++;$('hint').classList.add('off')}drag=null});
+ if(i<0)return;drag={i,x,y,ox:0,oy:0,id:e.pointerId};tray.setPointerCapture(e.pointerId);idle=0;e.preventDefault()});
+const pend=[];
+const nextTo=(i,dx,dy)=>{const x=i%COLS+dx,y=Math.floor(i/COLS)+dy,j=x+y*COLS;return x<0||y<0||x>=COLS||y>=ROWN||cells[j]?.fix?-1:j};
+function slide(i,j){const a=cells[i],b=cells[j];cells[j]=a;cells[i]=b;SFX.tick();pend.push({o:[a,b].filter(Boolean),l:.15});swaps++;hintP=null;idle=0}
+const settle=dt=>{for(let k=0;k<pend.length;k++){const q=pend[k];if((q.l-=dt)>0)continue;pend.splice(k--,1);const mv=q.o.map(o=>cells.indexOf(o)).filter(i=>i>=0);if(mode=='play'&&mv.length&&match(mv))$('hint').classList.add('off')}};
+tray.addEventListener('pointermove',e=>{if(!drag||drag.id!=e.pointerId)return;const[x,y]=ptr(e),ex=x-drag.x,ey=y-drag.y,h=Math.abs(ex)>=Math.abs(ey),d=h?ex:ey,g=Math.sign(d);if(!g)return;
+ const j=nextTo(drag.i,h?g:0,h?0:g),m=j<0?C*.14:C+GP,v=g*Math.min(m,Math.abs(d));drag.ox=h?v:0;drag.oy=h?0:v;if(j>=0&&Math.abs(d)>C*.42){slide(drag.i,j);drag=null}});
+for(const n of['pointerup','pointercancel'])tray.addEventListener(n,e=>{if(gridTouch==e.pointerId){gridTouch=null;slowT=1.5}if(drag&&drag.id==e.pointerId)drag=null});
 // bir hamlede üçlü yapan yer
 function findHint(){for(const pass of[1,0])for(let i=0;i<N;i++){if(!cells[i]||cells[i].fix||pass!=!G.chain[cells[i].n])continue;for(const j of[i%COLS<COLS-1?i+1:-1,i+COLS<N?i+COLS:-1,i%COLS?i-1:-1,i-COLS]){if(j<0||cells[j]?.fix)continue;const a=cells[i],b=cells[j];cells[i]=b;cells[j]=a;const h=find().hit;cells[i]=a;cells[j]=b;if(h.has(j))return[i,j]}}return null}
 
@@ -620,7 +623,7 @@ function game(dt){layout();g2.setTransform(DPR,0,0,DPR,0,0);g2.clearRect(0,0,W,H
  if(document.body.classList.contains('end'))endDraw(dt);clock(dt);
  // uyarı: grid dolmak üzere
  const free=cells.reduce((a,c)=>a+!c,0);tray.classList.toggle('warn',free<=4&&mode=='play');
- idle+=dt;handT+=dt;if(handT>.4){handT=0;hintP=drag||mode!='play'?null:findHint()}
+ settle(dt);idle+=dt;handT+=dt;if(handT>.4){handT=0;hintP=drag||mode!='play'?null:findHint()}
  for(const o of ghosts){o.l-=dt;o.y+=dt*C*2;spr2(o.n,o.x,o.y,.6+o.l,Math.max(0,o.l*2))}
  const tk=hintP&&cells[hintP[0]]?(G.chain[cells[hintP[0]].n]?'c':'f'):'c',wig=mode=='play'&&hintP&&idle>(taught[tk]?6:1);
  const inEnd=document.body.classList.contains('end');cells.forEach((o,i)=>{if(!o||inEnd||drag&&drag.i==i)return;const p=cellXY(i),q=Math.min(1,dt*16);o.x+=(p[0]-o.x)*q;o.y+=(p[1]-o.y)*q;o.pop=Math.max(0,(o.pop||0)-dt*3.5);let x=o.x,y=o.y;
@@ -628,7 +631,7 @@ function game(dt){layout();g2.setTransform(DPR,0,0,DPR,0,0);g2.clearRect(0,0,W,H
   spr2(o.n,x,y,1+.28*Math.sin(o.pop*3.14))});
  for(const r of rings){r.l-=dt;const u=1-r.l/.5,R=C*(.5+u*(1+.25*r.w));g2.globalAlpha=Math.max(0,1-u);const gr=g2.createRadialGradient(r.x,r.y,0,r.x,r.y,R);gr.addColorStop(0,'#fff');gr.addColorStop(.35,'rgba(255,240,150,.9)');gr.addColorStop(1,'rgba(255,210,63,0)');g2.fillStyle=gr;g2.beginPath();g2.arc(r.x,r.y,R,0,7);g2.fill();g2.lineWidth=5*(1-u)+1;g2.strokeStyle=r.c;g2.beginPath();g2.arc(r.x,r.y,R*.9,0,7);g2.stroke();g2.globalAlpha=1}
  for(const p of fxp){p.l-=dt;p.vy+=420*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;g2.globalAlpha=Math.max(0,Math.min(1,p.l*3));g2.fillStyle=p.c;if(p.sq){g2.save();g2.translate(p.x,p.y);g2.rotate(p.a+p.l*9);g2.fillRect(-p.r,-p.r,p.r*2,p.r*2);g2.restore()}else{g2.beginPath();g2.arc(p.x,p.y,p.r,0,7);g2.fill()}}g2.globalAlpha=1;
- if(drag){const o=cells[drag.i];if(o){o.x=drag.x+drag.ox;o.y=drag.y+drag.oy;spr2(o.n,o.x,o.y,1.22)}else drag=null}
+ if(drag){const o=cells[drag.i];if(o){const p=cellXY(drag.i);o.x=p[0]+drag.ox;o.y=p[1]+drag.oy;spr2(o.n,o.x,o.y,1.15)}else drag=null}
  for(const g of gz)g.l-=dt;while(gz.length&&gz[0].l<=0)gz.shift();roadSigns();if(mode=='play')gapSign();
  // uçuşlar
  let k=0;for(const f of fl){f.u+=dt/(f.to=='grid'?.55:.7);const u=Math.max(0,Math.min(1,f.u)),e=u*u*(3-2*u);let tx,ty,k1=1;
@@ -712,7 +715,7 @@ function swap3(g,s,T,n,other,prize){const u=T%2.9,c=.265*s,gp=.022*s,x0=.5*s-c*1
  const v=Math.max(0,u-1.45)/.35;if(v>0){const z=.3*s*(v<1?v*(2.2-1.2*v):1),f=u>2.7?Math.max(0,(2.9-u)/.2):1;g.globalAlpha=f;prize(.5*s,.765*s,z);g.globalAlpha=1}else{g.globalAlpha=.35;prize(.5*s,.765*s,.2*s);g.globalAlpha=1}}
 
 // ---- ekranlar
-function show(m){mode='menu';OBS=false;document.body.className=m;menuT=0;chosen=null;vel=0;dragX=null;S=START;V=Vt=SPEED;line_up();for(const a of[fl,fxp,says,rings,ghosts,parts,gz])a.length=0}
+function show(m){hold=false;$('lvl').hidden=true;mode='menu';OBS=false;document.body.className=m;menuT=0;chosen=null;vel=0;dragX=null;S=START;V=Vt=SPEED;line_up();for(const a of[fl,fxp,says,rings,ghosts,parts,gz])a.length=0}
 const turnF=T=>.5-.5*Math.cos(T*2.3);                                    // 0..1: soldan sağa salınım
 function menu(dt){menuT+=dt;const b=document.body.className;
  if(b=='how'){[...$('panels').querySelectorAll('canvas')].forEach((c,i)=>{const s=c.clientWidth,T=Math.max(0,menuT-i*.4);if(!s)return;HOW[i](css2(c,s,s),s,T)});
@@ -757,8 +760,9 @@ function initMenu(){
  pd.addEventListener('pointercancel',()=>dragX=null);
  addEventListener('keydown',e=>{const b=document.body.className;if(b!='pick')return;if(e.key=='ArrowLeft')turnTo(Math.round(cur)-1);else if(e.key=='ArrowRight')turnTo(Math.round(cur)+1);else if(e.key=='Enter'&&e.target.tagName!='BUTTON')choose(Math.round(cur))})}
 // ---- başlangıç, bitiş
-function start(i,lv=LV){setLevel(lv);gridTouch=null;slowT=0;ME=P[i];seed=1+Math.random()*50;mode='play';OBS=true;S=START;V=Vt=G.v;tl=G.t;tsec=-1;SFX.start();goal={};swaps=0;taught={};didAir=didGnd=0;gz.length=0;vis=[];idle=0;drag=null;hintP=null;bonusV=0;unlocked.clear();items.clear();done.clear();cells.fill(null);for(const a of[fl,fxp,says,rings,ghosts,parts])a.length=0;
- line_up();document.body.className='play';$('hint').classList.toggle('off',G.id>2);W=0;layout();bricks();const b=$('lvl');b.innerHTML=`<b>Bölüm ${G.id}</b><span>${G.goals.map(q=>q.b+'×'+css(q.ic,34)).join('')}${G.t?`<u>${clockTx(G.t)}</u>`:''}</span>${G.tip?`<em>${G.tip}</em>`:''}`;b.classList.remove('go');void b.offsetWidth;b.classList.add('go')}
+function start(i,lv=LV){setLevel(lv);gridTouch=null;slowT=0;ME=P[i];seed=1+Math.random()*50;mode='play';OBS=true;S=START;V=Vt=G.v;tl=G.t;tsec=-1;SFX.start();goal={};swaps=0;pend.length=0;taught={};didAir=didGnd=0;gz.length=0;vis=[];idle=0;drag=null;hintP=null;bonusV=0;unlocked.clear();items.clear();done.clear();cells.fill(null);for(const a of[fl,fxp,says,rings,ghosts,parts])a.length=0;
+ line_up();document.body.className='play';$('hint').classList.toggle('off',G.id>2);W=0;layout();bricks();hold=true;$('lvl').innerHTML=`<div><b>Bölüm ${G.id}</b><p>${G.tip}</p><span>${G.goals.map(q=>`<i class="q">${q.b}×${css(q.ic,46)}</i>`).join('')}</span>${G.t?`<u>Süre ${clockTx(G.t)}</u>`:''}<button class="big" type="button">Başla</button></div>`;$('lvl').hidden=false;$('lvl').querySelector('button').focus({preventScroll:true})}
+let hold=false;const ready=()=>{if(!hold)return;hold=false;$('lvl').hidden=true;SFX.start()};$('lvl').onclick=ready;
 function win(){mode='win';OBS=false;drag=null;SFX.win();
  for(let k=0;k<9;k++)setTimeout(()=>mode=='win'&&boom(W*(.12+Math.random()*.76),H*(.2+Math.random()*.4),['#ff5a4d','#b06be0','#ffb31f','#34b6e0','#ff7ac0'],34,1.7),k*240);
  setTimeout(()=>mode=='win'&&endScreen('win'),900)}
@@ -767,8 +771,8 @@ function initGame(){tray.innerHTML='<div class="w"></div>'.repeat(N);initMenu();
 
 let last=0,t=0,slow=0,fast=0;
 let slowT=0,calmOn=false,TS=1,frm=false;
-function step(rdt){const dt=rdt*TS;slowT=gridTouch!=null?.55:Math.max(0,slowT-rdt);const calm=mode=='play'&&slowT>0,want=calm?.1:mode=='win'||mode=='lose'?.55:1;TS+=(want-TS)*Math.min(1,rdt*(calm?14:3.6));if(calm!=calmOn){calmOn=calm;$('stage').classList.toggle('calm',calm)}t+=dt;tick(dt);size();if(!(mode=='menu'&&(frm=!frm))){draw(t,dt);if(document.body.className=='how')grab()}game(rdt);SFX.mood(calmOn);cv.style.transform=shake>0&&!still?`translate(${Math.sin(t*90)*shake*14}px,${Math.cos(t*77)*shake*12}px)`:''}
+function step(rdt){if(hold)rdt=1e-6;const dt=rdt*TS;slowT=gridTouch!=null?1.5:Math.max(0,slowT-rdt);const calm=mode=='play'&&slowT>0,want=calm?.1:mode=='win'||mode=='lose'?.55:1;TS+=(want-TS)*Math.min(1,rdt*(calm?14:3.6));if(calm!=calmOn){calmOn=calm;$('stage').classList.toggle('calm',calm)}t+=dt;tick(dt);size();if(!(mode=='menu'&&(frm=!frm))){draw(t,dt);if(document.body.className=='how')grab()}game(rdt);SFX.mood(calmOn);cv.style.transform=shake>0&&!still?`translate(${Math.sin(t*90)*shake*14}px,${Math.cos(t*77)*shake*12}px)`:''}
 function loop(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(dt>.024){if(++slow>40&&qual>.55){qual-=.15;slow=0}}else if(slow>0)slow-=.5;step(dt);requestAnimationFrame(loop)}
-window.SCENE={get TS(){return TS},SFX,show,choose,turnTo,endScreen,win,lose,get cur(){return cur},body:()=>document.body.className,won:()=>G.goals.every(q=>(goal[q.n]||0)>=q.b),fast:dt=>{t+=dt;tick(dt);for(const p of P){p.pos=at(p.lat,p.d);if(p.act!='run')p.nt=nextGrab(p)}pickups(t);list=[];parts.length=0;game(dt)},findHint,match,item,PS,get GAP(){return GAP},LEVELS,setLevel,toMap,get LV(){return LV},get tl(){return tl},COLS,N,need,inWay,get S(){return S},get V(){return V},get t(){return t},obs,step,sim:dt=>{t+=dt;tick(dt)},act:(a,i=1)=>act(P[i],a),P,start,get G(){return G},items,cells,fl,find,put,get mode(){return mode},get goal(){return goal},get me(){return ME},set:v=>{S=v},frame:()=>{size();draw(t,0)}};
+window.SCENE={slide,nextTo,pend,get TS(){return TS},SFX,show,choose,turnTo,endScreen,win,lose,get cur(){return cur},body:()=>document.body.className,won:()=>G.goals.every(q=>(goal[q.n]||0)>=q.b),fast:dt=>{t+=dt;tick(dt);for(const p of P){p.pos=at(p.lat,p.d);if(p.act!='run')p.nt=nextGrab(p)}pickups(t);list=[];parts.length=0;game(dt)},findHint,match,item,PS,get GAP(){return GAP},LEVELS,setLevel,toMap,get LV(){return LV},get tl(){return tl},COLS,N,need,inWay,get S(){return S},get V(){return V},get t(){return t},obs,step,sim:dt=>{t+=dt;tick(dt)},act:(a,i=1)=>act(P[i],a),P,start:(i,l)=>{start(i,l);ready()},intro:start,get G(){return G},items,cells,fl,find,put,get mode(){return mode},get goal(){return goal},get me(){return ME},set:v=>{S=v},frame:()=>{size();draw(t,0)}};
 Promise.all([document.fonts.load('800 20px B','Şğ1'),tex('atlas','a/atlas.webp'),tex('back','a/back.webp'),tex('boy','a/boy.webp'),tex('man','a/man.webp'),tex('girl','a/girl.webp'),tex('boy_z','a/boy_z.webp'),tex('man_z','a/man_z.webp'),tex('girl_z','a/girl_z.webp'),...['boy','man','girl'].flatMap(n=>[tex(n+'_a',`a/${n}_a.webp`),tex(n+'_a_z',`a/${n}_a_z.webp`),tex(n+'_b',`a/${n}_b.webp`),tex(n+'_b_z',`a/${n}_b_z.webp`),...(FT[n]?[pic(n+'_t',`a/${n}_t.webp`)].concat(FT[n].nw?[pic(n+'_e',`a/${n}_e.webp`),pic(n+'_l',`a/${n}_l.webp`)]:[]):[])])]).then(()=>{msg.remove();initGame();if(location.hash=='#test')return window.READY=1;requestAnimationFrame(loop)}).catch(e=>{msg.textContent='Yüklenemedi: '+e.message});
 })();

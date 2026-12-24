@@ -39,6 +39,34 @@ create table if not exists squizy.rate (
   exp timestamptz not null,
   primary key (user_id, k)
 );
+-- canlı yarış: odalar bir saat sonra silinir
+alter table squizy.users add column if not exists wins int not null default 0;
+alter table squizy.users add column if not exists races int not null default 0;
+create index if not exists users_wins on squizy.users (wins desc);
+create table if not exists squizy.rooms (
+  code text primary key,
+  open boolean not null,                  -- true: "Hemen oyna" ile dolan oda, false: kodla girilen arkadaş odası
+  lv smallint not null,
+  seed int not null,
+  bots jsonb not null,                    -- boş kalan yere giren bilgisayar oyuncusunun bitirme süresi (sn), koltuk sırasıyla
+  start timestamptz,                      -- null: oda sahibi daha başlatmadı
+  done timestamptz,
+  winner smallint,
+  created timestamptz not null default now()
+);
+create index if not exists rooms_created on squizy.rooms (created);
+create table if not exists squizy.seats (
+  code text not null references squizy.rooms(code) on delete cascade,
+  seat smallint not null check (seat between 0 and 2),   -- koltuk = karakter
+  token uuid not null default gen_random_uuid(),
+  user_id uuid references squizy.users(id) on delete set null,
+  name text not null,
+  paid boolean not null default false,
+  joined timestamptz not null default clock_timestamp(),
+  primary key (code, seat)
+);
+alter table squizy.rooms  enable row level security;
+alter table squizy.seats  enable row level security;
 alter table squizy.users  enable row level security;
 alter table squizy.levels enable row level security;
 alter table squizy.events enable row level security;
@@ -99,7 +127,7 @@ end $$;
 create or replace function squizy.state(uid uuid) returns jsonb language sql stable set search_path = '' as $$
   select jsonb_build_object('ok', true, 'me', jsonb_build_object(
     'name', u.name, 'coin', u.coin, 'inv', u.inv, 'total', u.total, 'fresh', not u.imported,
-    'google', u.glinked,
+    'google', u.glinked, 'wins', u.wins, 'races', u.races,
     'rank', 1 + (select count(*) from squizy.users o where o.total > u.total),
     'stars', coalesce((select jsonb_object_agg(lv, stars) from squizy.levels where user_id = uid and stars > 0), '{}'),
     'best', coalesce((select jsonb_object_agg(lv, best) from squizy.levels where user_id = uid and best > 0), '{}')))
@@ -178,8 +206,152 @@ begin
 end $$;
 
 create or replace function public.sq_top() returns jsonb language sql stable security definer set search_path = '' as $$
-  select jsonb_build_object('ok', true, 'top', coalesce(jsonb_agg(jsonb_build_object('n', x.name, 'p', x.total, 'me', x.id is not distinct from auth.uid()) order by x.total desc, x.created), '[]'))
-  from (select id, name, total, created from squizy.users where total > 0 order by total desc, created limit 50) x $$;
+  select jsonb_build_object('ok', true, 'top', coalesce((select jsonb_agg(jsonb_build_object('n', x.name, 'p', x.total, 'me', x.id is not distinct from auth.uid()) order by x.total desc, x.created)
+      from (select id, name, total, created from squizy.users where total > 0 order by total desc, created limit 50) x), '[]'),
+    'race', coalesce((select jsonb_agg(jsonb_build_object('n', x.name, 'p', x.wins, 'me', x.id is not distinct from auth.uid()) order by x.wins desc, x.races, x.created)
+      from (select id, name, wins, races, created from squizy.users where wins > 0 order by wins desc, races, created limit 50) x), '[]')) $$;
+
+-- ---- canlı yarış
+-- odanın herkese gösterilen hâli
+create or replace function squizy.room(c text) returns jsonb language sql stable set search_path = '' as $$
+  select jsonb_build_object('ok', true, 'code', r.code, 'open', r.open, 'lv', r.lv, 'seed', r.seed, 'bots', r.bots, 'done', r.done is not null, 'winner', r.winner,
+    'in', case when r.start is null then null else round(extract(epoch from r.start - clock_timestamp()) * 1000) end,
+    'host', (select seat from squizy.seats where code = r.code order by joined limit 1),
+    'seats', (select coalesce(jsonb_object_agg(seat, name), '{}') from squizy.seats where code = r.code))
+  from squizy.rooms r where r.code = c $$;
+
+-- yarışta kullanılan bölümler (süresizmiş gibi oynanır) ve bilgisayar oyuncularının bitirme süreleri
+create or replace function squizy.race_new() returns table (lv smallint, seed int, bots jsonb) language plpgsql volatile set search_path = '' as $$
+declare k int := 1 + floor(random() * 6)::int; x int := (array[0, 0, 10, 20, 90, 15])[k];
+begin
+  return query select (array[2, 3, 7, 9, 11, 17])[k]::smallint, (1 + floor(random() * 900000))::int,
+    jsonb_build_array((210 + x + floor(random() * 120))::int, (210 + x + floor(random() * 120))::int, (210 + x + floor(random() * 120))::int);
+end $$;
+
+create or replace function squizy.newcode(n int) returns text language sql volatile set search_path = '' as $$
+  select string_agg(substr('ABCDEFGHJKLMNPRSTUVYZ23456789', 1 + (get_byte(b, i) % 29), 1), '') from (select uuid_send(gen_random_uuid()) || uuid_send(gen_random_uuid()) b) q,
+    unnest((array[0,1,2,3,4,5,9,10,11,12,13,14])[1:n]) i $$;
+
+-- how: 'any' rastgele rakip, 'new' arkadaş odası aç, 'join' kodla gir. ch: istenen karakter (0-2); doluysa boş olan verilir
+create or replace function public.sq_race(how text, code text default null, ch int default 0, nick text default null) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare uid uuid; nm text; r squizy.rooms; n int; st int; tk uuid;
+begin
+  if auth.uid() is not null then uid := squizy.me(); end if;
+  select u.name into nm from squizy.users u where u.id = uid;
+  if nm is null then nm := squizy.clean_name(left(nick, 60)); if length(nm) < 2 then nm := null; end if; end if;   -- misafir kendi yazdığı adla yarışır
+  nm := coalesce(nm, 'Misafir ' || (100 + floor(random() * 900))::int);
+  perform pg_advisory_xact_lock(7391);
+  delete from squizy.rooms x where x.created < now() - interval '1 hour';
+  if how = 'join' then
+    select * into r from squizy.rooms x where x.code = upper(left(sq_race.code, 12)) and not x.open;
+    if not found then raise exception 'Bu kodla bir oda yok. Kodu kontrol et.'; end if;
+    if r.start is not null and r.done is null and r.start > now() - interval '9 minutes' then raise exception 'Bu odada yarış başladı. Bitince tekrar dene.'; end if;
+  elsif how = 'any' then
+    select x.* into r from squizy.rooms x where x.open and x.done is null and x.start > clock_timestamp() + interval '2 seconds'
+      and (select count(*) from squizy.seats s where s.code = x.code) < 3
+      and not exists (select 1 from squizy.seats s where s.code = x.code and s.user_id = uid) order by x.created limit 1;
+  elsif how is distinct from 'new' then raise exception 'Geçersiz istek.'; end if;
+  if r.code is null then
+    select count(*) into n from squizy.rooms x where x.created > now() - interval '1 minute';
+    if n >= 60 then raise exception 'Şu an çok kalabalık. Bir dakika sonra tekrar dene.'; end if;
+    insert into squizy.rooms (code, open, lv, seed, bots, start)
+      select squizy.newcode(case when how = 'any' then 12 else 5 end), how = 'any', q.lv, q.seed, q.bots, case when how = 'any' then clock_timestamp() + interval '10 seconds' end from squizy.race_new() q
+      returning * into r;
+  end if;
+  select g into st from generate_series(0, 2) g where not exists (select 1 from squizy.seats s where s.code = r.code and s.seat = g) order by (g = ch) desc, random() limit 1;
+  if st is null then raise exception 'Bu oda dolu.'; end if;
+  insert into squizy.seats (code, seat, user_id, name) values (r.code, st, uid, nm) returning token into tk;
+  if r.open and (select count(*) from squizy.seats s where s.code = r.code) = 3 then
+    update squizy.rooms x set start = least(x.start, clock_timestamp() + interval '4 seconds') where x.code = r.code;
+  end if;
+  return squizy.room(r.code) || jsonb_build_object('me', st, 'key', tk);
+end $$;
+
+create or replace function squizy.seat_of(k uuid) returns squizy.seats language plpgsql stable set search_path = '' as $$
+declare s squizy.seats;
+begin
+  select * into s from squizy.seats where token = k;
+  if not found then raise exception 'Bu yarış kapandı.'; end if;
+  return s;
+end $$;
+create unique index if not exists seats_token on squizy.seats (token);
+
+-- bilgisayar oyuncularından biri bitirdiyse yarışı kapat
+create or replace function squizy.race_tick(c text) returns void language plpgsql set search_path = '' as $$
+declare r squizy.rooms; b record;
+begin
+  select * into r from squizy.rooms where code = c for update;
+  if r.done is not null or r.start is null then return; end if;
+  select g.i - 1 as seat, (g.v #>> '{}')::int as t into b from jsonb_array_elements(r.bots) with ordinality g(v, i)
+    where not exists (select 1 from squizy.seats s where s.code = c and s.seat = g.i - 1) order by 2 limit 1;
+  if found and clock_timestamp() > r.start + make_interval(secs => b.t) then
+    update squizy.rooms set done = r.start + make_interval(secs => b.t), winner = b.seat where code = c;
+  elsif clock_timestamp() > r.start + interval '8 minutes' then
+    update squizy.rooms set done = now(), winner = null where code = c;
+  end if;
+end $$;
+
+create or replace function public.sq_room(key uuid) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare s squizy.seats := squizy.seat_of(key);
+begin
+  perform squizy.race_tick(s.code);
+  return squizy.room(s.code);
+end $$;
+
+-- oda sahibi başlatır; bitmiş yarışta aynı odada yenisini açar
+create or replace function public.sq_go(key uuid) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare s squizy.seats := squizy.seat_of(key); r squizy.rooms;
+begin
+  select * into r from squizy.rooms x where x.code = s.code for update;
+  if r.open or s.seat <> (select q.seat from squizy.seats q where q.code = s.code order by q.joined limit 1) then raise exception 'Yarışı oda sahibi başlatır.'; end if;
+  if r.start is null or r.done is not null then
+    if r.done is not null then
+      update squizy.rooms x set (lv, seed, bots) = (select q.lv, q.seed, q.bots from squizy.race_new() q), done = null, winner = null, created = now() where x.code = s.code;
+      update squizy.seats set paid = false where code = s.code;
+    end if;
+    update squizy.rooms x set start = clock_timestamp() + interval '5 seconds' where x.code = s.code;
+  end if;
+  return squizy.room(s.code);
+end $$;
+
+create or replace function public.sq_leave(key uuid) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare s squizy.seats; r squizy.rooms;
+begin
+  select * into s from squizy.seats where token = key;
+  if found then
+    select * into r from squizy.rooms x where x.code = s.code for update;
+    -- koşu sürerken çıkanın yeri bilgisayara geçmez, sadece bekleme sırasında koltuk boşalır
+    if r.start is null or r.done is not null or r.start > clock_timestamp() + interval '1 second' then delete from squizy.seats where token = key; end if;
+    delete from squizy.rooms x where x.code = s.code and not exists (select 1 from squizy.seats q where q.code = x.code);
+  end if;
+  return '{"ok":true}';
+end $$;
+
+-- win: hedefi bitirdim. Yarışı ilk bildiren kazanır; para sunucuda yazılır
+create or replace function public.sq_done(key uuid, win boolean) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare s squizy.seats := squizy.seat_of(key); r squizy.rooms; c int := 0; n int; first boolean;
+begin
+  perform squizy.race_tick(s.code);
+  select * into r from squizy.rooms x where x.code = s.code for update;
+  if r.start is null then raise exception 'Yarış başlamadı.'; end if;
+  if r.done is null and win then
+    if clock_timestamp() < r.start + interval '30 seconds' then raise exception 'Yarış bu kadar çabuk bitmez.'; end if;
+    update squizy.rooms x set done = clock_timestamp(), winner = s.seat where x.code = s.code returning * into r;
+  end if;
+  if r.done is null then return squizy.room(s.code) || '{"coin":0}'; end if;
+  if not s.paid then
+    update squizy.seats set paid = true where token = s.token;
+    first := r.winner is not distinct from s.seat; c := case when first then 120 else 30 end;
+    if s.user_id is not null then
+      select count(*) into n from squizy.events e where e.user_id = s.user_id and e.t = 'race' and e.created > now() - interval '1 hour';
+      if n >= 20 then c := 0; end if;   -- saatte en fazla ödüllü yarış
+      insert into squizy.events (user_id, id, t) values (s.user_id, 'race-' || replace(gen_random_uuid()::text, '-', ''), 'race');
+      select count(*) into n from squizy.seats q where q.code = s.code and (q.user_id is null or q.user_id <> s.user_id);   -- sıralamaya yalnızca gerçek rakiple koşulan yarış yazılır
+      update squizy.users u set coin = least(100000000, u.coin + c), races = u.races + 1, wins = u.wins + case when first and n > 0 then 1 else 0 end where u.id = s.user_id;
+    end if;
+  end if;
+  return squizy.room(s.code) || jsonb_build_object('coin', c);
+end $$;
 
 create or replace function public.sq_delete() returns jsonb language plpgsql security definer set search_path = '' as $$
 declare uid uuid := squizy.me();
@@ -190,7 +362,7 @@ begin
 end $$;
 
 revoke all on all functions in schema squizy from public, anon, authenticated;
-revoke all on function public.sq_state(), public.sq_sync(jsonb), public.sq_name(text), public.sq_top(), public.sq_delete() from public, anon, authenticated;
+revoke all on function public.sq_state(), public.sq_sync(jsonb), public.sq_name(text), public.sq_top(), public.sq_delete(), public.sq_race(text, text, int, text), public.sq_room(uuid), public.sq_go(uuid), public.sq_leave(uuid), public.sq_done(uuid, boolean) from public, anon, authenticated;
 grant execute on function public.sq_state(), public.sq_sync(jsonb), public.sq_name(text), public.sq_delete() to authenticated;
-grant execute on function public.sq_top() to anon, authenticated;
+grant execute on function public.sq_top(), public.sq_race(text, text, int, text), public.sq_room(uuid), public.sq_go(uuid), public.sq_leave(uuid), public.sq_done(uuid, boolean) to anon, authenticated;   -- misafirler de yarışabilir
 notify pgrst, 'reload schema';

@@ -242,7 +242,7 @@ const LANES=[-1.37,-.685,0,.685,1.37],NL=5,NEAR=.8;
 // karakterler: sıra numarası kayıtlarda kullanılır, değiştirme. Görünüş = {c:karakter, h:saç, t:üst, b:alt, s:ayakkabı}; renk yoksa özgün renk
 const CN=['boy','man','girl','c4','c5','c6'],KS=.80,HT={boy:2.12,man:2.10,girl:2.0,c4:2.0,c5:1.98,c6:1.98},PARTS=['h','t','b','s'],
  OC={"boy":["#315792","#733fa2","#342f3b","#693991"],"man":["#261c1b","#23201f","#ac9072","#24201f"],"girl":["#c88745","#da7e93","#4d6889","#c66b86"],"c4":["#36201a","#d6664c","#367875","#d16a45"],"c5":["#242221","#c5bf47","#28293c","#c39b34"],"c6":["#b4592a","#30895f","#979092","#2f784b"]},   // özgün renkler
- LUM={"boy":[0.341,0.341,0.176,0.333],"man":[0.133,0.141,0.58,0.161],"girl":[0.58,0.573,0.388,0.565],"c4":[0.135,0.504,0.388,0.514],"c5":[0.122,0.675,0.157,0.641],"c6":[0.439,0.396,0.561,0.42]},   // bölgelerin ortanca parlaklığı
+ LUM={"boy":[0.341,0.341,0.176,0.333],"man":[0.133,0.141,0.58,0.161],"girl":[0.576,0.573,0.388,0.565],"c4":[0.135,0.504,0.388,0.514],"c5":[0.122,0.675,0.157,0.641],"c6":[0.439,0.396,0.561,0.42]},   // bölgelerin ortanca parlaklığı
  PAL={h:['#3a2620','#15151c','#d9a441','#c9582a','#e85fb0','#7a4fe0','#2f8fe8','#e9e4f4'],t:['#f0344f','#ff8f1f','#ffd23f','#25b85a','#1f9be8','#7a4fe0','#f6f2fb','#2b2b38'],b:['#2b2f45','#2f5fb8','#8a5a3a','#25a07a','#e0559a','#f0344f','#f0ebe2','#ffd23f'],s:['#f0344f','#ff8f1f','#ffd23f','#25b85a','#1f9be8','#e85fb0','#2b2f45','#f6f2fb']};
 const cleanL=o=>{const q={c:Math.max(0,Math.min(5,(o&&o.c)|0))};for(const k of PARTS)if(o&&/^#[0-9a-f]{6}$/i.test(o[k]||''))q[k]=o[k].toLowerCase();return q},dyed=L=>L&&(L.h||L.t||L.b||L.s),lkey=L=>PARTS.map(k=>L[k]||'').join('|');
 const rgb=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));
@@ -260,7 +260,7 @@ function autoMove(){if(ME.act!='run'||partyT>0)return;const v=Math.max(2,V);
  for(let i=Math.floor((ME.X-8)/GAP)-1;i<(ME.X-8)/GAP+2;i++){const o=obs(i);if(!o)continue;const d=o.s-.34-ME.X;if(d<-.05||d>v*.20||!inWay(o,ME,.46))continue;act(ME,o.k=='gate'?'slide':'jump');return}
  let b=null;for(const o of vis){if(o.gone||o.wait||o.hop!=null||o.n=='boost'||o.lane!=ME.lane)continue;const d=o.s-S-ME.d;if(d<0||d>v*(o.air?.36:.16))continue;if(!b||d<b.d)b={d,o}}if(b)act(ME,b.o.air?'jump':'slide')}
 function swapLane(p,q,l){q.lane=p.lane;p.lane=l;q.vlat=0;for(const m of[p,q])if(m.pos)burst([m.pos[0],m.pos[1]+.7,m.pos[2]]);SFX.swap()}
-function act(p,a){if(hold||paused||partyT>0)return;
+function act(p,a){if(hold||paused||partyT>0||p==ME&&TU.on&&TU.only&&a!=TU.only)return;
  if(a=='left'||a=='right'){const l=p.lane+(a=='left'?-1:1);if(l<0||l>=NL){p.vlat+=(a=='left'?-1:1)*1.6;return}if(mode=='play'&&!R.on&&P.some(q=>q!=p&&q.lane==l&&Math.abs(q.X-p.X)<NEAR)){if(p==ME&&TOOL.vest){swapLane(p,P.find(q=>q!=p&&q.lane==l&&Math.abs(q.X-p.X)<NEAR),l);return}bump(p,l);return}p.lane=l;if(p==ME)R.dirty=true;return}
  if(p.hit>.25)return;
  if(a=='jump'){if(p.act=='jump'){if(p.at>JUMP.T*.6)p.buf='jump';return}p.act='jump';p.at=0;push(p);aim(p);if(p==ME){R.ac=(R.ac|1)+2;R.dirty=true}if(p==ME)SFX.jump();puffAt(p,3)}
@@ -285,7 +285,7 @@ const donLat=i=>{const k=WD().roll;if(k=='disco')return hopAt(i).x;if(k=='beze')
 const hopAt=i=>{const q=t*(1.55+.35*hash(i+2))+i*3.3,n=Math.floor(q),f=q-n,m=((n%8)+8)%8,a=m<4?m:8-m,b=m<4?m+1:7-m;return{x:-1.37+2.74*(a+(b-a)*f)/4,y:.30*4*f*(1-f),f,dir:m<4?1:-1}};
 // krema: hızla kayar, kenarda yalpalayıp durur, geri kayar
 const glideAt=i=>{const q=t*(.50+.14*hash(i+2))+i*1.7,n=Math.floor(q),f=q-n,u=Math.min(1,f/.58),e=u*u*(3-2*u),d=((n%2)+2)%2?-1:1,w=f>.58?Math.sin((f-.58)*46)*Math.exp(-(f-.58)*11):0;return{x:d*(-1.38+2.76*e)+d*w*.07,v:d*6*u*(1-u)*(f<.58?1:0),w:w*d}};
-const obs=i=>{if(i<1||G.id<4&&i%4==3&&hash(i)>.5)return null;const s=i*GAP+8,h=hash(i*3.7+G.id*1.3),q=hash(i*1.9+5+G.id*.7);if(i>1&&hash(i*4.3+G.id)<G.don)return{s,i,k:'donut',m:31};return h<.26||i%5==2?{s,i,k:'gate',m:31}:{s,i,k:'hurdle',m:q<G.all?31:[3,6,12,24,7,28][Math.floor(hash(i*2.7+G.id)*6)]}};
+const obs=i=>{if(TU.on||i<1||G.id<4&&i%4==3&&hash(i)>.5)return null;const s=i*GAP+8,h=hash(i*3.7+G.id*1.3),q=hash(i*1.9+5+G.id*.7);if(i>1&&hash(i*4.3+G.id)<G.don)return{s,i,k:'donut',m:31};return h<.26||i%5==2?{s,i,k:'gate',m:31}:{s,i,k:'hurdle',m:q<G.all?31:[3,6,12,24,7,28][Math.floor(hash(i*2.7+G.id)*6)]}};
 // p bu engelin hizasında mı
 const inWay=(o,p,w=.40)=>o.k=='gate'||(o.k=='donut'?Math.abs(donLat(o.i)-p.lat)<w+.02:[0,1,2,3,4].some(l=>o.m>>l&1&&Math.abs(LANES[l]-p.lat)<w));
 const CAMD=5.1,okAt=(p,o)=>o.k=='gate'?p.act=='slide'&&p.at>.08:p.act=='jump'&&p.y>.26;
@@ -294,7 +294,7 @@ const ghostAl=()=>ghostT<=0?1:.58+.27*Math.sin(t*(ghostT<1.2?26:11));   // yanı
 function race(dt){
  if(mode=='play')ghostT=Math.max(0,ghostT-dt);
  rivals(dt);
- for(const p of P){const me=p==ME;if(p.net){puppet(p);continue}
+ for(const p of P){const me=p==ME;if(p.net){puppet(p);continue}if(TU.on&&!me){p.v=V;p.X=ME.X+11+p.j*2.4;continue}
   if(me)p.v=V;else{const gap=p.X-ME.X;let b=Vt*G.riv*(1+.05*Math.sin(t*.33+p.j*40));
    if(mode!='play')b=SPEED;else{if(!ME.stuck&&V>2.5&&gap>4)b*=1-Math.min(.25,(gap-4)*.015);if(gap<-1.5)b*=1+Math.min(.42,(-gap-1.5)*.12);if(p.gum>0){p.gum-=dt;b*=.35}if(gap<-9)p.X=ME.X-9}
    p.v+=(b-p.v)*Math.min(1,dt*1.8)}
@@ -322,10 +322,29 @@ function drawObs(){if(!OBS)return;for(let i=Math.floor((S+.8)/GAP)-1,e=(S+84)/GA
   else for(let l=0;l<NL;l++)if(o.m>>l&1){const a=at(LANES[l],d,-.02),b=at(LANES[l],d,.012);add('atlas',UVA.shade,b[0]-.05,b[1],b[2],.86,.34,{flat:1,k:.3,c:[1,1,1,.65*f]});prop('hurdle',a[0],a[1],a[2],.298,{sl,c:[1,1,1,f]})}}}
 const parts=[];
 // ---- yoldaki objeler. Her sıra numarası için ne çıkacağı ilk göründüğünde belirlenir; ödüller sonradan yerleştirilir
+// ---- öğretici: ilk bölüm ilk kez açılınca adım adım, oynatarak öğretir. Engel yok, kaybetmek yok, rakipler önde sabit uzaklıkta koşar.
+// 0 şerit, 1 kay, 2 zıpla, 3 üç küp, 4 meyveyi al, 5 üç meyve. it: yoldaki tek obje; slow: hareketi beklerken zaman durur; only: o an geçerli tek hareket
+const TU={on:false,want:0,st:0,slow:0,only:null,it:null,w:0,g:0},NOIT={gone:true},TX=['Swipe left or right to change lanes','Swipe down to slide and grab the cube','Swipe up to jump and grab the cube','Swipe the cubes: line up 3 red ones','3 cubes made a fruit! Swipe down to grab it','Line up 3 strawberries to reach the goal'];
+function tutOff(){TU.on=false;TU.it=null;TU.slow=0;TU.only=null;$('stage').classList.remove('tut','tutg')}
+function tutGo(k){TU.st=k;TU.w=0;TU.g=0;TU.slow=0;TU.only=null;const b=$('tut');b.querySelector('p').textContent=TX[k];b.querySelector('em').innerHTML=TX.map((_,i)=>`<i class="${i<k?'ok':i==k?'on':''}"></i>`).join('');b.hidden=false;b.style.animation='none';b.offsetWidth;b.style.animation='';$('stage').classList.toggle('tutg',k==3||k==5);
+ if(k==1||k==2)TU.it={s:S+ME.d+8.5,lane:ME.lane,lx:ME.lat,k:1,air:k==2,n:'cr',tu:1};if(k==3)tutSet(['cr','cr','cy','cr']);if(k==5)tutSet(['straw','straw','cy','straw'])}
+// ızgarayı hazırla: eldekiler yerine kayar, eksikler yukarıdan düşer
+function tutSet(L){const have=cells.filter(Boolean);cells.fill(null);drag=null;hintP=null;idle=.3;L.forEach((n,k)=>{const i=COLS+2+k,p=cellXY(i),j=have.findIndex(o=>o.n==n);cells[i]=j>=0?have.splice(j,1)[0]:{n,x:p[0],y:Y0-C*(1.2+k*.5),pop:1}});SFX.rain()}
+function tutNext(tx){SFX.goal();say(tx,'#1fae5a');tutGo(TU.st+1)}
+function tutTick(dt){if(!TU.on||mode!='play'||hold||paused)return;TU.w+=dt;const k=TU.st,o=TU.it;TU.slow=0;TU.only=null;
+ if(k==0){if(ME.lane!=TU.l0){if((TU.g+=dt)>.7)tutNext('Nice!')}return}
+ if(k==3||k==5){TU.slow=.08;return}
+ if(!o||o.wait)return;
+ if(o.gone){if(!fl.length&&(TU.g+=dt)>.35){TU.it=null;tutNext(['','Great!','Perfect!','','Yummy!'][k])}return}
+ const d=o.s-S-ME.d;if(d<-.5){o.s=S+ME.d+7;return}
+ if(d<2.1&&d>.2&&ME.act=='run'){TU.slow=.02;TU.only=k==2?'jump':'slide'}}
+// el: yapılacak hareketi yolun üstünde gösterir
+function tutDraw(){if(!TU.on||mode!='play'||hold||paused)return;const k=TU.st;if(k==3||k==5||k==0&&TU.g>0||k&&(!TU.only))return;const u=(gt*.85)%1,v=sst(.12,.62,u),al=Math.min(1,u*8)*Math.min(1,(1-u)*6),x0=LS?(TR+W)/2:W/2,y0=H*(LS?.70:.71),L=U*(k?.12:.20),dx=k?0:(Math.floor(gt*.85)%2?-1:1)*(v-.5)*2*L,dy=k?(k==2?-1:1)*(v-.5)*2*L:0,g=g2;
+ g.save();g.globalAlpha=al*.85;g.lineCap='round';const sx=k?0:-Math.sign(dx||1)*0-(Math.floor(gt*.85)%2?-1:1)*L,sy=k?-(k==2?-1:1)*L:0,gr=g.createLinearGradient(x0+sx,y0+sy,x0+dx+.01,y0+dy+.01);gr.addColorStop(0,'rgba(232,56,143,0)');gr.addColorStop(1,'#e8388f');g.strokeStyle=gr;g.lineWidth=U*.055;g.beginPath();g.moveTo(x0+sx,y0+sy);g.lineTo(x0+dx,y0+dy);g.stroke();g.globalAlpha=al;g.fillStyle='#fff';g.beginPath();g.arc(x0+dx,y0+dy,U*.036,0,7);g.fill();handAt(g,x0+dx,y0+dy,U/210);g.restore()}
 const PS=1.45,items=new Map(),AIRY=1.3;
 const nearObs=s=>Math.abs(((s-8)%GAP+GAP)%GAP-GAP/2)>GAP/2-1.0;
 const MIX=[[0,0,1],[0,1,0],[0,1,2],[0,1,1],[0,2,0],[0,0,2]];   // bir kümedeki üç küpün renk dizilişi
-function item(i){let o=items.get(i);if(o)return o;const s=i*PS+3,g=Math.floor(i/4),k=i-g*4,h=q=>hash(g*3.3+q*7.7+seed),l0=Math.floor(h(1)*5),l1=Math.floor(hash((g-1)*3.3+7.7+seed)*5),lane=Math.abs(l0-l1)>2?l1+2*Math.sign(l0-l1):l0,ob=nearObs(s);
+function item(i){if(TU.on)return NOIT;let o=items.get(i);if(o)return o;const s=i*PS+3,g=Math.floor(i/4),k=i-g*4,h=q=>hash(g*3.3+q*7.7+seed),l0=Math.floor(h(1)*5),l1=Math.floor(hash((g-1)*3.3+7.7+seed)*5),lane=Math.abs(l0-l1)>2?l1+2*Math.sign(l0-l1):l0,ob=nearObs(s);
  const sp=0;o={s,lane,k,air:!sp&&g>1?h(2)<.36:sp=='boost'||g==1,gone:ob||k==3||sp&&k!=1};
  const c=G.cubes;
  if(sp)o.n=sp;else o.n=c[(Math.floor(h(4)*c.length)+MIX[Math.floor(h(5)*6)][Math.min(k,2)])%c.length];
@@ -336,11 +355,11 @@ let vis=[],didAir=0,didGnd=0;
 function nextGrab(m){const T=m.act=='jump'?JUMP.T*.92:SLIDE.T;let b=null;for(const o of vis){if(o.gone||o.wait||o.hop!=null||o.n=='boost'||o.lx!=null&&m!=ME||o.lane!=m.lane||o.air!=(m.act=='jump'))continue;const u=m.at+(o.s-S-m.d)/Math.max(2,V);if(u<m.at-.02||u>T||u<(m.act=='jump'?.07:.03))continue;if(b==null||u<b)b=u}return b}
 const itemPos=o=>{const d=o.s-S;if(o.lx!=null)return at(o.lx,d,o.n=='boost'?.42+.06*Math.sin(t*3):o.air?AIRY+.06*Math.sin(t*2.4+o.s):.02);const u=o.hop!=null?Math.min(1,(t-o.hop)/.4):0;return at(LANES[o.lane]+(o.hd||0)*.5*u,d,(u?.75*u*(1-u)*2:0)+(o.air?AIRY+(o.k==1?.1:0)+.06*Math.sin(t*2.4+o.s):o.n[0]=='c'?.14+.05*Math.sin(t*2.4+o.s):.02))};
 let missed=0;function pickups(t){if(mode=='menu')return;const all=[];
- for(let i=Math.floor((S+.8-3)/PS),e=(S+78)/PS;i<e;i++)if(i>2)all.push(item(i));
+ for(let i=Math.floor((S+.8-3)/PS),e=(S+78)/PS;i<e;i++)if(i>2)all.push(item(i));if(TU.on&&TU.it)all.push(TU.it);
  if(OBS)for(let i=Math.floor((S+.8)/GAP)-1,e=(S+78)/GAP;i<e;i++)all.push(overObs(i));
  for(const o of all){if(o.gone||o.wait)continue;const d=o.s-S;if(d<.9||d>78)continue;const f=Math.min(1,(78-d)/24),a=itemPos(o),b=at(o.lx??LANES[o.lane],d,.012),n=o.n=='boost'?'bolt':o.n;
   add('atlas',UVA.shade,b[0]-.05,b[1],b[2],o.air?.5:.62,o.air?.34:.44,{flat:1,k:.3,c:[1,1,1,(o.air?.3:.42)*f]});
-  if(o.n=='boost'||o.gift){const w=1.35+.14*Math.sin(t*6);add('atlas',UVA.glow,a[0],a[1]+.28,a[2]+.02,w,w,{mid:1,c:[1,.93,.45,f]});add('atlas',UVA.spark,a[0]+.3*Math.cos(t*3),a[1]+.3+.3*Math.sin(t*3),a[2]-.02,.26,.26,{mid:1,c:[1,1,1,f]})}
+  if(o.n=='boost'||o.gift||o.tu){const w=1.35+.14*Math.sin(t*6);add('atlas',UVA.glow,a[0],a[1]+.28,a[2]+.02,w,w,{mid:1,c:[1,.93,.45,f]});add('atlas',UVA.spark,a[0]+.3*Math.cos(t*3),a[1]+.3+.3*Math.sin(t*3),a[2]-.02,.26,.26,{mid:1,c:[1,1,1,f]})}
   prop(n,a[0],a[1],a[2],n=='banana'?.42:n[0]=='c'?.42:n[0]=='b'&&n!='bolt'?.62:.52,{r:o.air&&n[0]!='c'?.12*Math.sin(t*2+o.s):0,c:[1,1,1,f]})}
  if(mode!='play')return;
  vis=all;
@@ -431,7 +450,8 @@ function draw(t,dt){
  use(wall);mesh(wall,wallG,-1);mesh(wall,wallG,1);
  use(road);gl.uniform1f(road.u.T,t);mesh(road,roadG);
  use(rope);mesh(rope,ropeG,-1);mesh(rope,ropeG,1);
- scenery();mist(t);air(t);drawObs();pickups(t);runners(t,dt);flush(T0)}
+ scenery();mist(t);air(t);drawObs();if(FAKE)FAKE();else{pickups(t);runners(t,dt)}flush(T0)}
+let FAKE=null;
 function size(){const r=cv.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,2)*qual,w=Math.round(r.width*q),h=Math.round(r.height*q);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}asp=w/h;const L=asp>1.05;zm=L?1.02:Math.min(1,asp/.62);OFX=L&&mode!='menu'?.34:0}
 
 let ATL;const MV='?v=2';/* renk maskeleri değişince artır */const IM={},PQ={},pic=(k,src=`a/${k}.webp${k.endsWith('_m')?MV:''}`)=>PQ[k]||(PQ[k]=new Promise(ok=>{const im=new Image();im.onload=()=>{IM[k]=im;ok(im)};im.onerror=()=>{PQ[k]=null;ok()};im.src=src}));
@@ -566,7 +586,7 @@ const LEVELS=RAW.map((r,i)=>{const ob=k=>r.fruit?KIND[k].n:KIND[k].bear,goals=Ob
 let LV=0,G=LEVELS[0],tl=0,tsec=0;
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 const save={get:()=>{try{return JSON.parse(localStorage.getItem('bb_lv')||'{}')}catch(e){return MEM}},set:o=>{MEM=o;try{localStorage.setItem('bb_lv',JSON.stringify(o))}catch(e){}}};let MEM={};
-function setLevel(i){LV=Math.max(0,Math.min(LEVELS.length-1,i));G=LEVELS[LV];GAP=G.gap;theme(G.th)}
+function setLevel(i){tutOff();LV=Math.max(0,Math.min(LEVELS.length-1,i));G=LEVELS[LV];GAP=G.gap;theme(G.th)}
 // kırılmaz tuğlalar: her bölümde sabit, hepsi ayrı sütunda ve üst satır hep boş
 function bricks(){const used=new Set();for(let k=0,j=0;k<G.br&&j<60;j++){const x=Math.floor(hash(G.id*7.1+j*3.7)*COLS),y=1+Math.floor(hash(G.id*3.3+j*5.9)*(ROWN-1));if(used.has(x))continue;used.add(x);const i=x+y*COLS,p=cellXY(i);cells[i]={n:WD().brick,fix:1,x:p[0],y:p[1]};k++}}
 const clockTx=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
@@ -597,7 +617,7 @@ function paintMap(){const d=save.get(),w=$('worlds').clientWidth||W||360,wp=Math
  const[nx,ny]=pt(LV),L=nx>w/2?-1:1;h+=`<canvas id="mapme" style="left:${nx+L*z*.92}px;top:${ny+z*.62}px"></canvas>`;
  for(let i=0;i<16;i++){const y=edge(3)+(edge(2)-edge(3))*hash(i+3);h+=`<i class="snow" style="left:${hash(i)*100}%;top:${y}px;animation-delay:${-hash(i+9)*7}s;--s:${3+hash(i+5)*5}px"></i>`}
  for(let i=0;i<0;i++)h+=`<i class="cl" style="top:${edge(1)+(H2-edge(1))*(i+.4)/5.4}px;--k:${.7+hash(i+2)*.6};animation-delay:${-i*9}s"></i>`;
- $('worlds').innerHTML=`<div id="way" style="height:${H2}px"><svg width="${w}" height="${H2}" fill="none" stroke-linecap="round" aria-hidden="true">${svg}</svg>${h}</div>`;$('worlds').scrollTop=ny-$('worlds').clientHeight*.55;face()}
+ $('worlds').innerHTML=`<div id="way" style="height:${H2}px"><svg width="${w}" height="${H2}" fill="none" stroke-linecap="round" aria-hidden="true">${svg}</svg>${h}</div>`;$('worlds').scrollTop=ny-$('worlds').clientHeight*.55;face();tips()}
 function face(){const c=$('mface'),g=css2(c,54,54);front(g,ME.n,'_t',(FT[ME.n].nt-1)/2,27,141,134,{look:ME.look})}
 function mapMe(T){const c=$('mapme');if(!c||!c.clientWidth)return;const a=c.clientWidth,b=c.clientHeight,g=css2(c,a,b),j=Math.abs(Math.sin(T*3.2));shadow(g,a/2,b*.95,a*.34*(1-.25*j));front(g,ME.n,'_t',(FT[ME.n].nt-1)/2+Math.sin(T*1.6)*2.2,a/2,b*.95-j*b*.06,b*.84,{look:ME.look})}
 const COLS=9,ROWN=4,N=COLS*ROWN;
@@ -693,10 +713,19 @@ function initAcc(){$('acct').onclick=$('acct0').onclick=()=>acc(true);$('accx').
  addEventListener('online',()=>net.sync());net.boot()}
 function buy(k){const d=purse.get(),q=TOOLS[k];if(d.coin<q.c){SFX.nope();return false}d.coin-=q.c;d.inv[k]=(d.inv[k]||0)+1;purse.put();net.ev('buy',{k});SFX.coin();return true}
 const price=c=>`<em>${apic('coin',20)}${c}</em>`;
-function paintShop(){const d=purse.get();$('shopb').innerHTML=TG.map((g,i)=>`<h3>${g}</h3><div class="grid">${Object.entries(TOOLS).filter(([k,q])=>q.g==i).map(([k,q])=>`<section>${d.inv[k]>0?`<b class="own" aria-label="You have ${d.inv[k]}">${d.inv[k]}</b>`:''}${apic(k,58)}<h4>${q.t}</h4><p>${q.d}</p><button type="button" data-k="${k}" ${d.coin<q.c?'class="no"':''} aria-label="Buy ${q.t}, ${q.c} coins">Buy ${price(q.c)}</button></section>`).join('')}</div>`).join('');$('shopc').innerHTML=`${apic('coin',30)}${num(d.coin)}`}
-function shop(on){$('shop').hidden=!on;$('snote').textContent='';if(on){paintShop();$('shop').firstElementChild.scrollTop=0}else if(hold&&$('chips'))$('chips').innerHTML=chips();SFX.tick()}
+// duruma uygun araç: süreliyse kum saati, tuğla varsa çekiç, geride kaldıysa sakız... önce parası yeten
+const PITCH2={hourglass:'30 more seconds',gum:'Slow the leader down',skate:'Outrun your rivals',vest:'Swap past anyone in your way',hammer:'Smash any brick or item',shield:'Bounce off 3 obstacles',rainbow:'Matches any color',magnet:'Cubes fly to you',net:'A second chance for missed fruit',double:'Twice the points',shuffle:'Shake up a stuck grid',glove:'Grabs everything for you'};
+function sug(){const b=document.body.classList,won=b.contains('win'),lost=b.contains('lose'),i=Math.min(LEVELS.length-1,won?LV+1:LV),L=LEVELS[i],d=purse.get(),C=[],A=['magnet','hammer','skate','net','double','shuffle','glove'];
+ if(L.t)C.push('hourglass');if(lost&&why!='time')C.unshift('gum','skate');if(L.br)C.push('hammer');if(L.don)C.push('shield');if(L.c4)C.push('rainbow');for(let k=0;k<7;k++)C.push(A[(i+k)%7]);
+ return{k:C.find(k=>d.coin>=TOOLS[k].c)||'hammer',lv:i+1}}
+function tips(){const q=sug(),T=TOOLS[q.k],c=purse.get().coin,h=apic(q.k,46)+`<span><small>${ls('bb_shop')?'For level '+q.lv:'Your coins buy tools!'}</small><b>${T.t}</b>${PITCH2[q.k]}</span><em>${apic('coin',20)}${T.c}</em>`;for(const e of[$('mtip'),$('etip')]){e.innerHTML=h;e.hidden=R.on}const m=$('mtip');m.style.animation='none';m.offsetWidth;m.style.animation=''}
+const buyB=(k,q,c)=>c<q.c?`<button type="button" data-k="${k}" class="no" aria-label="${q.t} costs ${q.c} coins, you need ${q.c-c} more"><i style="width:${Math.max(6,c/q.c*100)}%"></i><span>${apic('coin',20)}${num(c)} / ${q.c}</span></button>`:`<button type="button" data-k="${k}" aria-label="Buy ${q.t} for ${q.c} coins"><span>${apic('coin',22)}${q.c}</span></button>`;
+let star=null;
+function paintShop(){const d=purse.get(),f=star||sug(),F=TOOLS[f.k],own=k=>d.inv[k]>0?`<b class="own" aria-label="You have ${d.inv[k]}">×${d.inv[k]}</b>`:'';
+ $('shopb').innerHTML=`<section class="star" data-s="${f.k}"><div class="pic">${apic(f.k,96)}${own(f.k)}</div><div><small>Best for level ${f.lv}</small><h4>${F.t}</h4><p>${F.d}</p>${buyB(f.k,F,d.coin)}</div></section>`+TG.map((g,i)=>`<h3>${g}</h3><div class="grid g${i}">${Object.entries(TOOLS).filter(([k,q])=>q.g==i).map(([k,q])=>`<section data-s="${k}"><div class="pic">${apic(k,74)}${own(k)}</div><h4>${q.t}</h4><p>${q.d}</p>${buyB(k,q,d.coin)}</section>`).join('')}</div>`).join('');$('shopc').innerHTML=`${apic('coin',30)}${num(d.coin)}`}
+function shop(on){if(on&&!ls('bb_shop')){ls('bb_shop',1);tips()}star=on?sug():null;$('shop').hidden=!on;$('snote').textContent='';if(on){paintShop();$('shop').firstElementChild.scrollTop=0}else if(hold&&$('chips'))$('chips').innerHTML=chips();SFX.tick()}
 function chips(){const d=purse.get(),L=Object.entries(TOOLS).filter(([k])=>d.inv[k]>0);return L.length?L.map(([k,q])=>{const on=PICK.has(k),off=k=='hourglass'&&!G.t;return`<button type="button" data-k="${k}" class="${on?'on':''} ${off?'no':''}" aria-pressed="${on}">${apic(k,44)}<b>${q.t}</b><em>${on?'Selected':d.inv[k]+' left'}</em></button>`}).join(''):'<p>You have no tools yet. Get some in the shop.</p>'}
-function chipTap(e){const b=e.target.closest('button');e.stopPropagation();if(!b)return;const k=b.dataset.k,q=TOOLS[k];let m=q.d;if(PICK.has(k))PICK.delete(k);else if(k=='hourglass'&&!G.t)m='The hourglass only works in timed levels.';else if(PICK.size>=MAXT)m=`You can take up to ${MAXT} tools into a level.`;else{PICK.add(k);SFX.tick();m+=q.p?'':' Tap its icon at the bottom during the run.'}$('tnote').textContent=m;const x=$('chips').scrollLeft;$('chips').innerHTML=chips();$('chips').scrollLeft=x}
+function chipTap(e){const b=e.target.closest('button');e.stopPropagation();if(!b)return;ls('bb_pick',1);$('tnote').classList.remove('tip');const k=b.dataset.k,q=TOOLS[k];let m=q.d;if(PICK.has(k))PICK.delete(k);else if(k=='hourglass'&&!G.t)m='The hourglass only works in timed levels.';else if(PICK.size>=MAXT)m=`You can take up to ${MAXT} tools into a level.`;else{PICK.add(k);SFX.tick();m+=q.p?'':' Tap its icon at the bottom during the run.'}$('tnote').textContent=m;const x=$('chips').scrollLeft;$('chips').innerHTML=chips();$('chips').scrollLeft=x}
 // ---- alttaki araç çubuğu
 let SEL=[],aimK=null,passO=-1;
 function useTools(){const d=purse.get();SEL=[...PICK].filter(k=>d.inv[k]>0);for(const k of SEL)if(TOOLS[k].p){d.inv[k]--;net.ev('use',{k});TOOL[k]=k=='shield'?3:1}if(SEL.length){purse.put();SFX.gift()}PICK.clear();aimK=null;passO=-1;dock()}
@@ -722,7 +751,7 @@ function say(tx,c='#7b3fc4',p=ME){if(mode=='play')says.push({tx,c,l:1.1,p})}
 // ---- yan yana iken şerit değiştirilemez; önde ya da arkada olmak gerekir
 function bump(p,l){const dir=l>p.lane?1:-1,o=P.find(q=>q!=p&&q.lane==l&&Math.abs(q.X-p.X)<NEAR);p.vlat+=dir*3.4;o.vlat+=dir*1.6;o.hit=p.hit=Math.max(p.hit,.24);if(p==ME){shake=Math.max(shake,.14);SFX.bump();say('Blocked!','#ff8a1f')}if(p.pos)burst([p.pos[0]+dir*.45,p.pos[1]+.7,p.pos[2]-.1])}
 const rank=()=>R.on?raceRank():1+P.filter(p=>p.X>ME.X+.01).length;
-function rivals(dt){if(mode=='play'&&!R.on)for(const p of P){if(p==ME)continue;const O=P.filter(q=>q!=p&&q!=ME),dx=p.X-ME.X;
+function rivals(dt){if(mode=='play'&&!R.on&&!TU.on)for(const p of P){if(p==ME)continue;const O=P.filter(q=>q!=p&&q!=ME),dx=p.X-ME.X;
   // yoldaki küplere ara sıra uzanır
   if(p.act=='run'&&p.hit<=0&&dx>=0&&!p.stuck)for(const q of vis){const dd=q.s-S-p.d;if(q.gone||q.lane!=p.lane||q.k!==0||q.ai||dd<.5||dd>1.1)continue;q.ai=1;if(q.n[0]=='c'&&Math.random()<.3)act(p,q.air?'jump':'slide')}
   // önümü kapatıyorsa ya da arkamdan aynı şeritte geliyorsa boş şeride geçer
@@ -762,7 +791,7 @@ function partyTick(dt){if(partyT<=0)return;if(mode!='play')return partyEnd();par
 let told={};const once=(k,t,c)=>{if(!told[k]){told[k]=1;setTimeout(()=>say(t,c),350)}};
 function match(mv){const runs=find().runs.filter(r=>r.some(i=>mv.includes(i))),hit=new Set(runs.flat());if(!runs.length)return false;const T=isT(runs);for(let a=0;a<runs.length;a++)for(let b=a+1;b<runs.length;b++)if(runs[b].some(i=>runs[a].includes(i))){runs[a]=[...new Set([...runs[a],...runs[b]])];runs.splice(b,1);b=a}
  for(const r of runs){const n=(r.map(i=>cells[i]).find(o=>o&&o.n!='rainbow')||cells[r[0]]).n;let mx=0,my=0;for(const i of r){const p=cellXY(i);mx+=p[0]/r.length;my+=p[1]/r.length}
-  if(G.goals.some(q=>q.n==n))fl.push({n,sp:G.goals.find(q=>q.n==n).ic,x:mx,y:my,k0:1.9,u:-.15,tr:[],to:'goal'});addPts((cube(n)?20:n[0]=='b'?200:50)+(r.length>4?100:r.length>3?50:0)+(T?200:0),mx,my);SFX.pop(!cube(n));rings.push({x:mx,y:my,l:.5,c:PCOL[n]?.[0]||'#fff',w:r.length});taught[cube(n)?'c':'f']=1;if(G.chain[n]){gift(G.chain[n],mx,my);if(partyT<=0&&!T&&r.length<4&&G.id<4)once(cube(n)?'m':'h',cube(n)?'Fruit ahead, grab it!':'Grab the gummy bear!','#1fae5a')}if(r.length==4&&partyT<=0)say("4 in a row! Speed boost",'#1fae5a');if(r.length>3&&![...items.values()].some(o=>o.n=='boost'&&!o.gone))gift('boost',mx,my);if(r.length>4){ghostT=GHOST;SFX.ghost();if(!T)say("5 in a row! Run through anything",'#7b3fc4');if(ME.pos)burst(ME.pos)}}
+  if(G.goals.some(q=>q.n==n))fl.push({n,sp:G.goals.find(q=>q.n==n).ic,x:mx,y:my,k0:1.9,u:-.15,tr:[],to:'goal'});addPts((cube(n)?20:n[0]=='b'?200:50)+(r.length>4?100:r.length>3?50:0)+(T?200:0),mx,my);SFX.pop(!cube(n));rings.push({x:mx,y:my,l:.5,c:PCOL[n]?.[0]||'#fff',w:r.length});taught[cube(n)?'c':'f']=1;if(G.chain[n]){gift(G.chain[n],mx,my);if(partyT<=0&&!T&&!TU.on&&r.length<4&&G.id<4)once(cube(n)?'m':'h',cube(n)?'Fruit ahead, grab it!':'Grab the gummy bear!','#1fae5a')}if(r.length==4&&partyT<=0)say("4 in a row! Speed boost",'#1fae5a');if(r.length>3&&![...items.values()].some(o=>o.n=='boost'&&!o.gone))gift('boost',mx,my);if(r.length>4){ghostT=GHOST;SFX.ghost();if(!T)say("5 in a row! Run through anything",'#7b3fc4');if(ME.pos)burst(ME.pos)}}
  for(const i of hit){const p=cellXY(i),c=PCOL[cells[i].n]||['#fff'];boom(p[0],p[1],c,13);cells[i]=null}
  if(drag&&hit.has(drag.i))drag=null;hintP=null;idle=0;if(partyT>0)fallT=Math.max(fallT,.24);else if(T&&mode=='play'&&!G.goals.every(q=>(goal[q.n]||0)>=q.b))party();return true}
 function boom(x,y,c,n,v=1){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=(60+Math.random()*190)*v*C/40;fxp.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-50,r:(1.5+Math.random()*4)*C/40,c:i%5==0?'#fff':c[i%c.length],l:.45+Math.random()*.4,sq:i%3==0,a})}}
@@ -771,7 +800,7 @@ let giftN=0;
 const room=far=>{for(let i=Math.ceil((S+far-3)/PS);;i++){const o=item(i),e=Math.abs(((o.s-8)%GAP+GAP)%GAP-GAP/2);if(o.gone||o.gift||o.wait||e>GAP/2-2.6)continue;let ok=true;for(const q of items.values())if(q.gift&&!q.gone&&q.n!='boost'&&Math.abs(q.s-o.s)<5.5){ok=false;break}if(ok)return o}};
 const spot=far=>{for(let i=Math.ceil((S+far-3)/PS);;i++){const o=item(i);if(!o.gone&&!o.gift&&!o.wait&&o.n!='banana'&&o.n!='boost')return o}};
 // eşleşmenin ödülü grid'den yola uçar
-function gift(n,x,y){if(mode!='play')return;if(n!='boost'&&!cube(n)&&Object.values(KIND).some(q=>q.bear==n)&&doneOf(n)){fl.push({n,x,y,k0:1.5,u:-.1,tr:[],to:'grid'});addPts(100,x,y);return}const ln=Math.max(0,Math.min(4,ME.lane+[-1,0,1][Math.floor(Math.random()*3)]));for(let k=0;k<1;k++)gift1(n,x,y,k,ln)}
+function gift(n,x,y){if(mode!='play')return;if(TU.on){const o={s:S+ME.d+9,lane:ME.lane,lx:ME.lat,k:1,air:false,n,wait:1,tu:1};fl.push({n,x,y,k0:1.6,u:0,tr:[],to:'road',o});tutGo(4);TU.it=o;return}if(n!='boost'&&!cube(n)&&Object.values(KIND).some(q=>q.bear==n)&&doneOf(n)){fl.push({n,x,y,k0:1.5,u:-.1,tr:[],to:'grid'});addPts(100,x,y);return}const ln=Math.max(0,Math.min(4,ME.lane+[-1,0,1][Math.floor(Math.random()*3)]));for(let k=0;k<1;k++)gift1(n,x,y,k,ln)}
 function gift1(n,x,y,k,ln){const o=n=='boost'?spot(Math.max(11,V*2)):room(Math.max(16,V*2.5));ln=ME.lane;
  o.n=n;o.gift=1;o.wait=1;o.air=n!='boost'&&(giftN++%2==1);o.lx=ME.lat;o.lane=ln;fl.push({n:n=='boost'?'bolt':n,x,y,k0:1.25,u:-.16*k,tr:[],to:'road',o})}
 
@@ -841,10 +870,11 @@ function game(dt){layout();g2.setTransform(DPR,0,0,DPR,0,0);g2.clearRect(0,0,W,H
  for(const a of[fxp,rings,ghosts,says])for(let i=a.length;i--;)if(a[i].l<=0)a.splice(i,1);
  // "Sen" işareti ve kısa yazılar
  const hd=p=>toScreen([p.pos[0]-Math.sin(p.lean||0)*p.h,p.pos[1]+p.h+(p.y||0)*.9,p.pos[2]]);
- if(ME.pos&&mode=='play'){const s=hd(ME),z=Math.max(11,Math.min(W*.03,U*.034)),y=s[1]-z*1.5;pill('You '+ord(rank()),s[0],y,'#e8388f',z);g2.fillStyle='#fff';g2.beginPath();g2.moveTo(s[0]-z*.5,y+z*.9);g2.lineTo(s[0]+z*.5,y+z*.9);g2.lineTo(s[0],y+z*1.5);g2.fill();
+ if(ME.pos&&mode=='play'){const s=hd(ME),z=Math.max(11,Math.min(W*.03,U*.034)),y=s[1]-z*1.5;pill(TU.on?'You':'You '+ord(rank()),s[0],y,'#e8388f',z);g2.fillStyle='#fff';g2.beginPath();g2.moveTo(s[0]-z*.5,y+z*.9);g2.lineTo(s[0]+z*.5,y+z*.9);g2.lineTo(s[0],y+z*1.5);g2.fill();
   let by=s[1]+z*.35;for(const[v,m,c]of[[ghostT,GHOST,'#8f5cf0'],[bonusV,BOOST,'#25c46b']])if(v>0){const w=z*5.4;g2.fillStyle='#fff';g2.beginPath();g2.roundRect(s[0]-w/2-2.5,by-2.5,w+5,z*.5+5,z);g2.fill();g2.fillStyle=c;g2.beginPath();g2.roundRect(s[0]-w/2,by,Math.max(z*.5,w*Math.min(1,v/m)),z*.5,z);g2.fill();by+=z*.95}
   says.forEach((q,i)=>{q.l-=dt*.6;pill(q.tx,s[0],y-z*2.1-(1.1-q.l)*z*1.6-i*z*.3,q.c,z*1.15,Math.min(1,q.l*3))})}
  if(wig&&hintP&&!taught[tk]&&!drag){const a=cellXY(hintP[0]),b=cellXY(hintP[1]),u=(gt*.9)%1,v=sst(.2,.7,u);hand(a[0]+(b[0]-a[0])*v,a[1]+(b[1]-a[1])*v)}
+ tutDraw();
 }
 // ================================================================ MENÜ: anlatım kareleri, podyumda karakter seçimi, bitiş ekranı
 const FT={"boy": {"cw": 220, "ch": 462, "cols": 8, "sh": 431.1, "base": 9.5, "nt": 24, "nw": 8, "nl": 9}, "man": {"cw": 220, "ch": 475, "cols": 8, "sh": 444.7, "base": 9.5, "nt": 24, "nw": 8, "nl": 9}, "girl": {"cw": 220, "ch": 471, "cols": 8, "sh": 440.6, "base": 9.5, "nt": 24, "nw": 8, "nl": 9},"c4":{"cw":292,"ch":497,"cols":8,"sh":469.6,"base":12,"nt":17,"nw":8,"nl":9},"c5":{"cw":292,"ch":492,"cols":8,"sh":467.8,"base":12,"nt":17,"nw":8,"nl":9},"c6":{"cw":292,"ch":492,"cols":8,"sh":466.1,"base":12,"nt":17,"nw":8,"nl":9}};                                  // önden karakter sayfaları: cw,ch,cols,nt (dönüş), sh (ayakta boy, px), base
@@ -881,9 +911,24 @@ function glow(g,x,y,R,c='255,240,170',a=.9){const r=g.createRadialGradient(x,y,0
 // ---- anlatım kareleri (4 küçük sahne, hepsi döngüde)
 // oyunun canlı sahnesinden kare: arka planda akan yol olduğu gibi panele alınır
 const shot=document.createElement('canvas');let shotOK=false;
-function grab(){const n=Math.round(Math.min(cv.width,cv.height*.68)*.70);if(!n)return;if(shot.width!=n){shot.width=shot.height=n}const f=toScreen(at(0,CAMD)),k=cv.width/W;shot.getContext('2d').drawImage(cv,f[0]*k-n/2,f[1]*k-n*.93,n,n,0,0,n,n);shotOK=true}
-// yoldaki bir noktanın paneldeki yeri: [x, y, 1 dünya birimi kaç px]
-function onPanel(s,d,h=0,lat=0){const f=toScreen(at(0,CAMD)),p=toScreen(at(lat,d,h)),k=s/(Math.min(W,H*.68)*.70);return[s/2+(p[0]-f[0])*k,s*.93+(p[1]-f[1])*k,p[2]*k]}
+const shotB=document.createElement('canvas');
+// kare için ayrı çekim: aynı yol, aynı kamera, istenen koşucular. Yalnızca kesilecek bölge çizilir; ana sahne bunun üstüne sonra çizilir
+function pan(c,s0,fn){const n=Math.round(Math.min(cv.width,cv.height*.68)*.70);if(!n)return;if(c.width!=n)c.width=c.height=n;const k0=S;S=s0;B0=base()*.92;const f=toScreen(at(0,CAMD)),k=cv.width/W,x=Math.round(f[0]*k-n/2),y=Math.round(f[1]*k-n*.93);
+ gl.enable(gl.SCISSOR_TEST);gl.scissor(x,cv.height-y-n,n,n);FAKE=fn;draw(t,0);FAKE=null;gl.disable(gl.SCISSOR_TEST);c.getContext('2d').drawImage(cv,x,y,n,n,0,0,n,n);S=k0;shotOK=true}
+// yolda koşan görüntü: oyundaki gibi viraja döner ve yatar. ph: koşu evresi, fi+sh: hareket karesi, y: yükseklik
+function fake(n,lat,d,o={}){if(!LDOK[n])return;const h=HT[n]*KS,a=at(lat,d),e=.6,sl=slope(S+d,d),yaw=Math.max(-.62,Math.min(.62,Math.atan(.55*sl+.45*slope(S+d+1.6,d+1.6))*1.55)),lean=-yaw*.13+(o.r||0),y=o.y||0,al=o.al??1;
+ add('atlas',UVA.shade,a[0]-.16,a[1]+.015,a[2]-.02,1.25/(1+y*.7),.72/(1+y*.7),{flat:1,k:.4,c:[1,1,1,.72*al/(1+y*.7)]});
+ if(o.fi==null){const c=CH[n],fr=((o.ph%1)+1)%1*FR,f=Math.floor(fr),q=f%10,r=Math.floor(f/10),A=Math.min(.16,(SPEED*STANCE/FR/CAD*CAM_H/d-.12)/2/h),leg=[0,0,0,0],px=.16,ext=.17,w=h*c.cw/c.ch;LAND[n].forEach((l,k)=>{const m=(fr-l+FR*2)%FR;let u;if(m<STANCE)u=1-2*m/STANCE;else{const v=(m-STANCE)/(FR-STANCE);u=-1+2*v*v*(3-2*v)}leg[k]=-A*u;leg[k+2]=-.24*u+(m>=STANCE?.16*Math.sin((m-STANCE)/(FR-STANCE)*3.14):0)});
+  add(n,[-px,0,1+px,1+ext],a[0],a[1]-.03-ext*h,a[2],w*(1+2*px),h*(1+ext),{r:lean,fd:d,ch:{cell:[(q*c.cw+e)/c.w,(r*c.ch+e)/c.h,(c.cw-2*e)/c.w,(c.ch-2*e)/c.h],leg,yaw,al,look:o.look}});return}
+ const C=AC[n],K=C.k*h,pd=.1,q=o.fi%8,r=Math.floor(o.fi/8);add(n+(o.sh||'_b'),[-pd,0,1+pd,1],a[0]+(o.sh=='_a'?C.ox*K:0),a[1]+y-.03-C.base*K,a[2],C.cw*K*(1+2*pd),C.ch*K,{r:lean*.8,fd:d,ch:{cell:[(q*C.cw+e)/C.w,(r*C.ch+e)/C.h,(C.cw-2*e)/C.w,(C.ch-2*e)/C.h],leg:[0,0,0,0],yaw:yaw*.9,al,look:o.look}})}
+let S4=null;
+function pans(dt){const T=menuT,T4=Math.max(0,menuT-1.2);{const L=1.7,j=Math.floor(T/L)%2,u=(T%L)/L,hit=.52;pan(shot,S,()=>{
+   if(u<hit){const d=CAMD+(hit-u)*L*SPEED,a=at(0,d,j?AIRY:.14),b=at(0,d,.012);add('atlas',UVA.shade,b[0],b[1],b[2],.55,.38,{flat:1,k:.3,c:[1,1,1,.4]});add('atlas',UVA.glow,a[0],a[1]+.2,a[2]+.02,1.25,1.25,{mid:1,c:[1,.95,.7,.9]});prop(j?'cr':'cp',a[0],a[1],a[2],.5)}
+   const a=u-.3,o={ph:T*1.9};if(a>0&&a<.5){const v=a/.5;if(j){o.y=Math.sin(v*3.14)*.42;o.fi=v<.15?0:v<.3?3:v<.5?4:v<.65?7:v<.8?8:10}else o.fi=v<.12?12:v<.25?13:v<.46?15:v<.75?16:17}fake('boy',0,CAMD,o)})}
+ {const u=T4%3,st=u>.6&&u<1.75,gone=Math.min(1,Math.max(0,(u-.55)/1.2)),jmp=u>1.75&&u<2.4?(u-1.75)/.65:-1,hd=u<.6?CAMD+.4+(.6-u)*SPEED:u<1.75?CAMD+.4:CAMD+.4-(u-1.75)*SPEED;S4??=S+31;if(!st&&T4>0)S4+=SPEED*dt;pan(shotB,S4,()=>{
+   if(u<1.9)for(const[n,l]of[['man',-.9],['girl',.9]])fake(n,l*(1-.15*gone),CAMD+.5+gone*gone*38,{ph:T4*1.9+l,al:u>1.6?(1.9-u)/.3:1});
+   if(hd>1.2){const a=at(0,hd,-.02),b=at(0,hd,.012);add('atlas',UVA.shade,b[0],b[1],b[2],1.1,.4,{flat:1,k:.3,c:[1,1,1,.65]});prop('hurdle',a[0],a[1],a[2],.40,{sl:slope(S+hd,hd)})}
+   fake('boy',0,CAMD,jmp>=0?{sh:'_a',fi:JF[Math.min(10,Math.floor(jmp*11))],y:Math.sin(jmp*3.14)*.55}:{ph:T4*1.9,r:st?Math.sin(T4*16)*.05:0})})}}
 function vivid(g,s,im){g.fillStyle='#bfe0fc';g.fillRect(0,0,s,s);if(shotOK)g.drawImage(im||shot,0,0,s,s)}
 function burstBg(g,s,T,a,b,c){const q=g.createRadialGradient(s/2,s*.4,0,s/2,s*.4,s*.8);q.addColorStop(0,a);q.addColorStop(1,b);g.fillStyle=q;g.fillRect(0,0,s,s);g.save();g.translate(s/2,s*.42);g.rotate(T*.35);g.fillStyle=c;for(let i=0;i<10;i++){g.rotate(.6283);g.beginPath();g.moveTo(0,0);g.lineTo(-s*.14,-s);g.lineTo(s*.14,-s);g.fill()}g.restore();
  for(let i=0;i<12;i++){const u=(T*.22+hash(i))%1;g.globalAlpha=.8*Math.sin(u*3.14);g.fillStyle=['#fff','#ffe95c','#ff8cc8','#8fe3ff'][i%4];g.beginPath();g.arc(s*hash(i+20),s*(1.05-u*1.1),s*(.008+.012*hash(i+40)),0,7);g.fill()}g.globalAlpha=1}
@@ -891,24 +936,14 @@ const shadow=(g,x,y,w)=>{g.fillStyle='rgba(80,30,120,.32)';ellipse(g,x,y,w,w*.24
 function arrow(g,x,y,R,up,T){for(let i=0;i<3;i++){const q=(T*1.5+i/3)%1,yy=y+(up?1:-1)*R*(1-2*q),k=up?1:-1;g.save();g.globalAlpha=Math.sin(q*3.14);g.lineCap=g.lineJoin='round';for(const[w,c]of[[R*.62,'#fff'],[R*.36,up?'#13a85a':'#e8388f']]){g.lineWidth=w;g.strokeStyle=c;g.beginPath();g.moveTo(x-R*.55,yy+k*R*.25);g.lineTo(x,yy-k*R*.25);g.lineTo(x+R*.55,yy+k*R*.25);g.stroke()}g.restore()}}
 function handAt(g,x,y,k){g.save();g.translate(x-9*k,y-3*k);g.scale(k,k);const p=new Path2D('M14 45c-5-5-9-12-12-17-1.500-3 2-5.500 4.500-3.500L11 28V6c0-5 7-5 7 0v13c1-3 6-3 6.500.5 1.500-2.500 6-2 6 1.500 2-2 5.500-1 5.500 2.500V32c0 6-2 9-4 13Z');g.fillStyle='#fff';g.fill(p);g.strokeStyle='#5a2f86';g.lineWidth=2.6;g.lineJoin='round';g.stroke(p);g.restore()}
 function star5(g,x,y,R,u,cs){for(let i=0;i<14;i++){const a=i*.449+u,r=R*(.3+u*(.7+.5*hash(i)));g.globalAlpha=Math.max(0,1-u);g.fillStyle=cs[i%cs.length];g.beginPath();g.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,R*.11*(1-u*.5),0,7);g.fill()}g.globalAlpha=1}
-const frz=document.createElement('canvas');let frzOn=false;
 const HOW=[
  (g,s,T)=>{vivid(g,s);const L=1.7,j=Math.floor(T/L)%2,u=(T%L)/L,hit=.52,n=j?'cr':'cp',fx=.5*s,fy=.93*s,h=.72*s;                                  // kay / zıpla, topla
-  if(u<hit){const p=onPanel(s,CAMD+(hit-u)*L*SPEED,j?1.35:.24),b=onPanel(s,CAMD+(hit-u)*L*SPEED,.01);shadow(g,b[0],b[1],b[2]*.26);glow(g,p[0],p[1],p[2]*.7,'255,255,255',.8);put2(g,n,p[0],p[1],p[2]*.62)}
-  let o={ph:T*1.9%1},y=0;const a=u-.3;if(a>0&&a<.5){const v=a/.5;if(j){y=Math.sin(v*3.14)*.15*s;o={act:v<.15?0:v<.3?3:v<.5?4:v<.65?7:v<.8?8:10}}else o={act:v<.12?12:v<.25?13:v<.46?15:v<.75?16:17}}
-  shadow(g,fx,fy,h*.24);backMan(g,'boy',fx,fy-y,h,o);
   if(u>hit){const v=(u-hit)/(1-hit),e=1-(1-v)*(1-v),x=fx+(j?.13:-.13)*s*(1-e),yy=fy-(j?.8:.1)*s*(1-e)-e*.86*s;glow(g,x,yy,.15*s,'255,240,150',.9*(1-v));put2(g,n,x,yy,.2*s*(1-.3*e),v*2,Math.min(1,(1-v)*3));if(v<.5)star5(g,fx+(j?.13:-.13)*s,fy-(j?.8:.1)*s,.2*s,v*2,['#fff','#ffe95c','#ff8cc8'])}
   if(u<.44)arrow(g,.84*s,.62*s,.085*s,j,T)},
  (g,s,T)=>{burstBg(g,s,T,'#c98bff','#6a2fd0','rgba(255,255,255,.13)');swap3(g,s,T,'cp','cy',(x,y,z)=>{glow(g,x,y,z*1.15,'255,240,150',1);put2(g,'grape',x,y,z*1.12,Math.sin(T*3)*.1)})},        // 3 küp = meyve
  (g,s,T)=>{burstBg(g,s,T,'#ffd54a','#ff7a2e','rgba(255,255,255,.2)');swap3(g,s,T,'grape','cr',(x,y,z)=>{glow(g,x,y,z*1.2,'255,250,190',1);put2(g,'bpur',x,y,z*1.35,Math.sin(T*3)*.1)})},
- (g,s,T)=>{const u=T%3,fx=.5*s,fy=.93*s,h=.70*s,st=u>.6&&u<1.75,gone=Math.min(1,Math.max(0,(u-.55)/1.2));                                       // engelde takılma
-  if(st&&!frzOn){frz.width=frz.height=shot.width;frz.getContext('2d').drawImage(shot,0,0);frzOn=true}if(!st&&u<.6)frzOn=false;
-  vivid(g,s,st?frz:null);if(u>=1.75&&u<2.05){g.globalAlpha=1-(u-1.75)/.3;g.drawImage(frz,0,0,s,s);g.globalAlpha=1}
-  if(u<1.9)for(const[n,l]of[['man',-.95],['girl',.95]]){const d=CAMD+.5+gone*gone*38,p=onPanel(s,d,.01,l*(1-.2*gone));g.globalAlpha=u>1.6?(1.9-u)/.3:1;shadow(g,p[0],p[1],p[2]*.5);backMan(g,n,p[0],p[1],p[2]*2.05,{ph:(T*1.9+l)%1});g.globalAlpha=1}
-  const jmp=u>1.75&&u<2.4?(u-1.75)/.65:-1,hd=u<.6?CAMD+.4+(.6-u)*SPEED:u<1.9?CAMD+.4:CAMD+.4-(u-1.9)*SPEED;
-  const hur=()=>{if(hd<2.2)return;const p=onPanel(s,hd,-.02),w=p[2]*1.05*1.35,k=w/460;shadow(g,p[0],p[1],w*.5);g.drawImage(ATL,1480,1560,460,190,p[0]-w/2,p[1]-190*k,w,190*k)};
-  const me=()=>{shadow(g,fx,fy,h*.24);backMan(g,'boy',fx,fy-(jmp>=0?Math.sin(jmp*3.14)*.17*s:0),h,jmp>=0?{sh:'_a',act:JF[Math.min(10,Math.floor(jmp*11))]}:{ph:T*1.9%1,r:st?Math.sin(T*16)*.05:0})};
-  if(hd>CAMD){hur();me()}else{me();hur()}
+ (g,s,T)=>{const u=T%3,fx=.5*s,fy=.93*s,st=u>.6&&u<1.75;                                       // engelde takılma
+  vivid(g,s,shotB);
   if(st)arrow(g,.84*s,.6*s,.1*s,1,T);
   if(st&&u<1){const v=(u-.6)/.4;star5(g,fx,fy-.12*s,.3*s,v,['#ffe95c','#fff','#ff5a4d'])}}];
 function swap3(g,s,T,n,other,prize){const u=T%2.9,c=.265*s,gp=.022*s,x0=.5*s-c*1.5-gp,y0=.055*s,cx2=i=>x0+(i%3)*(c+gp)+c/2,cy2=i=>y0+Math.floor(i/3)*(c+gp)+c/2;
@@ -921,7 +956,7 @@ function swap3(g,s,T,n,other,prize){const u=T%2.9,c=.265*s,gp=.022*s,x0=.5*s-c*1
  const v=Math.max(0,u-1.45)/.35;if(v>0){const z=.3*s*(v<1?v*(2.2-1.2*v):1),f=u>2.7?Math.max(0,(2.9-u)/.2):1;g.globalAlpha=f;prize(.5*s,.765*s,z);g.globalAlpha=1}else{g.globalAlpha=.35;prize(.5*s,.765*s,.2*s);g.globalAlpha=1}}
 
 // ---- ekranlar
-function show(m){if(partyT>0)partyEnd();hold=false;$('lvl').hidden=true;mode='menu';OBS=false;document.body.className=m;menuT=0;chosen=null;ang=null;dragX=null;setC(ME,LOOK);S=START;V=Vt=SPEED;line_up();for(const a of[fl,fxp,says,rings,ghosts,parts,gz])a.length=0}
+function show(m){if(document.body.className=='how'&&m!='how'){qual=1;slow=0}if(partyT>0)partyEnd();hold=false;$('lvl').hidden=true;mode='menu';OBS=false;document.body.className=m;menuT=0;chosen=null;ang=null;dragX=null;setC(ME,LOOK);S=START;V=Vt=SPEED;line_up();for(const a of[fl,fxp,says,rings,ghosts,parts,gz])a.length=0}
 const turnF=T=>.5-.5*Math.cos(T*2.3);                                    // 0..1: soldan sağa salınım
 function menu(dt){menuT+=dt;const b=document.body.className;
  if(b=='map')mapMe(menuT);
@@ -943,10 +978,10 @@ function paintPick(){const n=CN[LOOK.c];[...$('chs').children].forEach((b,i)=>b.
  $('sws').innerHTML=['',...PAL[tab].filter(c=>{const a=rgb(c),b=rgb(OC[n][PARTS.indexOf(tab)]);return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])>34||LOOK[tab]==c}).slice(0,7)].map((c,i)=>`<button type="button" data-v="${c}" aria-pressed="${(LOOK[tab]||'')==c}" aria-label="${nm} color ${i+1}" style="background:${c||OC[n][PARTS.indexOf(tab)]}"></button>`).join('');const e=$('nm');if(document.activeElement!=e)e.value=myName();faces($('chs'))}
 async function saveName(){const e=$('nm'),v=e.value.trim().slice(0,16),m=$('pmsg');m.textContent='';if(!net.me){ls('bb_name',v);return}if(v==net.me.name)return;if(v.length<2){e.value=net.me.name;return}try{const j=await net.call('name',{name:v});if(j.ok){net.me=j.me;paintAcc()}else{m.textContent=j.err||'';e.value=net.me.name}}catch(x){m.textContent='Could not connect.';e.value=net.me.name}}
 function choose(){if(chosen)return;chosen=1;chT=menuT;$('nm').blur();SFX.start();SFX.goal();if(net.me)net.call('look',{look:LOOK}).catch(()=>{});const x=LS?W*.27:W/2;for(let k=0;k<3;k++)boom(x+(k-1)*U*.2,H*.42,['#ff5a4d','#b06be0','#ffb31f','#34b6e0','#ff7ac0'],20,1.4)}
-function endScreen(kind){endKind=kind;const ok=kind=='win',r=rank(),fin=LV==LEVELS.length-1,st=ok?r==1?3:r<4?2:1:0;if(ok){const d=save.get();if((d[G.id]||0)<st){d[G.id]=st;save.set(d)}}
+function endScreen(kind){endKind=kind;const ok=kind=='win',r=rank(),fin=LV==LEVELS.length-1,st=ok?r==1||TU.on?3:r<4?2:1:0;if(ok){const d=save.get();if((d[G.id]||0)<st){d[G.id]=st;save.set(d)}}
  $('etl').textContent=ok?(myName()?`Well done, ${myName()}!`:'Well done!'):'Next time!';$('stars').innerHTML=ok?[0,1,2].map(i=>`<i class="${i<st?'on':''}" style="animation-delay:${.25+i*.22}s">★</i>`).join(''):'';
- $('wtx').textContent=ok?(fin?'All 20 levels complete!':r==1?`Level ${G.id} complete, you came first!`:`Level ${G.id} complete. You came ${ord(r)}.`):why=='time'?'Time is up.':'Your rivals ran out of sight.';
- $('again').textContent=ok&&!fin?'Next level':'Play again';document.body.className='end '+(ok?'win':'lose');endT=0;settleUp(ok,st)}
+ $('wtx').textContent=ok?(TU.on?'You know the game now!':fin?'All 20 levels complete!':r==1?`Level ${G.id} complete, you came first!`:`Level ${G.id} complete. You came ${ord(r)}.`):why=='time'?'Time is up.':'Your rivals ran out of sight.';
+ $('again').textContent=ok&&!fin?'Next level':'Play again';document.body.className='end '+(ok?'win':'lose');tips();endT=0;settleUp(ok,st)}
 let endT=0;
 function endDraw(dt){endT+=dt;drawGain();const c=$('epod'),w=c.clientWidth,h=c.clientHeight;if(!w)return;const g=css2(c,w,h);if(h<120)return;const n=ME.n,M=FT[n]||{},ok=endKind=='win',x=w/2,y=h*.80,R=Math.min(w*.3,h*.42),k=Math.min(1,endT*2.6),pop=k<1?k*(2.1-1.1*k):1;
  glow(g,x,h*.45,Math.min(h*.6,w*.5),ok?'255,240,150':'190,200,255',.85);
@@ -960,7 +995,7 @@ function toMap(){const d=save.get();let i=endKind=='win'&&d[LV+1]&&LV<LEVELS.len
 // oyundan çıkış
 function pause(on){paused=on;$('pause').hidden=!on;SFX.tick()}
 function quit(){if(R.on)raceQuit();paused=false;$('pause').hidden=true;gridTouch=null;drag=null;slowT=0;ghostT=0;bonusV=0;setLevel(LV);show('map');paintMap()}
-function initMenu(){initRace();initAcc();paintPurse();$('purse').onclick=()=>shop(true);$('sok').onclick=()=>shop(false);$('eshop').onclick=()=>shop(true);$('dock').onclick=e=>{const b=e.target.closest('button');if(b)useActive(b.dataset.k)};$('shopb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(buy(k)){const y=$('shop').firstElementChild.scrollTop;paintShop();$('shop').firstElementChild.scrollTop=y;$('snote').textContent=TOOLS[k].t+' added.'}else $('snote').textContent=`You need ${TOOLS[k].c-purse.get().coin} more coins for ${TOOLS[k].t}.`};for(const e of document.querySelectorAll('[data-pic]'))e.innerHTML=e.dataset.pic.split(' ').map(n=>apic(n,54)).join('');
+function initMenu(){initRace();initAcc();paintPurse();$('purse').onclick=()=>shop(true);$('sok').onclick=()=>shop(false);$('eshop').innerHTML=apic('hammer',28)+'Shop';$('shopm').innerHTML=apic('hammer',28)+'Shop';$('eshop').onclick=$('shopm').onclick=$('mtip').onclick=$('etip').onclick=()=>shop(true);$('dock').onclick=e=>{const b=e.target.closest('button');if(b)useActive(b.dataset.k)};$('shopb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(buy(k)){const y=$('shop').firstElementChild.scrollTop;paintShop();$('shop').firstElementChild.scrollTop=y;$('snote').textContent=TOOLS[k].t+' is yours! Pick it when you start a level.';for(const e of $('shopb').querySelectorAll(`[data-s=${k}] .art`))if(!e.closest('button'))e.animate([{transform:'scale(1)'},{transform:'scale(1.35) rotate(-8deg)'},{transform:'scale(1)'}],{duration:420,easing:'ease-out'});clearTimeout(shop.t);shop.t=setTimeout(()=>$('snote').textContent='',3200);tips()}else $('snote').textContent=`You need ${TOOLS[k].c-purse.get().coin} more coins for ${TOOLS[k].t}.`};for(const e of document.querySelectorAll('[data-pic]'))e.innerHTML=e.dataset.pic.split(' ').map(n=>apic(n,54)).join('');
  $('exit').onclick=()=>pause(true);$('pgo').onclick=()=>pause(false);$('pre').onclick=()=>{pause(false);start(2,LV)};$('pq').onclick=quit;$('back').onclick=()=>{SFX.tick();if(document.body.className=='map')toPick();else show('how')};
  addEventListener('keydown',e=>{if(e.key=='Escape'&&mode=='play'&&!hold&&$('guide').hidden)pause(!paused)});addEventListener('resize',()=>{if(document.body.className=='map')paintMap()});
  $('go').onclick=()=>{SFX.start();toPick()};$('other').onclick=()=>{SFX.tick();if(R.on){raceQuit();show('map');paintMap()}else toMap()};$('chg').onclick=()=>{SFX.tick();toPick()};$('again').onclick=()=>R.on?raceAgain():start(2,endKind=='win'&&LV<LEVELS.length-1?LV+1:LV);
@@ -972,9 +1007,9 @@ function initMenu(){initRace();initAcc();paintPurse();$('purse').onclick=()=>sho
 const toPick=()=>{show('pick');paintPick();for(const n of CN)pic(n+'_t');pic(CN[LOOK.c]+'_e')};
 // ---- başlangıç, bitiş
 function start(i,lv=LV){setLevel(lv);if(R.on)G={...G,t:0,v:4.9};else for(const p of P)p.net=null;gridTouch=null;slowT=0;ME=P[i];if(!R.on){setC(ME,LOOK);const o=[0,1,2,3,4,5].filter(c=>c!=LOOK.c).sort(()=>Math.random()-.5);for(const p of P)if(p!=ME)setC(p,botL(Math.random()*999,o.pop()));trim();loadAll().catch(()=>{})}seed=R.on?1+R.room.seed%4999/97:1+Math.random()*50;mode='play';OBS=true;S=START;V=Vt=G.v;tl=G.t;tsec=-1;SFX.start();goal={};swaps=0;pend.length=0;missed=0;told={};PT=ptShow=0;ptf.length=0;PICK.clear();for(const k in TOOL)TOOL[k]=0;SEL=[];aimK=null;dock();for(const p of P)p.gum=0;ghostT=0;giftN=0;if(partyT>0)partyEnd();taught={};didAir=didGnd=0;gz.length=0;vis=[];idle=0;drag=null;hintP=null;bonusV=0;unlocked.clear();items.clear();done.clear();cells.fill(null);for(const a of[fl,fxp,says,rings,ghosts,parts])a.length=0;
- line_up();document.body.className='play';$('hint').classList.toggle('off',G.id>2);W=0;layout();bricks();hold=true;$('lvl').innerHTML=`<div><b>Level ${G.id}</b><p>${G.tip}</p>${G.show?`<canvas data-d="${G.show}"></canvas>`:''}<span>${G.goals.map(q=>`<i class="q">${q.b}×${css(q.ic,46)}</i>`).join('')}</span>${G.t?`<u>Time ${clockTx(G.t)}</u>`:''}${G.id>1?`<div id="chips">${chips()}</div><small id="tnote">Pick tools for this level.</small><button id="cshop" class="sub" type="button">Shop</button>`:''}<button class="big" type="button">Start</button><button class="lnk" type="button">Back to levels</button></div>`;$('lvl').querySelector('.lnk').onclick=e=>{e.stopPropagation();SFX.tick();quit()};if($('chips')){$('chips').onclick=chipTap;$('cshop').onclick=e=>{e.stopPropagation();shop(true)}}$('lvl').hidden=false;$('lvl').querySelector('.big').focus({preventScroll:true})}
-let hold=false;const ready=()=>{if(!hold||R.on)return;const b=$('lvl').querySelector('.big');if(P.some(p=>!LDOK[p.n])){if(b.disabled)return;b.disabled=true;b.textContent='Loading…';loadAll().then(()=>{b.disabled=false;if(hold&&mode=='play'&&b.isConnected)ready()},()=>{b.disabled=false;b.textContent='No connection. Try again'});return}begin()},begin=()=>{hold=false;useTools();$('lvl').hidden=true;SFX.start()};$('lvl').onclick=ready;
-function win(){if(R.on){R.lp=1;raceDone(true)}mode='win';OBS=false;drag=null;SFX.win();
+ line_up();if(!R.on&&lv==0&&(TU.want||!ls('bb_tut')&&!save.get()[1])){TU.on=true;TU.l0=ME.lane;G={...G,goals:G.goals.filter(q=>q.k=='c'),tip:'Learn the game as you run!',show:0};$('stage').classList.add('tut');$('tut').hidden=true}TU.want=0;document.body.className='play';$('hint').classList.toggle('off',G.id>2||TU.on);W=0;layout();bricks();hold=true;$('lvl').innerHTML=`<div><b>Level ${G.id}</b><p>${G.tip}</p>${G.show?`<canvas data-d="${G.show}"></canvas>`:''}<span>${G.goals.map(q=>`<i class="q">${need(q.n)}×${css(q.ic,46)}</i>`).join('')}</span>${G.t?`<u>Time ${clockTx(G.t)}</u>`:''}${G.id>1?`<div id="chips">${chips()}</div><small id="tnote" class="${ls('bb_pick')?'':'tip'}">${ls('bb_pick')?'Pick tools for this level.':'Tap a tool to use it in this level!'}</small><button id="cshop" class="sub" type="button">${apic('hammer',26)}Shop</button>`:''}<button class="big" type="button">Start</button><button class="lnk" type="button">Back to levels</button></div>`;$('lvl').querySelector('.lnk').onclick=e=>{e.stopPropagation();SFX.tick();quit()};if($('chips')){$('chips').onclick=chipTap;$('cshop').onclick=e=>{e.stopPropagation();shop(true)}}$('lvl').hidden=false;$('lvl').querySelector('.big').focus({preventScroll:true})}
+let hold=false;const ready=()=>{if(!hold||R.on)return;const b=$('lvl').querySelector('.big');if(P.some(p=>!LDOK[p.n])){if(b.disabled)return;b.disabled=true;b.textContent='Loading…';loadAll().then(()=>{b.disabled=false;if(hold&&mode=='play'&&b.isConnected)ready()},()=>{b.disabled=false;b.textContent='No connection. Try again'});return}begin()},begin=()=>{hold=false;useTools();if(TU.on)tutGo(0);$('lvl').hidden=true;SFX.start()};$('lvl').onclick=ready;
+function win(){if(R.on){R.lp=1;raceDone(true)}mode='win';if(TU.on){ls('bb_tut',1);$('tut').hidden=true}OBS=false;drag=null;SFX.win();
  for(let k=0;k<9;k++)setTimeout(()=>mode=='win'&&boom(W*(.12+Math.random()*.76),H*(.2+Math.random()*.4),['#ff5a4d','#b06be0','#ffb31f','#34b6e0','#ff7ac0'],34,1.7),k*240);
  if(!R.on)setTimeout(()=>mode=='win'&&endScreen('win'),900)}
 const line_up=()=>P.forEach((p,k)=>Object.assign(p,{lane:k,X:START+CAMD+p.j,v:mode=='play'?G.v:SPEED,stuck:null,bl:0,act:'run',y:0,hit:0,buf:null,vlat:0,ct:null,nt:null}));
@@ -1014,7 +1049,7 @@ async function raceJoin(how,code,ch=2){if(R.busy)return;R.busy=1;raceMsg('Connec
 function pulse(){clearInterval(R.iv);R.iv=setInterval(()=>{if(!R.key){clearInterval(R.iv);return}const n=R.n=(R.n||0)+1;if(R.ph=='wait'||R.ph=='end'){const l=R.room?.in!=null&&!R.room.done?-rnow():null;if(R.ph=='wait'&&l!=null&&l<=3300){raceStart();return}if(n%(l==null?16:10)==0)roomPull();const e=$('rcn');if(e&&l!=null)e.textContent=Math.max(1,Math.ceil(l/1000))}else if(R.ph=='run'&&!R.fin&&R.hum&&n%48==0)roomPull()},250)}
 function roles(){R.hum=0;P.forEach((p,s)=>{setC(p,seatL(s));if(p==ME){p.net=null;return}const bot=!(s in R.room.seats);if(!bot)R.hum++;if(p.net&&p.net.bot==bot&&p.net.id==R.room.seed){p.net.name=seatName(s);return}p.net={id:R.room.seed,bot,name:seatName(s),X:p.X,X0:p.X,v:0,T:0,at:Date.now(),lane:s,prog:0,F:R.room.bots[s],a0:0}})}
 function raceStart(){if(R.keep==null)R.keep=LV;R.on=true;R.ph='run';R.fin=0;R.nx=0;R.res=null;R.lp=-1;R.ac=0;R.sent=0;for(const id of['race','acc','shop','guide','pause'])$(id).hidden=true;paused=false;if(partyT>0)partyEnd();for(const p of P)p.net=null;start(R.seat,R.room.lv-1);roles();loadAll().then(trim,()=>{});$('stage').classList.add('racing');raceCard();paintBoard();roomPull()}
-const goalsHtml=z=>G.goals.map(q=>`<i class="q">${q.b}×${css(q.ic,z)}</i>`).join('');
+const goalsHtml=z=>G.goals.map(q=>`<i class="q">${need(q.n)}×${css(q.ic,z)}</i>`).join('');
 function raceCard(){$('lvl').innerHTML=`<div class="rc"><b>Get ready!</b>${slots()}<p>First to finish the goal wins</p><span>${goalsHtml(46)}</span><strong id="rcn">${Math.max(1,Math.ceil(-rnow()/1000))}</strong></div>`;$('lvl').hidden=false;faces($('lvl'))}
 const slots=()=>`<div class="slots">${P.map((_,s)=>{const h=R.room&&s in R.room.seats,me=s==R.seat&&R.key,run=R.ph=='run';return`<div class="${me?'me':''} ${h||run?'':'bot'}"><canvas data-f="${s}" aria-hidden="true"></canvas><b>${esc(me?'You':h?seatName(s):run?'Bot':'Waiting')}</b></div>`}).join('')}</div>`;
 // yuvarlak yüzler: data-f = koltuk, data-c = karakter
@@ -1098,14 +1133,14 @@ function demo(cv,T){const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const 
   else if(o=='rain'){for(let a=0;a<3;a++)for(let b=0;b<3;b++){const v=(T*1.1+b/3+a*.17)%1;put2(g,['cr','cy','cp','cg'][(a*2+b)%4],(a-1)*z*.36,(v-.5)*z*1.25,z*.33,0,Math.sin(v*3.14))}}
   else put2(g,o,0,0,z*(o=='bolt'?.74:.9),Math.sin(T*3)*.08);g.restore()})}
 (function demos(){for(const c of document.querySelectorAll('canvas[data-d]'))if(ATL&&c.offsetParent)demo(c,performance.now()/1000);requestAnimationFrame(demos)})();
-let paused=false;function guide(on){paused=on;$('guide').hidden=!on;if(on)$('guide').firstElementChild.scrollTop=0;SFX.tick()}
-$('ask').onclick=$('ask2').onclick=()=>guide(true);$('gok').onclick=()=>guide(false);
+let paused=false;function guide(on){paused=on;$('gtut').hidden=mode=='play';$('guide').hidden=!on;if(on)$('guide').firstElementChild.scrollTop=0;SFX.tick()}
+$('ask').onclick=$('ask2').onclick=()=>guide(true);$('gok').onclick=()=>guide(false);$('gtut').onclick=()=>{guide(false);TU.want=1;start(2,0)};$('tskip').onclick=()=>{ls('bb_tut',1);SFX.tick();start(2,0)};
 function initGame(){tray.innerHTML='<div class="w"></div>'.repeat(N);initMenu();{const d=save.get();let i=0;while(d[i+1]&&i<LEVELS.length-1)i++;setLevel(i)}show('how');layout()}
 
 let last=0,t=0,slow=0,fast=0;
 let slowT=0,calmOn=false,TS=1,frm=false;
-function step(rdt){RDT=hold?1e-6:rdt;if(R.on&&R.ph=='run')raceFrame();if(hold||paused)rdt=1e-6;if(partyT>0)TS=Math.max(1e-6,TS*Math.pow(.0005,rdt)-rdt*.2);const dt=rdt*TS;slowT=gridTouch!=null||aimK?1.5:Math.max(0,slowT-rdt);const calm=mode=='play'&&slowT>0&&partyT<=0,want=calm?.1:mode=='win'||mode=='lose'?.55:1;if(partyT<=0)TS+=(want-TS)*Math.min(1,rdt*(calm?14:3.6));if(calm!=calmOn){calmOn=calm;R.dirty=true;$('stage').classList.toggle('calm',calm)}t+=dt;tick(dt);size();if(!(mode=='menu'&&(frm=!frm))){draw(t,dt);if(document.body.className=='how')grab()}game(rdt);SFX.mood(calmOn);cv.style.transform=shake>0&&!still?`translate(${Math.sin(t*90)*shake*14}px,${Math.cos(t*77)*shake*12}px)`:''}
+function step(rdt){RDT=hold?1e-6:rdt;if(R.on&&R.ph=='run')raceFrame();if(hold||paused)rdt=1e-6;if(partyT>0)TS=Math.max(1e-6,TS*Math.pow(.0005,rdt)-rdt*.2);const dt=rdt*TS;slowT=gridTouch!=null||aimK?1.5:Math.max(0,slowT-rdt);const calm=mode=='play'&&slowT>0&&partyT<=0,want=TU.on&&TU.slow?TU.slow:calm?.1:mode=='win'||mode=='lose'?.55:1;if(partyT<=0)TS+=(want-TS)*Math.min(1,rdt*(calm||TU.slow?14:TU.on?9:3.6));if(calm!=calmOn){calmOn=calm;R.dirty=true;$('stage').classList.toggle('calm',calm)}tutTick(rdt);t+=dt;tick(dt);size();if(!(mode=='menu'&&(frm=!frm))){if(document.body.className=='how')pans(2*dt);draw(t,dt)}game(rdt);SFX.mood(calmOn);cv.style.transform=shake>0&&!still?`translate(${Math.sin(t*90)*shake*14}px,${Math.cos(t*77)*shake*12}px)`:''}
 function loop(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(dt>.024){if(++slow>40&&qual>.55){qual-=.15;slow=0}}else if(slow>0)slow-=.5;step(dt);requestAnimationFrame(loop)}
-window.SCENE={R,wire,raceUI,raceJoin,pay,raceQuit,net,acc,TOOLS,useActive,smash,shuffleGrid,get SEL(){return SEL},get aim(){return aimK},TOOL,PICK,purse,buy,shop,settleUp,get PT(){return PT},pause,quit,guide,get party(){return partyT},partyEnd,isT,get bonus(){return bonusV},boost,get ghost(){return ghostT},get snd(){return SFX.state()},get missed(){return missed},doneOf,goalOf,cube,slide,nextTo,pend,get TS(){return TS},SFX,show,choose,pickC,pickK,toPick,loadAll,load,LDOK,get LOOK(){return LOOK},LANES,CN,botL,setC,css2,front,FT,faces,endScreen,win,lose,body:()=>document.body.className,won:()=>G.goals.every(q=>(goal[q.n]||0)>=q.b),fast:dt=>{RDT=dt;t+=dt;tick(dt);for(const p of P){p.pos=at(p.lat,p.d);if(p.act!='run')p.nt=nextGrab(p)}pickups(t);list=[];parts.length=0;game(dt)},findHint,match,item,PS,get GAP(){return GAP},LEVELS,setLevel,toMap,get LV(){return LV},get tl(){return tl},COLS,N,need,inWay,get S(){return S},get V(){return V},get t(){return t},obs,step,sim:dt=>{t+=dt;tick(dt)},act:(a,i)=>act(i==null?ME:P[i],a),P,start:(i,l)=>{start(i,l);begin()},intro:start,get G(){return G},items,cells,fl,find,put,get mode(){return mode},get goal(){return goal},get me(){return ME},set:v=>{S=v},frame:()=>{size();draw(t,0)}};
-Promise.all([document.fonts.load('800 20px B','Wg1'),tex('atlas','a/atlas.webp?v=6'),tex('back','a/back.webp'),...['boy','man','girl','boy_a','boy_b','boy_e','man_e','girl_e'].map(k=>pic(k))]).then(()=>{msg.remove();initGame();for(const n of CN)pic(n+'_t');if(dyed(LOOK))pic(CN[LOOK.c]+'_t_m');load(CN[LOOK.c]).catch(()=>{});if(location.hash=='#test')return window.READY=1;requestAnimationFrame(loop)}).catch(e=>{msg.textContent='Could not load: '+e.message});
+window.SCENE={R,TU,tutGo,wire,raceUI,raceJoin,pay,raceQuit,net,acc,TOOLS,useActive,smash,shuffleGrid,get SEL(){return SEL},get aim(){return aimK},TOOL,PICK,purse,buy,shop,settleUp,get PT(){return PT},pause,quit,guide,get party(){return partyT},partyEnd,isT,get bonus(){return bonusV},boost,get ghost(){return ghostT},get snd(){return SFX.state()},get missed(){return missed},doneOf,goalOf,cube,slide,nextTo,pend,get TS(){return TS},SFX,show,choose,pickC,pickK,toPick,loadAll,load,LDOK,get LOOK(){return LOOK},LANES,CN,botL,setC,css2,front,FT,faces,endScreen,win,lose,body:()=>document.body.className,won:()=>G.goals.every(q=>(goal[q.n]||0)>=q.b),fast:dt=>{RDT=dt;t+=dt;tick(dt);for(const p of P){p.pos=at(p.lat,p.d);if(p.act!='run')p.nt=nextGrab(p)}pickups(t);list=[];parts.length=0;game(dt)},findHint,match,item,PS,get GAP(){return GAP},LEVELS,setLevel,toMap,get LV(){return LV},get tl(){return tl},COLS,N,need,inWay,get S(){return S},get V(){return V},get t(){return t},obs,step,sim:dt=>{t+=dt;tick(dt)},act:(a,i)=>act(i==null?ME:P[i],a),P,start:(i,l)=>{start(i,l);begin()},intro:start,get G(){return G},items,cells,fl,find,put,get mode(){return mode},get goal(){return goal},get me(){return ME},set:v=>{S=v},frame:()=>{size();draw(t,0)}};
+Promise.all([document.fonts.load('800 20px B','Wg1'),tex('atlas','a/atlas.webp?v=6'),tex('back','a/back.webp'),...['boy','man','girl','boy_a','boy_b','boy_e','man_e','girl_e'].map(k=>pic(k))]).then(()=>{msg.remove();initGame();for(const n of CN)pic(n+'_t');if(dyed(LOOK))pic(CN[LOOK.c]+'_t_m');load('boy').then(()=>Promise.all([load('man'),load('girl'),load(CN[LOOK.c])])).catch(()=>{});if(location.hash=='#test')return window.READY=1;requestAnimationFrame(loop)}).catch(e=>{msg.textContent='Could not load: '+e.message});
 })();

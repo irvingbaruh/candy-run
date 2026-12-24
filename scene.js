@@ -311,8 +311,8 @@ function item(i){let o=items.get(i);if(o)return o;const s=i*PS+3,g=Math.floor(i/
 function overObs(i){const k='o'+i;let o=items.get(k);if(o)return o;const b=obs(i);if(!b||b.k=='donut')o={gone:true};else{const L=[0,1,2].filter(l=>b.m>>l&1);o={s:b.s,lane:L[Math.floor(hash(i+seed)*L.length)],air:b.k=='hurdle',n:G.cubes[Math.floor(hash(i*5+seed)*G.cubes.length)]}}items.set(k,o);return o}
 let vis=[],didAir=0,didGnd=0;
 // hareketin süresi içinde aynı şeritte yakalanacak ilk obje: varsa zıplama/kayma "yakalama" hareketine dönüşür
-function nextGrab(m){const T=m.act=='jump'?JUMP.T*.92:SLIDE.T;let b=null;for(const o of vis){if(o.gone||o.wait||o.hop!=null||o.lx!=null||o.lane!=m.lane||o.air!=(m.act=='jump'))continue;const u=m.at+(o.s-S-m.d)/Math.max(2,V);if(u<m.at-.02||u>T||u<(m.act=='jump'?.07:.03))continue;if(b==null||u<b)b=u}return b}
-const itemPos=o=>{const d=o.s-S;if(o.lx!=null)return at(o.lx,d,.42+.06*Math.sin(t*3));const u=o.hop!=null?Math.min(1,(t-o.hop)/.4):0;return at(LANES[o.lane]+(o.hd||0)*.5*u,d,(u?.75*u*(1-u)*2:0)+(o.air?AIRY+(o.k==1?.1:0)+.06*Math.sin(t*2.4+o.s):o.n[0]=='c'?.14+.05*Math.sin(t*2.4+o.s):.02))};
+function nextGrab(m){const T=m.act=='jump'?JUMP.T*.92:SLIDE.T;let b=null;for(const o of vis){if(o.gone||o.wait||o.hop!=null||o.n=='boost'||o.lx!=null&&m!=ME||o.lane!=m.lane||o.air!=(m.act=='jump'))continue;const u=m.at+(o.s-S-m.d)/Math.max(2,V);if(u<m.at-.02||u>T||u<(m.act=='jump'?.07:.03))continue;if(b==null||u<b)b=u}return b}
+const itemPos=o=>{const d=o.s-S;if(o.lx!=null)return at(o.lx,d,o.n=='boost'?.42+.06*Math.sin(t*3):o.air?AIRY+.06*Math.sin(t*2.4+o.s):.02);const u=o.hop!=null?Math.min(1,(t-o.hop)/.4):0;return at(LANES[o.lane]+(o.hd||0)*.5*u,d,(u?.75*u*(1-u)*2:0)+(o.air?AIRY+(o.k==1?.1:0)+.06*Math.sin(t*2.4+o.s):o.n[0]=='c'?.14+.05*Math.sin(t*2.4+o.s):.02))};
 let missed=0;function pickups(t){if(mode=='menu')return;const all=[];
  for(let i=Math.floor((S+.8-3)/PS),e=(S+78)/PS;i<e;i++)if(i>2)all.push(item(i));
  if(OBS)for(let i=Math.floor((S+.8)/GAP)-1,e=(S+78)/GAP;i<e;i++)all.push(overObs(i));
@@ -326,7 +326,7 @@ let missed=0;function pickups(t){if(mode=='menu')return;const all=[];
  for(const o of all)if(o.gift&&!o.gone&&!o.wait&&o.n!='boost'&&o.s-S<ME.d-.7){o.gone=true;missed++}
  for(const o of all){if(o.gone||o.wait)continue;const d=o.s-S;if(d<2.5||d>9)continue;for(const m of P){const dd=d-m.d;if(dd>.16||dd<-.32||Math.abs((o.lx??LANES[o.lane])-m.lat)>.5||o.hop!=null)continue;
   if(o.n=='banana'){if(m.y>.3)continue;o.gone=true;if(m==ME)gauge(-1);if(m==ME||Math.random()<.6)stumble(m,1);break}
-  if(o.lx!=null){if(m!=ME)continue;o.gone=true;burst(itemPos(o));SFX.pick(1);boost();break}
+  if(o.lx!=null&&m!=ME)continue;if(o.n=='boost'){o.gone=true;burst(itemPos(o));SFX.pick(1);boost();break}
   const ok=o.air?m.act=='jump'&&m.y>.2:m.act=='slide'&&m.at>.05;
   if(!ok)continue;                                   // alınmayan obje yerinde kalır
   if(m!=ME){if(o.n[0]=='c'&&m.X>=ME.X){o.gone=true;burst(itemPos(o));m.ct=m.at}continue}
@@ -588,11 +588,14 @@ function match(mv){const runs=find().runs.filter(r=>r.some(i=>mv.includes(i))),h
  for(const i of hit){const p=cellXY(i),c=PCOL[cells[i].n]||['#fff'];boom(p[0],p[1],c,13);cells[i]=null}
  if(drag&&hit.has(drag.i))drag=null;hintP=null;idle=0;return true}
 function boom(x,y,c,n,v=1){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=(60+Math.random()*190)*v*C/40;fxp.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-50,r:(1.5+Math.random()*4)*C/40,c:i%5==0?'#fff':c[i%c.length],l:.45+Math.random()*.4,sq:i%3==0,a})}}
+let giftN=0;
+// engelden ve diğer ödüllerden uzak bir yer: ikisini de almaya yetişilsin
+const room=far=>{for(let i=Math.ceil((S+far-3)/PS);;i++){const o=item(i),e=Math.abs(((o.s-8)%GAP+GAP)%GAP-GAP/2);if(o.gone||o.gift||o.wait||e>GAP/2-2.6)continue;let ok=true;for(const q of items.values())if(q.gift&&!q.gone&&q.n!='boost'&&Math.abs(q.s-o.s)<5.5){ok=false;break}if(ok)return o}};
 const spot=far=>{for(let i=Math.ceil((S+far-3)/PS);;i++){const o=item(i);if(!o.gone&&!o.gift&&!o.wait&&o.n!='banana'&&o.n!='boost')return o}};
 // eşleşmenin ödülü grid'den yola uçar
 function gift(n,x,y){if(mode!='play')return;if(n!='boost'&&!cube(n)&&Object.values(KIND).some(q=>q.bear==n)&&doneOf(n))return;const ln=Math.max(0,Math.min(2,ME.lane+[-1,0,1][Math.floor(Math.random()*3)]));for(let k=0;k<1;k++)gift1(n,x,y,k,ln)}
-function gift1(n,x,y,k,ln){const o=spot(n=='boost'?11:16);if(n=='boost')ln=ME.lane;
- o.n=n;o.gift=1;o.wait=1;o.air=false;o.lx=n=='boost'?ME.lat:null;o.lane=ln;fl.push({n:n=='boost'?'bolt':n,x,y,k0:1.25,u:-.16*k,tr:[],to:'road',o})}
+function gift1(n,x,y,k,ln){const o=n=='boost'?spot(11):room(16);ln=ME.lane;
+ o.n=n;o.gift=1;o.wait=1;o.air=n!='boost'&&(giftN++%2==1);o.lx=ME.lat;o.lane=ln;fl.push({n:n=='boost'?'bolt':n,x,y,k0:1.25,u:-.16*k,tr:[],to:'road',o})}
 
 // ---- kaydırma: her parmak hareketi bir objeyi yalnızca bitişik kareye taşır
 const ptr=e=>{const r=$('stage').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -774,7 +777,7 @@ function initMenu(){
  pd.addEventListener('pointercancel',()=>dragX=null);
  addEventListener('keydown',e=>{const b=document.body.className;if(b!='pick')return;if(e.key=='ArrowLeft')turnTo(Math.round(cur)-1);else if(e.key=='ArrowRight')turnTo(Math.round(cur)+1);else if(e.key=='Enter'&&e.target.tagName!='BUTTON')choose(Math.round(cur))})}
 // ---- başlangıç, bitiş
-function start(i,lv=LV){setLevel(lv);gridTouch=null;slowT=0;ME=P[i];seed=1+Math.random()*50;mode='play';OBS=true;S=START;V=Vt=G.v;tl=G.t;tsec=-1;SFX.start();goal={};swaps=0;pend.length=0;missed=0;ghostT=0;taught={};didAir=didGnd=0;gz.length=0;vis=[];idle=0;drag=null;hintP=null;bonusV=0;unlocked.clear();items.clear();done.clear();cells.fill(null);for(const a of[fl,fxp,says,rings,ghosts,parts])a.length=0;
+function start(i,lv=LV){setLevel(lv);gridTouch=null;slowT=0;ME=P[i];seed=1+Math.random()*50;mode='play';OBS=true;S=START;V=Vt=G.v;tl=G.t;tsec=-1;SFX.start();goal={};swaps=0;pend.length=0;missed=0;ghostT=0;giftN=0;taught={};didAir=didGnd=0;gz.length=0;vis=[];idle=0;drag=null;hintP=null;bonusV=0;unlocked.clear();items.clear();done.clear();cells.fill(null);for(const a of[fl,fxp,says,rings,ghosts,parts])a.length=0;
  line_up();document.body.className='play';$('hint').classList.toggle('off',G.id>2);W=0;layout();bricks();hold=true;$('lvl').innerHTML=`<div><b>Bölüm ${G.id}</b><p>${G.tip}</p><span>${G.goals.map(q=>`<i class="q">${q.b}×${css(q.ic,46)}</i>`).join('')}</span>${G.t?`<u>Süre ${clockTx(G.t)}</u>`:''}<button class="big" type="button">Başla</button></div>`;$('lvl').hidden=false;$('lvl').querySelector('button').focus({preventScroll:true})}
 let hold=false;const ready=()=>{if(!hold)return;hold=false;$('lvl').hidden=true;SFX.start()};$('lvl').onclick=ready;
 function win(){mode='win';OBS=false;drag=null;SFX.win();

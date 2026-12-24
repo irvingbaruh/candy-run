@@ -604,14 +604,16 @@ tray.addEventListener('pointerdown',e=>{if(mode!='play')return;gridTouch=e.point
  if(!cells[i]||cells[i].fix){let best=C*.95;i=-1;cells.forEach((o,k)=>{if(o&&!o.fix){const p=cellXY(k),d=Math.hypot(p[0]-x,p[1]-y);if(d<best){best=d;i=k}}})}
  if(i<0)return;drag={i,x,y,ox:0,oy:0,id:e.pointerId};tray.setPointerCapture(e.pointerId);idle=0;e.preventDefault()});
 const pend=[];
-const nextTo=(i,dx,dy)=>{const x=i%COLS+dx,y=Math.floor(i/COLS)+dy,j=x+y*COLS;return x<0||y<0||x>=COLS||y>=ROWN||cells[j]?.fix?-1:j};
+const nextTo=(i,dx,dy)=>{const x=i%COLS+dx,y=Math.floor(i/COLS)+dy,j=x+y*COLS;return x<0||y<0||x>=COLS||y>=ROWN||!cells[j]||cells[j].fix?-1:j};
+let emptyT=-9;const intoEmpty=(i,dx,dy)=>{const x=i%COLS+dx,y=Math.floor(i/COLS)+dy;return x>=0&&y>=0&&x<COLS&&y<ROWN&&!cells[x+y*COLS]};
 function slide(i,j){const a=cells[i],b=cells[j];cells[j]=a;cells[i]=b;SFX.tick();pend.push({o:[a,b].filter(Boolean),l:.15});swaps++;hintP=null;idle=0}
 const settle=dt=>{for(let k=0;k<pend.length;k++){const q=pend[k];if((q.l-=dt)>0)continue;pend.splice(k--,1);const mv=q.o.map(o=>cells.indexOf(o)).filter(i=>i>=0);if(mode=='play'&&mv.length&&match(mv))$('hint').classList.add('off')}};
 tray.addEventListener('pointermove',e=>{if(!drag||drag.id!=e.pointerId)return;const[x,y]=ptr(e),ex=x-drag.x,ey=y-drag.y,h=Math.abs(ex)>=Math.abs(ey),d=h?ex:ey,g=Math.sign(d);if(!g)return;
- const j=nextTo(drag.i,h?g:0,h?0:g),m=j<0?C*.14:C+GP,v=g*Math.min(m,Math.abs(d));drag.ox=h?v:0;drag.oy=h?0:v;if(j>=0&&Math.abs(d)>C*.42){slide(drag.i,j);drag=null}});
+ const j=nextTo(drag.i,h?g:0,h?0:g),m=j<0?C*.14:C+GP,v=g*Math.min(m,Math.abs(d));drag.ox=h?v:0;drag.oy=h?0:v;if(j>=0&&Math.abs(d)>C*.42){slide(drag.i,j);drag=null}
+ else if(j<0&&Math.abs(d)>C*.5&&intoEmpty(drag.i,h?g:0,h?0:g)&&performance.now()-emptyT>3500){emptyT=performance.now();say('Boş kareyi önce doldur!','#f07a1a')}});
 for(const n of['pointerup','pointercancel'])tray.addEventListener(n,e=>{if(gridTouch==e.pointerId){gridTouch=null;slowT=1.5}if(drag&&drag.id==e.pointerId)drag=null});
 // bir hamlede üçlü yapan yer
-function findHint(){for(const pass of[1,0])for(let i=0;i<N;i++){if(!cells[i]||cells[i].fix||pass!=!cube(cells[i].n))continue;for(const j of[i%COLS<COLS-1?i+1:-1,i+COLS<N?i+COLS:-1,i%COLS?i-1:-1,i-COLS]){if(j<0||cells[j]?.fix)continue;const a=cells[i],b=cells[j];cells[i]=b;cells[j]=a;const h=find().hit;cells[i]=a;cells[j]=b;if(h.has(j))return[i,j]}}return null}
+function findHint(){for(const pass of[1,0])for(let i=0;i<N;i++){if(!cells[i]||cells[i].fix||pass!=!cube(cells[i].n))continue;for(const j of[i%COLS<COLS-1?i+1:-1,i+COLS<N?i+COLS:-1,i%COLS?i-1:-1,i-COLS]){if(j<0||!cells[j]||cells[j].fix)continue;const a=cells[i],b=cells[j];cells[i]=b;cells[j]=a;const h=find().hit;cells[i]=a;cells[j]=b;if(h.has(j))return[i,j]}}return null}
 
 // hız göstergesi: yazısız. dir=1 ibre yeşile tırmanır, dir=-1 kırmızıya düşer. u: 0..1 döngü
 const gz=[];const gauge=dir=>gz.push({dir,l:1.15});

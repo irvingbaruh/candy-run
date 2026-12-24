@@ -2,7 +2,14 @@
 <html lang="tr"><head><meta charset="utf-8"><title>Squizy</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#f3c6e2">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%277%27 fill=%27%23e02b84%27/%3E%3C/svg%3E">
+<meta name="description" content="Şeker yolunda koş, küpleri topla, eşleştir!">
+<link rel="icon" type="image/png" sizes="48x48" href="a/ikon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="a/ikon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="a/ikon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Squizy">
+<meta property="og:title" content="Squizy">
+<meta property="og:image" content="https://squizy.playablecloud.com/a/ikon-512.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:B;font-weight:800;src:url(a/b800.woff2)}
@@ -43,11 +50,15 @@ body.map #map,body.how #how,body.pick #pick,body.end #end{display:flex}
 #how::before{content:"";position:absolute;left:50%;top:9%;width:190vmax;height:190vmax;margin:-95vmax;background:repeating-conic-gradient(#fff6b83d 0 9deg,#fff0 9deg 18deg);animation:sp 40s linear infinite;z-index:-1;-webkit-mask:radial-gradient(#000 12%,#0000 52%);mask:radial-gradient(#000 12%,#0000 52%)}
 @keyframes sp{to{transform:rotate(1turn)}}
 #how>*{position:relative}
-.logo{font-size:clamp(60px,19.5cqw,116px);line-height:.86;letter-spacing:-.02em;color:#fff;text-shadow:none;-webkit-text-stroke:0}
-.logo b{display:inline-block;font-weight:800;-webkit-text-stroke:.17em #fff;paint-order:stroke fill;filter:drop-shadow(0 .05em 0 #8a1a63) drop-shadow(0 .06em .06em #5a2f8680);animation:lb 1.5s infinite ease-in-out}
-@keyframes lb{0%,55%,100%{transform:none}25%{transform:translateY(-.11em) rotate(-3deg)}}
-.logo small{display:inline-block;margin-top:.1em;padding:.2em .8em .06em;border-radius:1em;font-size:.3em;line-height:1.1;letter-spacing:.01em;color:#fff;background:linear-gradient(#8f4be8,#5f25b8);box-shadow:0 0 0 .13em #ffe95c,0 .28em .5em #5a2f8680;-webkit-text-stroke:0;text-shadow:0 .08em 0 #3d1580}
-#panels{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;width:min(100%,60dvh,calc(100cqh - 372px));margin-top:3%}
+.logo{position:relative;width:min(80cqw,38cqh);aspect-ratio:2394/960;flex:none;margin:0 0 min(6cqw,2.9cqh)!important;font-size:clamp(60px,19.5cqw,116px);line-height:1;letter-spacing:0;text-shadow:none;-webkit-text-stroke:0}.logo img{position:absolute;display:block;-webkit-user-drag:none}
+.logo .nm{left:0.00%;top:22.40%;width:100.00%;animation:lw 3.2s infinite ease-in-out}
+.logo .ms{left:53.01%;top:1.46%;width:16.29%;transform-origin:50% 92%;animation:lb 1.6s infinite}
+@keyframes lw{50%{transform:rotate(-1.2deg) scale(1.015)}}
+@keyframes lb{0%,100%{transform:scale(1.13,.84);animation-timing-function:cubic-bezier(.2,.7,.4,1)}14%{transform:translateY(-6%) scale(.93,1.08);animation-timing-function:cubic-bezier(.2,.6,.5,1)}38%{transform:translateY(-24%) scale(1) rotate(-6deg);animation-timing-function:cubic-bezier(.6,0,.9,.5)}60%{transform:translateY(0) scale(.96,1.05);animation-timing-function:ease-out}68%{transform:scale(1.16,.80)}80%{transform:scale(.97,1.03)}90%{transform:scale(1)}}
+@container (min-aspect-ratio:11/20){#trio{visibility:hidden}#panels.pn{width:min(100%,62dvh,calc(100cqh - 206px - min(36cqw,17cqh)))}}
+@media (prefers-reduced-motion:reduce){.logo img{animation:none!important}}
+.logo small{position:absolute;left:50%;bottom:-.95em;transform:translateX(-50%);white-space:nowrap;padding:.2em .8em .06em;border-radius:1em;font-size:min(5.4cqw,2.6cqh);line-height:1.1;letter-spacing:.01em;color:#fff;background:linear-gradient(#8f4be8,#5f25b8);box-shadow:0 0 0 .13em #ffe95c,0 .28em .5em #5a2f8680;-webkit-text-stroke:0;text-shadow:0 .08em 0 #3d1580}
+#panels{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;width:min(100%,60dvh,calc(100cqh - 238px - min(36cqw,17cqh)));margin-top:3%}
 #panels figure{--c:#ff4fa3;--d:#c21f74;margin:0;padding:6px;border-radius:24px;background:repeating-linear-gradient(135deg,var(--c) 0 11px,#fff 11px 17px);background-size:auto;box-shadow:0 0 0 3px #fff,0 7px 0 1px var(--d),0 14px 20px #5a2f8666;opacity:0;animation:pi .5s cubic-bezier(.3,1.7,.5,1) forwards;position:relative}
 #panels figure:nth-child(2){--c:#8a48ea;--d:#5520a8;animation-delay:.4s}#panels figure:nth-child(3){--c:#ff9a1f;--d:#c8610a;animation-delay:.8s}#panels figure:nth-child(4){--c:#1fa8ee;--d:#0d6cab;animation-delay:1.2s}
 @keyframes pi{from{opacity:0;transform:scale(.4) rotate(-9deg)}to{opacity:1;transform:none}}
@@ -133,8 +144,8 @@ body:not(.play) #snd{top:10px;bottom:auto}
   <canvas id="fx" aria-hidden="true"></canvas>
   <button id="snd" type="button" aria-label="Ses" aria-pressed="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" fill="currentColor"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.300a8 8 0 0 1 0 11.400"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
   <section id="how" class="scr" aria-label="Nasıl oynanır">
-    <h1 class="logo" aria-label="Squizy Sweet Run"><span aria-hidden="true"><b style="color:#f0287f;animation-delay:0.00s">S</b><b style="color:#ff8a1f;animation-delay:0.09s">q</b><b style="color:#f7b500;animation-delay:0.18s">u</b><b style="color:#22b75d;animation-delay:0.27s">i</b><b style="color:#1fa8ee;animation-delay:0.36s">z</b><b style="color:#8a48ea;animation-delay:0.45s">y</b></span><br><small aria-hidden="true">Sweet Run</small></h1>
-    <div id="panels">
+    <h1 class="logo" aria-label="Squizy Sweet Run"><img class="ms" src="a/maskot.webp" alt=""><img class="nm" src="a/logo.webp" alt=""><small aria-hidden="true">Sweet Run</small></h1>
+    <div id="panels" class="pn">
       <figure><b class="no">1</b><canvas></canvas><figcaption>Kay, zıpla, topla</figcaption></figure>
       <figure><b class="no">2</b><canvas></canvas><figcaption>3 küp = 1 meyve</figcaption></figure>
       <figure><b class="no">3</b><canvas></canvas><figcaption>3 meyve = 1 haribo</figcaption></figure>
@@ -173,5 +184,5 @@ body:not(.play) #snd{top:10px;bottom:auto}
   </section>
   <div id="msg">Yükleniyor…</div>
 </div>
-<script src="ayar.js?v=1"></script><script src="scene.js?v=1798122536"></script>
+<script src="ayar.js?v=1"></script><script src="scene.js?v=1798123356"></script>
 </body></html>

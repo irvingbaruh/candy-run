@@ -1,4 +1,4 @@
-// Squizy bağlantı ayarları. Buradaki bilgiler gizli değildir: "publishable" anahtar tarayıcıda durmak içindir.
+// Squizy bağlantı ayarları (v2). Buradaki bilgiler gizli değildir: "publishable" anahtar tarayıcıda durmak içindir.
 // Supabase "secret" ya da "service_role" anahtarı buraya ASLA yazılmaz.
 window.SQ={
  url:'https://vgqpsieqwmgbedgmxemu.supabase.co',

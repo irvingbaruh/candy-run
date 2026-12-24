@@ -269,7 +269,7 @@ const obs=i=>{if(i<1||G.id<4&&i%4==3&&hash(i)>.5)return null;const s=i*GAP+8,h=h
 // p bu engelin hizasında mı
 const inWay=(o,p,w=.5)=>o.k=='gate'||(o.k=='donut'?Math.abs(donLat(o.i)-p.lat)<w-.02:[0,1,2].some(l=>o.m>>l&1&&Math.abs(LANES[l]-p.lat)<w));
 const CAMD=5.1,okAt=(p,o)=>o.k=='gate'?p.act=='slide'&&p.at>.08:p.act=='jump'&&p.y>.26;
-let ghostT=0;const GHOST=5;
+let ghostT=0;const GHOST=12,BOOST=7.5;
 const ghostAl=()=>ghostT<=0?1:.58+.27*Math.sin(t*(ghostT<1.2?26:11));   // yanıp sönme; bitmeden hızlanır
 function race(dt){
  if(mode=='play')ghostT=Math.max(0,ghostT-dt);
@@ -507,7 +507,7 @@ const RAW=[
  {g:{c:2},v:4.5,gap:14,tip:"Artık 3 meyve 1 haribo ediyor! 2 haribo topla, yan yana getirip patlat."},
  {g:{u:2},v:4.6,gap:13.5,tip:"4'ünü yan yana ya da üst üste getir, hız kazan!"},
  {g:{m:2},v:4.7,gap:13.5,t:270,tip:"Bu turda zaman da seninle yarışıyor!"},
- {g:{u:2,c:2},v:4.8,gap:13,tip:"5'ini birden patlat, 5 saniye engellerin içinden geç!"},
+ {g:{u:2,c:2},v:4.8,gap:13,tip:"5'ini birden patlat, 12 saniye engellerin içinden geç!"},
  {g:{m:2,c:2},v:4.9,gap:13,don:.35,tip:"Donutlar yuvarlanıyor, üstlerinden atla!"},
  {g:{u:2},v:5,gap:13,don:.3,t:360,tip:"Hem donutlar hem saat peşinde!"},
  {g:{c:2,m:2},v:5,gap:12.5,don:.3,br:3,tip:"Gridde kırılmaz çikolata tuğlalar var, etraflarından dolan!"},
@@ -562,8 +562,8 @@ function rivals(dt){if(mode=='play')for(const p of P){if(p==ME)continue;const o=
   // önümü kapatıyorsa ya da arkamdan aynı şeritte geliyorsa boş şeride geçer
   const bad=p.lane==ME.lane&&(dx>-2.6&&dx<=.9||dx>0&&dx<1.6&&ME.bl>.3)||p.lane==o.lane&&Math.abs(p.X-o.X)<1.2&&p.X<=o.X;
   if(bad&&p.act!='jump'){p.wt=(p.wt||0)+dt;if(p.wt>.12){const l=[0,1,2].find(l=>l!=p.lane&&!(l==ME.lane&&dx>-2.6&&dx<1.2)&&!(l==o.lane&&Math.abs(p.X-o.X)<1));if(l!=null){p.lane=l;p.wt=0}else if(dx<0)p.v*=1-dt*3}}else p.wt=0}
- if(bonusV>0){bonusV-=dt;if(bonusV>.35&&!ME.stuck)V=Math.min(V+dt*16,Vt*2.1);if(ME.pos&&Math.random()<dt*60)parts.push({x:ME.pos[0]+(Math.random()-.5)*.6,y:ME.pos[1]+.2+Math.random()*1.2,z:ME.pos[2]-.3,vx:0,vy:.3,vz:-4,l:.4,L:.4,k:2,sz:.3})}}
-function boost(){bonusV=1.6;SFX.boost();gauge(1)}
+ if(bonusV>0){bonusV-=dt*TS;if(bonusV>.35&&!ME.stuck&&V<Vt*1.65)V=Math.min(V+dt*16,Vt*1.65);if(ME.pos&&Math.random()<dt*60)parts.push({x:ME.pos[0]+(Math.random()-.5)*.6,y:ME.pos[1]+.2+Math.random()*1.2,z:ME.pos[2]-.3,vx:0,vy:.3,vz:-4,l:.4,L:.4,k:2,sz:.3})}}
+function boost(){bonusV=BOOST;SFX.boost();gauge(1)}
 
 // ---- toplanan obje grid'e uçar
 function launch(n,a){const s=toScreen([a[0],a[1]+.26,a[2]]);fl.push({n,x:s[0],y:s[1],k0:Math.max(1,s[2]*.55/C),u:0,tr:[],to:'grid'})}
@@ -594,7 +594,7 @@ const room=far=>{for(let i=Math.ceil((S+far-3)/PS);;i++){const o=item(i),e=Math.
 const spot=far=>{for(let i=Math.ceil((S+far-3)/PS);;i++){const o=item(i);if(!o.gone&&!o.gift&&!o.wait&&o.n!='banana'&&o.n!='boost')return o}};
 // eşleşmenin ödülü grid'den yola uçar
 function gift(n,x,y){if(mode!='play')return;if(n!='boost'&&!cube(n)&&Object.values(KIND).some(q=>q.bear==n)&&doneOf(n))return;const ln=Math.max(0,Math.min(2,ME.lane+[-1,0,1][Math.floor(Math.random()*3)]));for(let k=0;k<1;k++)gift1(n,x,y,k,ln)}
-function gift1(n,x,y,k,ln){const o=n=='boost'?spot(11):room(16);ln=ME.lane;
+function gift1(n,x,y,k,ln){const o=n=='boost'?spot(Math.max(11,V*2)):room(Math.max(16,V*2.5));ln=ME.lane;
  o.n=n;o.gift=1;o.wait=1;o.air=n!='boost'&&(giftN++%2==1);o.lx=ME.lat;o.lane=ln;fl.push({n:n=='boost'?'bolt':n,x,y,k0:1.25,u:-.16*k,tr:[],to:'road',o})}
 
 // ---- kaydırma: her parmak hareketi bir objeyi yalnızca bitişik kareye taşır
@@ -790,6 +790,6 @@ let last=0,t=0,slow=0,fast=0;
 let slowT=0,calmOn=false,TS=1,frm=false;
 function step(rdt){if(hold)rdt=1e-6;const dt=rdt*TS;slowT=gridTouch!=null?1.5:Math.max(0,slowT-rdt);const calm=mode=='play'&&slowT>0,want=calm?.1:mode=='win'||mode=='lose'?.55:1;TS+=(want-TS)*Math.min(1,rdt*(calm?14:3.6));if(calm!=calmOn){calmOn=calm;$('stage').classList.toggle('calm',calm)}t+=dt;tick(dt);size();if(!(mode=='menu'&&(frm=!frm))){draw(t,dt);if(document.body.className=='how')grab()}game(rdt);SFX.mood(calmOn);cv.style.transform=shake>0&&!still?`translate(${Math.sin(t*90)*shake*14}px,${Math.cos(t*77)*shake*12}px)`:''}
 function loop(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(dt>.024){if(++slow>40&&qual>.55){qual-=.15;slow=0}}else if(slow>0)slow-=.5;step(dt);requestAnimationFrame(loop)}
-window.SCENE={get ghost(){return ghostT},get snd(){return SFX.state()},get missed(){return missed},doneOf,goalOf,cube,slide,nextTo,pend,get TS(){return TS},SFX,show,choose,turnTo,endScreen,win,lose,get cur(){return cur},body:()=>document.body.className,won:()=>G.goals.every(q=>(goal[q.n]||0)>=q.b),fast:dt=>{t+=dt;tick(dt);for(const p of P){p.pos=at(p.lat,p.d);if(p.act!='run')p.nt=nextGrab(p)}pickups(t);list=[];parts.length=0;game(dt)},findHint,match,item,PS,get GAP(){return GAP},LEVELS,setLevel,toMap,get LV(){return LV},get tl(){return tl},COLS,N,need,inWay,get S(){return S},get V(){return V},get t(){return t},obs,step,sim:dt=>{t+=dt;tick(dt)},act:(a,i=1)=>act(P[i],a),P,start:(i,l)=>{start(i,l);ready()},intro:start,get G(){return G},items,cells,fl,find,put,get mode(){return mode},get goal(){return goal},get me(){return ME},set:v=>{S=v},frame:()=>{size();draw(t,0)}};
+window.SCENE={get bonus(){return bonusV},boost,get ghost(){return ghostT},get snd(){return SFX.state()},get missed(){return missed},doneOf,goalOf,cube,slide,nextTo,pend,get TS(){return TS},SFX,show,choose,turnTo,endScreen,win,lose,get cur(){return cur},body:()=>document.body.className,won:()=>G.goals.every(q=>(goal[q.n]||0)>=q.b),fast:dt=>{t+=dt;tick(dt);for(const p of P){p.pos=at(p.lat,p.d);if(p.act!='run')p.nt=nextGrab(p)}pickups(t);list=[];parts.length=0;game(dt)},findHint,match,item,PS,get GAP(){return GAP},LEVELS,setLevel,toMap,get LV(){return LV},get tl(){return tl},COLS,N,need,inWay,get S(){return S},get V(){return V},get t(){return t},obs,step,sim:dt=>{t+=dt;tick(dt)},act:(a,i=1)=>act(P[i],a),P,start:(i,l)=>{start(i,l);ready()},intro:start,get G(){return G},items,cells,fl,find,put,get mode(){return mode},get goal(){return goal},get me(){return ME},set:v=>{S=v},frame:()=>{size();draw(t,0)}};
 Promise.all([document.fonts.load('800 20px B','Şğ1'),tex('atlas','a/atlas.webp?v=2'),tex('back','a/back.webp'),tex('boy','a/boy.webp'),tex('man','a/man.webp'),tex('girl','a/girl.webp'),tex('boy_z','a/boy_z.webp'),tex('man_z','a/man_z.webp'),tex('girl_z','a/girl_z.webp'),...['boy','man','girl'].flatMap(n=>[tex(n+'_a',`a/${n}_a.webp`),tex(n+'_a_z',`a/${n}_a_z.webp`),tex(n+'_b',`a/${n}_b.webp`),tex(n+'_b_z',`a/${n}_b_z.webp`),...(FT[n]?[pic(n+'_t',`a/${n}_t.webp`)].concat(FT[n].nw?[pic(n+'_e',`a/${n}_e.webp`),pic(n+'_l',`a/${n}_l.webp`)]:[]):[])])]).then(()=>{msg.remove();initGame();if(location.hash=='#test')return window.READY=1;requestAnimationFrame(loop)}).catch(e=>{msg.textContent='Yüklenemedi: '+e.message});
 })();

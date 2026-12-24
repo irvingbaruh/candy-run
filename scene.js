@@ -242,7 +242,7 @@ const LANES=[-1.37,-.685,0,.685,1.37],NL=5,NEAR=.8;
 // karakterler: sıra numarası kayıtlarda kullanılır, değiştirme. Görünüş = {c:karakter, h:saç, t:üst, b:alt, s:ayakkabı}; renk yoksa özgün renk
 const CN=['boy','man','girl','c4','c5','c6'],KS=.80,HT={boy:2.12,man:2.10,girl:2.0,c4:2.0,c5:1.98,c6:1.98},PARTS=['h','t','b','s'],
  OC={"boy":["#315792","#733fa2","#342f3b","#693991"],"man":["#261c1b","#23201f","#ac9072","#24201f"],"girl":["#c88745","#da7e93","#4d6889","#c66b86"],"c4":["#36201a","#d6664c","#367875","#d16a45"],"c5":["#242221","#c5bf47","#28293c","#c39b34"],"c6":["#b4592a","#30895f","#979092","#2f784b"]},   // özgün renkler
- LUM={"boy":[0.341,0.337,0.188,0.333],"man":[0.133,0.137,0.584,0.161],"girl":[0.58,0.573,0.388,0.565],"c4":[0.135,0.504,0.388,0.514],"c5":[0.122,0.675,0.157,0.641],"c6":[0.439,0.396,0.561,0.42]},   // bölgelerin ortanca parlaklığı
+ LUM={"boy":[0.341,0.341,0.176,0.333],"man":[0.133,0.141,0.58,0.161],"girl":[0.58,0.573,0.388,0.565],"c4":[0.135,0.504,0.388,0.514],"c5":[0.122,0.675,0.157,0.641],"c6":[0.439,0.396,0.561,0.42]},   // bölgelerin ortanca parlaklığı
  PAL={h:['#3a2620','#15151c','#d9a441','#c9582a','#e85fb0','#7a4fe0','#2f8fe8','#e9e4f4'],t:['#f0344f','#ff8f1f','#ffd23f','#25b85a','#1f9be8','#7a4fe0','#f6f2fb','#2b2b38'],b:['#2b2f45','#2f5fb8','#8a5a3a','#25a07a','#e0559a','#f0344f','#f0ebe2','#ffd23f'],s:['#f0344f','#ff8f1f','#ffd23f','#25b85a','#1f9be8','#e85fb0','#2b2f45','#f6f2fb']};
 const cleanL=o=>{const q={c:Math.max(0,Math.min(5,(o&&o.c)|0))};for(const k of PARTS)if(o&&/^#[0-9a-f]{6}$/i.test(o[k]||''))q[k]=o[k].toLowerCase();return q},dyed=L=>L&&(L.h||L.t||L.b||L.s),lkey=L=>PARTS.map(k=>L[k]||'').join('|');
 const rgb=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));
@@ -434,13 +434,13 @@ function draw(t,dt){
  scenery();mist(t);air(t);drawObs();pickups(t);runners(t,dt);flush(T0)}
 function size(){const r=cv.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,2)*qual,w=Math.round(r.width*q),h=Math.round(r.height*q);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}asp=w/h;const L=asp>1.05;zm=L?1.02:Math.min(1,asp/.62);OFX=L&&mode!='menu'?.34:0}
 
-let ATL;const IM={},PQ={},pic=(k,src=`a/${k}.webp`)=>PQ[k]||(PQ[k]=new Promise(ok=>{const im=new Image();im.onload=()=>{IM[k]=im;ok(im)};im.onerror=()=>{PQ[k]=null;ok()};im.src=src}));
+let ATL;const MV='?v=2';/* renk maskeleri değişince artır */const IM={},PQ={},pic=(k,src=`a/${k}.webp${k.endsWith('_m')?MV:''}`)=>PQ[k]||(PQ[k]=new Promise(ok=>{const im=new Image();im.onload=()=>{IM[k]=im;ok(im)};im.onerror=()=>{PQ[k]=null;ok()};im.src=src}));
 // f: 0 renkli görüntü, 1 derinlik+bacak (2 kanal), 2 renk maskesi (565)
 function tex(k,src,f=0){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{if(k=='atlas')ATL=IM[k]=im;const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!f&&k!='back');
  if(f==1)gl.texImage2D(gl.TEXTURE_2D,0,gl.RG8,gl.RG,gl.UNSIGNED_BYTE,im);else if(f==2)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB565,gl.RGB,gl.UNSIGNED_SHORT_5_6_5,im);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
  gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);T0[k]=x;ok()};im.onerror=()=>no(new Error(src));im.src=src})}
 const LD={},LDOK={},SH3=['','_a','_b'];
-function load(n){return LD[n]||(LD[n]=Promise.all(SH3.flatMap(q=>['','_z','_m'].map((e,f)=>tex(n+q+e,`a/${n}${q}${e}.webp`,f)))).then(()=>{LDOK[n]=1},e=>{LD[n]=null;throw e}))}
+function load(n){return LD[n]||(LD[n]=Promise.all(SH3.flatMap(q=>['','_z','_m'].map((e,f)=>tex(n+q+e,`a/${n}${q}${e}.webp${f==2?MV:''}`,f)))).then(()=>{LDOK[n]=1},e=>{LD[n]=null;throw e}))}
 const loadAll=()=>Promise.all(P.map(p=>load(p.n)));
 // yolda olmayan karakterin dokusu bellekte tutulmaz
 function trim(){const k=new Set(P.map(p=>p.n));for(const n in LDOK)if(!k.has(n)){for(const q of SH3)for(const e of['','_z','_m']){gl.deleteTexture(T0[n+q+e]);delete T0[n+q+e]}delete LDOK[n];LD[n]=null}}
@@ -857,7 +857,7 @@ function backMan(g,n,x,y,h,o={}){const c=CH[n],C=AC[n];g.save();g.globalAlpha*=o
 // önden karakter: kare numarası kesirliyse iki kare yumuşakça karışır
 const TNT=new Map(),tcv=document.createElement('canvas'),tcm=document.createElement('canvas'),mctx=c=>c.getContext('2d',{willReadFrequently:true});
 function tint(n,sheet,i,L){const M=FT[n],im=IM[n+sheet],mk=IM[n+sheet+'_m'];if(!mk){pic(n+sheet+'_m').then(q=>q&&refaces());return null}const key=n+sheet+i+lkey(L);let c=TNT.get(key);if(c){TNT.delete(key);TNT.set(key,c);return c}
- const w=M.cw,h=M.ch,sx=(i%M.cols)*w,sy=Math.floor(i/M.cols)*h;for(const q of[tcv,tcm])if(q.width!=w||q.height!=h){q.width=w;q.height=h}const a=mctx(tcv),b=mctx(tcm);a.clearRect(0,0,w,h);a.drawImage(im,sx,sy,w,h,0,0,w,h);const ky=mk.height/(Math.ceil(im.height/h)*h);b.drawImage(mk,sx/2,sy*ky,w/2,h*ky,0,0,w,h);
+ const w=M.cw,h=M.ch,sx=(i%M.cols)*w,sy=Math.floor(i/M.cols)*h;for(const q of[tcv,tcm])if(q.width!=w||q.height!=h){q.width=w;q.height=h}const a=mctx(tcv),b=mctx(tcm);a.clearRect(0,0,w,h);a.drawImage(im,sx,sy,w,h,0,0,w,h);const ky=mk.height/im.height;b.drawImage(mk,sx/2,sy*ky,w/2,h*ky,0,0,w,h);
  const A=a.getImageData(0,0,w,h),D=A.data,B=b.getImageData(0,0,w,h).data,T=PARTS.map(k=>L[k]&&rgb(L[k])),md=LUM[n];
  for(let p=0;p<D.length;p+=4){if(!D[p+3])continue;const mr=B[p],mb=B[p+2],mg=B[p+1];if(mr+mb+mg<6)continue;const s=Math.min(mr,mb),l=(D[p]*.299+D[p+1]*.587+D[p+2]*.114)/255;
   for(let j=0;j<4;j++){const q=T[j];if(!q)continue;const z=(j==0?mr-s:j==1?mg:j==2?mb-s:s)/255;if(z<.01)continue;const r=Math.min(3,l/md[j]),dk=md[j]<.22,g=Math.min(1.3,dk?.55+.45*r:r),hi=Math.max(0,Math.min(1.2,r-1.3))*(dk?.22:.5);for(let e=0;e<3;e++){let v=q[e]*g;v+=(255-v)*hi;D[p+e]+=(v-D[p+e])*z}}}

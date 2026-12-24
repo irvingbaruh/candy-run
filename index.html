@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><title>Magic Cubes</title>
+<html lang="tr"><head><meta charset="utf-8"><title>Squizy</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#f3c6e2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%277%27 fill=%27%23e02b84%27/%3E%3C/svg%3E">
@@ -39,10 +39,10 @@ body.map #map,body.how #how,body.pick #pick,body.end #end{display:flex}
 #how::before{content:"";position:absolute;left:50%;top:9%;width:190vmax;height:190vmax;margin:-95vmax;background:repeating-conic-gradient(#fff6b83d 0 9deg,#fff0 9deg 18deg);animation:sp 40s linear infinite;z-index:-1;-webkit-mask:radial-gradient(#000 12%,#0000 52%);mask:radial-gradient(#000 12%,#0000 52%)}
 @keyframes sp{to{transform:rotate(1turn)}}
 #how>*{position:relative}
-.logo{font-size:clamp(52px,15.5cqw,92px);line-height:.86;letter-spacing:-.02em;color:#fff;text-shadow:none;-webkit-text-stroke:0}
+.logo{font-size:clamp(60px,19.5cqw,116px);line-height:.86;letter-spacing:-.02em;color:#fff;text-shadow:none;-webkit-text-stroke:0}
 .logo b{display:inline-block;font-weight:800;-webkit-text-stroke:.17em #fff;paint-order:stroke fill;filter:drop-shadow(0 .05em 0 #8a1a63) drop-shadow(0 .06em .06em #5a2f8680);animation:lb 1.5s infinite ease-in-out}
 @keyframes lb{0%,55%,100%{transform:none}25%{transform:translateY(-.11em) rotate(-3deg)}}
-.logo small{display:inline-block;margin-top:.1em;padding:.2em .8em .06em;border-radius:1em;font-size:.36em;line-height:1.1;letter-spacing:.01em;color:#fff;background:linear-gradient(#8f4be8,#5f25b8);box-shadow:0 0 0 .13em #ffe95c,0 .28em .5em #5a2f8680;-webkit-text-stroke:0;text-shadow:0 .08em 0 #3d1580}
+.logo small{display:inline-block;margin-top:.1em;padding:.2em .8em .06em;border-radius:1em;font-size:.3em;line-height:1.1;letter-spacing:.01em;color:#fff;background:linear-gradient(#8f4be8,#5f25b8);box-shadow:0 0 0 .13em #ffe95c,0 .28em .5em #5a2f8680;-webkit-text-stroke:0;text-shadow:0 .08em 0 #3d1580}
 #panels{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;width:min(100%,60dvh);margin-top:3%}
 #panels figure{--c:#ff4fa3;--d:#c21f74;margin:0;padding:6px;border-radius:24px;background:repeating-linear-gradient(135deg,var(--c) 0 11px,#fff 11px 17px);background-size:auto;box-shadow:0 0 0 3px #fff,0 7px 0 1px var(--d),0 14px 20px #5a2f8666;opacity:0;animation:pi .5s cubic-bezier(.3,1.7,.5,1) forwards;position:relative}
 #panels figure:nth-child(2){--c:#8a48ea;--d:#5520a8;animation-delay:.4s}#panels figure:nth-child(3){--c:#ff9a1f;--d:#c8610a;animation-delay:.8s}#panels figure:nth-child(4){--c:#1fa8ee;--d:#0d6cab;animation-delay:1.2s}
@@ -121,7 +121,7 @@ body:not(.play) #snd{top:10px;bottom:auto}
   <canvas id="fx" aria-hidden="true"></canvas>
   <button id="snd" type="button" aria-label="Ses" aria-pressed="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" fill="currentColor"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.300a8 8 0 0 1 0 11.400"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
   <section id="how" class="scr" aria-label="Nasıl oynanır">
-    <h1 class="logo" aria-label="BigBabol Magic Cubes"><span aria-hidden="true"><b style="color:#f0287f;animation-delay:0.00s">B</b><b style="color:#ff8a1f;animation-delay:0.09s">i</b><b style="color:#f7b500;animation-delay:0.18s">g</b><b style="color:#22b75d;animation-delay:0.27s">B</b><b style="color:#1fa8ee;animation-delay:0.36s">a</b><b style="color:#8a48ea;animation-delay:0.45s">b</b><b style="color:#f0287f;animation-delay:0.54s">o</b><b style="color:#ff8a1f;animation-delay:0.63s">l</b></span><br><small aria-hidden="true">Magic Cubes</small></h1>
+    <h1 class="logo" aria-label="Squizy Sweet Run"><span aria-hidden="true"><b style="color:#f0287f;animation-delay:0.00s">S</b><b style="color:#ff8a1f;animation-delay:0.09s">q</b><b style="color:#f7b500;animation-delay:0.18s">u</b><b style="color:#22b75d;animation-delay:0.27s">i</b><b style="color:#1fa8ee;animation-delay:0.36s">z</b><b style="color:#8a48ea;animation-delay:0.45s">y</b></span><br><small aria-hidden="true">Sweet Run</small></h1>
     <div id="panels">
       <figure><b class="no">1</b><canvas></canvas><figcaption>Kay, zıpla, topla</figcaption></figure>
       <figure><b class="no">2</b><canvas></canvas><figcaption>3 küp = 1 meyve</figcaption></figure>
@@ -159,5 +159,5 @@ body:not(.play) #snd{top:10px;bottom:auto}
   </section>
   <div id="msg">Yükleniyor…</div>
 </div>
-<script src="scene.js?v=1798103704"></script>
+<script src="scene.js?v=1798105123"></script>
 </body></html>

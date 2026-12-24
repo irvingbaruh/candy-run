@@ -1,4 +1,4 @@
-/* BigBabol – şeker yolu sahnesi. Saf WebGL2, kütüphane yok.
+/* Squizy – şeker yolu sahnesi. Saf WebGL2, kütüphane yok.
    Dünya: s = yol boyunca mesafe, d = s - S (kameraya uzaklık), lat = yolun ortasından yana kayma. */
 (()=>{
 const $=i=>document.getElementById(i),cv=$('c'),msg=$('msg');

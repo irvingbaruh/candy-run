@@ -1,11 +1,11 @@
 {
  "name": "Squizy",
  "short_name": "Squizy",
- "lang": "tr",
+ "lang": "en",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "orientation": "portrait",
+ "orientation": "any",
  "background_color": "#f3c6e2",
  "theme_color": "#f3c6e2",
  "icons": [

@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><title>Squizy</title>
+<html lang="en"><head><meta charset="utf-8"><title>Squizy</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#f3c6e2">
-<meta name="description" content="Şeker yolunda koş, küpleri topla, eşleştir!">
+<meta name="description" content="Run the candy road, collect cubes, match and race!">
 <link rel="icon" type="image/png" sizes="48x48" href="a/ikon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="a/ikon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="a/ikon-180.png">
@@ -161,51 +161,51 @@ body:not(.play) #snd{top:10px;bottom:auto}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 10px}.tabs button{min-height:44px;padding:4px 6px 0;border-radius:16px;background:#ffffff26;color:#fff;font-size:16px}.tabs [aria-pressed=true]{background:#ffe95c;color:#5f25b8}
 </style></head><body>
 <div id="stage">
-  <canvas id="c" aria-label="Şeker yolunda koşan üç karakter"></canvas>
-  <div id="tray" aria-label="Toplanan küpler"></div><div id="goal" aria-label="Hedef"></div>
+  <canvas id="c" aria-label="Three characters running on a candy road"></canvas>
+  <div id="tray" aria-label="Collected cubes"></div><div id="goal" aria-label="Goal"></div>
   <canvas id="fx" aria-hidden="true"></canvas>
-  <button id="snd" type="button" aria-label="Ses" aria-pressed="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" fill="currentColor"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.300a8 8 0 0 1 0 11.400"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
-  <section id="how" class="scr" aria-label="Nasıl oynanır">
+  <button id="snd" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" fill="currentColor"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.300a8 8 0 0 1 0 11.400"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
+  <section id="how" class="scr" aria-label="How to play">
     <h1 class="logo" aria-label="Squizy Sweet Run"><img class="ms" src="a/maskot.webp" alt=""><img class="nm" src="a/logo.webp" alt=""><small aria-hidden="true">Sweet Run</small></h1>
     <div id="panels" class="pn">
-      <figure><b class="no">1</b><canvas></canvas><figcaption>Kay, zıpla, topla</figcaption></figure>
-      <figure><b class="no">2</b><canvas></canvas><figcaption>3 küp = 1 meyve</figcaption></figure>
-      <figure><b class="no">3</b><canvas></canvas><figcaption>3 meyve = 1 haribo</figcaption></figure>
-      <figure><b class="no">4</b><canvas></canvas><figcaption>Engele takılma!</figcaption></figure>
+      <figure><b class="no">1</b><canvas></canvas><figcaption>Slide, jump, collect</figcaption></figure>
+      <figure><b class="no">2</b><canvas></canvas><figcaption>3 cubes = 1 fruit</figcaption></figure>
+      <figure><b class="no">3</b><canvas></canvas><figcaption>3 fruits = 1 gummy</figcaption></figure>
+      <figure><b class="no">4</b><canvas></canvas><figcaption>Dodge the obstacles!</figcaption></figure>
     </div>
     <canvas id="trio" aria-hidden="true"></canvas>
-    <button id="go" class="big" type="button">Başla</button><div id="row2"><button id="ask2" class="sub" type="button">Nasıl oynanır?</button><button id="acct0" class="sub" type="button">Giriş yap</button></div>
+    <button id="go" class="big" type="button">Start</button><div id="row2"><button id="ask2" class="sub" type="button">How to play</button><button id="acct0" class="sub" type="button">Sign in</button></div>
   </section>
-  <section id="pick" class="scr" aria-label="Karakter seçimi">
-    <h2>Karakterini seç</h2>
-    <canvas id="pod" aria-label="Sağa sola kaydır, ortadakini seç"></canvas>
-    <div id="nav"><button id="prev" type="button" aria-label="Önceki"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id="dots" aria-hidden="true"><i></i><i></i><i></i></div><button id="next" type="button" aria-label="Sonraki"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
-    <button id="sel" class="big" type="button">Seç</button>
+  <section id="pick" class="scr" aria-label="Character select">
+    <h2>Pick your runner</h2>
+    <canvas id="pod" aria-label="Swipe left or right and pick the one in the middle"></canvas>
+    <div id="nav"><button id="prev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id="dots" aria-hidden="true"><i></i><i></i><i></i></div><button id="next" type="button" aria-label="Next"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <button id="sel" class="big" type="button">Choose</button>
   </section>
-  <div id="hint">Yerdekiler için ↓ kay, havadakiler için ↑ zıpla</div>
-  <section id="map" class="scr" aria-label="Bölümler"><h2>Bölümler</h2><div id="worlds"></div><button id="raceo" type="button"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M5 22V3" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M6.500 3.500h14v10h-14z" fill="#fff"/><path d="M6.500 3.500h3.500v3.300H6.500zM13.500 3.500H17v3.300h-3.500zM10 6.800h3.500v3.400H10zM17 6.800h3.500v3.400H17zM6.500 10.200H10v3.300H6.500zM13.500 10.200H17v3.300h-3.500z" fill="#4c1d86"/></svg>Canlı yarış</button><button id="chg" type="button" aria-label="Karakter değiştir"><canvas id="mface" aria-hidden="true"></canvas><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></button></section>
+  <div id="hint">Swipe ↓ to slide for ground items, ↑ to jump for floating ones</div>
+  <section id="map" class="scr" aria-label="Levels"><h2>Levels</h2><div id="worlds"></div><button id="raceo" type="button"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M5 22V3" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M6.500 3.500h14v10h-14z" fill="#fff"/><path d="M6.500 3.500h3.500v3.300H6.500zM13.500 3.500H17v3.300h-3.500zM10 6.800h3.500v3.400H10zM17 6.800h3.500v3.400H17zM6.500 10.200H10v3.300H6.500zM13.500 10.200H17v3.300h-3.500z" fill="#4c1d86"/></svg>Live race</button><button id="chg" type="button" aria-label="Change character"><canvas id="mface" aria-hidden="true"></canvas><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></button></section>
   <div id="clock" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 2M9 2h6"/></svg><span></span></div>
-  <button id="ask" type="button" aria-label="Nasıl oynanır">?</button>
-  <div id="guide" role="dialog" aria-label="Nasıl oynanır" hidden><div><h2>Nasıl oynanır</h2><section><canvas data-d="go" aria-hidden="true"></canvas><h3>Topla</h3><p>Yerdekini kayarak, havadakini zıplayarak al.</p></section><section><canvas data-d="3" aria-hidden="true"></canvas><h3>3 küp = 1 meyve</h3><p>Her renk kendi meyvesini yapar. Meyve yola çıkar, koşarken yakala.</p></section><section><canvas data-d="h" aria-hidden="true"></canvas><h3>3 meyve = 1 haribo</h3><p>Haribo da yola çıkar. Hedefteki kadar topla, yan yana getirip patlat. Hedefte olmayan renginki doğrudan gride düşer.</p></section><section><canvas data-d="4" aria-hidden="true"></canvas><h3>4'lü = hız</h3><p>Yan yana ya da üst üste. 7,5 saniye hızlanırsın, meyven de çıkar.</p></section><section><canvas data-d="5" aria-hidden="true"></canvas><h3>5'li = engelsiz koşu</h3><p>12 saniye engellerin içinden geçersin. Meyve ve hız da gelir.</p></section><section><canvas data-d="T" aria-hidden="true"></canvas><h3>T şekli = şeker yağmuru</h3><p>Koşu 15 saniye durur, grid hep dolu kalır. Patlattıkça yola meyve dizilir.</p></section><section><div data-pic="cr straw bred coin"></div><h3>Puan ve para</h3><p>Küp 10, meyve 30, haribo 100 puan. Patlatmak da puan verir. Bölüm sonunda puanın paraya döner.</p></section><section><div data-pic="glove skate vest"></div><h3>Araçlar</h3><p>Mağazadan al, bölüme başlarken seç. Altta sarı çerçeveliler kendiliğinden çalışır, pembelere dokununca çalışır.</p></section><section><h3>Aklında olsun</h3><p>Kaçırdığın meyve geri gelmez. Griddeki objeler boş kareye değil, dolu kareye kayar.</p></section><button id="gok" class="big" type="button">Anladım</button></div></div>
-  <div id="board" role="group" aria-label="Yarış durumu"></div><div id="race" role="dialog" aria-label="Canlı yarış" hidden><div><button id="racex" type="button" aria-label="Kapat">✕</button><div id="raceb"></div></div></div>
-  <div id="pts" role="img" aria-label="Puan"><span id="ptn">0</span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3.500l6 12.800 14 1.800-10.300 9.700 2.700 13.900L24 34.900 11.600 41.700l2.700-13.900L4 18.100l14-1.800z" fill="#ffc81f" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/><path d="M24 8l4.500 9.800L24 22l-8.500-2.200z" fill="#fff" opacity=".55"/></svg></div><div id="dock" role="group" aria-label="Araçların"></div>
-  <button id="acct" type="button" aria-label="Giriş yap"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.500"/><path d="M3.500 21c0-5 3.800-7.500 8.500-7.500s8.500 2.500 8.500 7.500z"/></svg><b id="accl"></b></button>
-  <div id="acc" role="dialog" aria-label="Hesap" hidden><div><button id="accx" type="button" aria-label="Kapat">✕</button><div id="accb"></div></div></div>
-  <button id="purse" type="button" aria-label="Mağazayı aç"></button>
-  <div id="shop" role="dialog" aria-label="Mağaza" hidden><div><header><h2>Mağaza</h2><div id="shopc"></div></header><p>Her araç tek kullanımlık. İstediğin kadar alabilirsin.</p><div id="shopb"></div><footer><p id="snote" role="status"></p><button id="sok" class="big" type="button">Kapat</button></footer></div></div>
-  <button id="back" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <button id="exit" type="button" aria-label="Duraklat ve çık"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg></button>
-  <div id="pause" role="dialog" aria-label="Oyun durdu" hidden><div><h2>Oyun durdu</h2><button id="pgo" class="big" type="button">Devam et</button><button id="pre" class="sub" type="button">Baştan başla</button><button id="pq" class="sub" type="button">Bölümlere dön</button></div></div>
-  <div id="party" aria-live="polite" hidden><span>Şeker yağmuru!</span><b>15</b><i></i></div>
+  <button id="ask" type="button" aria-label="How to play">?</button>
+  <div id="guide" role="dialog" aria-label="How to play" hidden><div><h2>How to play</h2><section><canvas data-d="go" aria-hidden="true"></canvas><h3>Collect</h3><p>Slide to grab items on the ground, jump for the ones in the air.</p></section><section><canvas data-d="3" aria-hidden="true"></canvas><h3>3 cubes = 1 fruit</h3><p>Each color makes its own fruit. The fruit lands on the road, catch it as you run.</p></section><section><canvas data-d="h" aria-hidden="true"></canvas><h3>3 fruits = 1 gummy</h3><p>Gummy bears land on the road too. Collect as many as the goal asks and pop them side by side. Other colors drop straight into the grid.</p></section><section><canvas data-d="4" aria-hidden="true"></canvas><h3>4 in a row = speed</h3><p>In a row or a column. You speed up for 7.5 seconds and still get your fruit.</p></section><section><canvas data-d="5" aria-hidden="true"></canvas><h3>5 in a row = ghost run</h3><p>Run through obstacles for 12 seconds, with fruit and speed on top.</p></section><section><canvas data-d="T" aria-hidden="true"></canvas><h3>T shape = candy rain</h3><p>The run pauses for 15 seconds and the grid keeps filling. Every pop puts fruit on the road.</p></section><section><div data-pic="cr straw bred coin"></div><h3>Points and coins</h3><p>Cube 10, fruit 30, gummy bear 100 points. Popping scores too. Points turn into coins at the end of a level.</p></section><section><div data-pic="glove skate vest"></div><h3>Tools</h3><p>Buy them in the shop and pick them before a level. Yellow-framed ones work by themselves, tap the pink ones to use them.</p></section><section><h3>Good to know</h3><p>A missed fruit does not come back. Items in the grid can only swap with another item, not an empty cell.</p></section><button id="gok" class="big" type="button">Got it</button></div></div>
+  <div id="board" role="group" aria-label="Race standings"></div><div id="race" role="dialog" aria-label="Live race" hidden><div><button id="racex" type="button" aria-label="Close">✕</button><div id="raceb"></div></div></div>
+  <div id="pts" role="img" aria-label="Points"><span id="ptn">0</span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3.500l6 12.800 14 1.800-10.300 9.700 2.700 13.900L24 34.900 11.600 41.700l2.700-13.900L4 18.100l14-1.800z" fill="#ffc81f" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/><path d="M24 8l4.500 9.800L24 22l-8.500-2.200z" fill="#fff" opacity=".55"/></svg></div><div id="dock" role="group" aria-label="Your tools"></div>
+  <button id="acct" type="button" aria-label="Sign in"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.500"/><path d="M3.500 21c0-5 3.800-7.500 8.500-7.500s8.500 2.500 8.500 7.500z"/></svg><b id="accl"></b></button>
+  <div id="acc" role="dialog" aria-label="Account" hidden><div><button id="accx" type="button" aria-label="Close">✕</button><div id="accb"></div></div></div>
+  <button id="purse" type="button" aria-label="Open shop"></button>
+  <div id="shop" role="dialog" aria-label="Shop" hidden><div><header><h2>Shop</h2><div id="shopc"></div></header><p>Each tool works once. Buy as many as you like.</p><div id="shopb"></div><footer><p id="snote" role="status"></p><button id="sok" class="big" type="button">Close</button></footer></div></div>
+  <button id="back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button id="exit" type="button" aria-label="Pause and exit"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="pause" role="dialog" aria-label="Paused" hidden><div><h2>Paused</h2><button id="pgo" class="big" type="button">Resume</button><button id="pre" class="sub" type="button">Restart</button><button id="pq" class="sub" type="button">Back to levels</button></div></div>
+  <div id="party" aria-live="polite" hidden><span>Candy rain!</span><b>15</b><i></i></div>
   <div id="lvl" aria-live="polite" hidden></div>
   <section id="end" class="scr" aria-live="polite">
     <h2 id="etl"></h2><div id="stars"></div><p id="wtx"></p><div id="gain"></div>
     <canvas id="epod" aria-hidden="true"></canvas>
-    <button id="again" class="big" type="button">Tekrar oyna</button>
-    <div id="ends"><button id="other" class="sub" type="button">Bölümler</button><button id="eshop" class="sub" type="button">Mağaza</button></div>
+    <button id="again" class="big" type="button">Play again</button>
+    <div id="ends"><button id="other" class="sub" type="button">Levels</button><button id="eshop" class="sub" type="button">Shop</button></div>
     
   </section>
-  <div id="msg">Yükleniyor…</div>
+  <div id="msg">Loading…</div>
 </div>
-<script src="ayar.js?v=1"></script><script src="scene.js?v=1798124937"></script>
+<script src="ayar.js?v=1"></script><script src="scene.js?v=1798126601"></script>
 </body></html>

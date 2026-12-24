@@ -172,7 +172,7 @@ const spr=prog(`in vec3 a;in vec4 b;in vec4 c;out vec4 v,k;void main(){v=b;k=c;g
  vec3 c=t.rgb/max(t.a,.003);c=mix(c,c*k.rgb,1.);if(v.w>1.5)c=clamp(SM*c,0.,1.);c=fog(c,v.z);float al=t.a*k.a;o=vec4(c,al);}`);
 // karakter: tek video karesi + adım kilidi (bacak uzama/kısalma) + kabartma ile gövde dönüşü
 const chr=prog(`in vec3 a;in vec4 b;in vec4 c;out vec2 v;out float fd;void main(){v=b.xy;fd=b.z;vec4 p=proj(a);float w=p.w,n=w-.85;p.z=(n*1.002-.3)/n*w;gl_Position=p;}`,
-`in vec2 v;in float fd;uniform sampler2D X,Z;uniform vec4 CELL;uniform vec4 LEG;uniform float YAW;uniform vec3 CT;   // LEG: sol ayak kayma, sağ ayak kayma, sol derinlik, sağ derinlik
+`in vec2 v;in float fd;uniform sampler2D X,Z;uniform vec4 CELL;uniform vec4 LEG;uniform float YAW;uniform vec3 CT;uniform float AL;   // LEG: sol ayak kayma, sağ ayak kayma, sol derinlik, sağ derinlik
 const float HIP=.60,ANK=.90;
 // her bacak kendi kaymasıyla ayrı örneklenir; Z.g o pikselin hangi bacağa ait olduğunu söyler
 vec4 leg(float o,float dz,float k,float x,float y,float sn,float cs){
@@ -185,13 +185,13 @@ vec4 leg(float o,float dz,float k,float x,float y,float sn,float cs){
 void main(){float sn=sin(YAW),cs=cos(YAW),x=(v.x-.5)/cs;
  vec4 A=leg(LEG.x,LEG.z,0.,x,v.y,sn,cs),B=leg(LEG.y,LEG.w,1.,x,v.y,sn,cs);
  vec4 f=LEG.z>LEG.w?A:B,b=LEG.z>LEG.w?B:A;vec4 p=f+b*(1.-f.a);if(p.a<.01)discard;
- vec3 c=p.rgb/max(p.a,.003);c*=1.-.5*sn*(v.x-.5);o=vec4(fog(c*CT,fd),p.a*smoothstep(104.,70.,fd));}`);
+ vec3 c=p.rgb/max(p.a,.003);c*=1.-.5*sn*(v.x-.5);o=vec4(fog(c*CT,fd),p.a*smoothstep(104.,70.,fd)*AL);}`);
 const MAX=1400,VS=11,vb=new Float32Array(MAX*6*VS);
 const sv=gl.createVertexArray(),sb=gl.createBuffer();gl.bindVertexArray(sv);gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferData(gl.ARRAY_BUFFER,vb.byteLength,gl.DYNAMIC_DRAW);
 [[0,3,0],[1,4,12],[2,4,28]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,VS*4,o)});gl.bindVertexArray(null);
 
 const AT={"pinkmt":[8,8,440,419],"cups":[456,8,272,380],"cake":[736,8,215,380],"lorg":[959,8,215,380],"lpnk":[1182,8,213,380],"lblu":[1403,8,215,380],"lpur":[1626,8,214,380],"mint":[8,435,440,369],"marsh":[456,435,400,343],"choco":[864,435,360,332],"tree":[1232,435,230,330],"berry":[1470,435,400,305],"peach":[8,812,380,276],"lilac":[396,812,440,272],"m2":[844,812,300,253],"bred":[1152,812,147,250],"byel":[1307,812,148,250],"m4":[1463,812,300,250],"cupcake":[1771,812,153,230],"cotton":[8,1096,160,230],"m5":[176,1096,300,225],"m1":[484,1096,300,215],"straw":[792,1096,175,200],"mango":[975,1096,198,200],"leaf":[1181,1096,197,200],"cg":[1386,1096,195,200],"cy":[1589,1096,194,200],"cr":[1791,1096,195,200],"cp":[8,1334,194,200],"bgrn":[210,1334,118,200],"borg":[336,1334,118,200],"grape":[462,1334,200,195],"donut":[670,1334,210,188],
- gate:[940,1560,520,420],hurdle:[1480,1560,460,190],banana:[1490,1780,220,160],bolt:[1870,1800,184,184],brick:[8,1800,200,200],bpur:[1720,1780,147,250],white:[16,1568,16,16],puff:[60,1560,200,200],spark:[280,1560,200,200],shade:[500,1560,200,200],glow:[720,1560,200,200]};
+ gate:[940,1560,520,420],hurdle:[1480,1560,460,190],banana:[1490,1780,220,160],apple:[600,1800,200,181],bolt:[1870,1800,184,184],brick:[8,1800,200,200],bpur:[1720,1780,147,250],white:[16,1568,16,16],puff:[60,1560,200,200],spark:[280,1560,200,200],shade:[500,1560,200,200],glow:[720,1560,200,200]};
 const CH={boy:{cw:204,ch:501,w:2040,h:1002},man:{cw:204,ch:570,w:2040,h:1140},girl:{cw:204,ch:549,w:2040,h:1098}},FR=19;
 const AC={"boy": {"w": 2048, "h": 1296, "cw": 256, "ch": 432, "k": 0.002495, "base": 10.98, "ox": 7.142400000000001}, "man": {"w": 2048, "h": 1431, "cw": 256, "ch": 477, "k": 0.002193, "base": 11.32, "ox": 0}, "girl": {"w": 2048, "h": 1404, "cw": 256, "ch": 468, "k": 0.0022769, "base": 11.46, "ox": 0}},JF=[1,3,4,5,6,6,7,7,8,9,10];   // zıplama kare sırası
 const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
@@ -269,7 +269,10 @@ const obs=i=>{if(i<1||G.id<4&&i%4==3&&hash(i)>.5)return null;const s=i*GAP+8,h=h
 // p bu engelin hizasında mı
 const inWay=(o,p,w=.5)=>o.k=='gate'||(o.k=='donut'?Math.abs(donLat(o.i)-p.lat)<w-.02:[0,1,2].some(l=>o.m>>l&1&&Math.abs(LANES[l]-p.lat)<w));
 const CAMD=5.1,okAt=(p,o)=>o.k=='gate'?p.act=='slide'&&p.at>.08:p.act=='jump'&&p.y>.26;
+let ghostT=0;const GHOST=5;
+const ghostAl=()=>ghostT<=0?1:.58+.27*Math.sin(t*(ghostT<1.2?26:11));   // yanıp sönme; bitmeden hızlanır
 function race(dt){
+ if(mode=='play')ghostT=Math.max(0,ghostT-dt);
  rivals(dt);
  for(const p of P){const me=p==ME;
   if(me)p.v=V;else{const gap=p.X-ME.X;let b=Vt*G.riv*(1+.05*Math.sin(t*.33+p.j*40));
@@ -283,7 +286,7 @@ function race(dt){
   let hold=null;
   if(OBS)for(let i=Math.floor((p.X-8)/GAP)-1;i<(p.X-8)/GAP+2;i++){const o=obs(i);if(!o)continue;const line=o.s-.34;if(p.X>line+1e-4)continue;
    if(!me){const dd=o.s-p.X,id=i+p.n;if(dd<p.v*(o.k=='gate'?.30:.34)&&!done.has(id)&&inWay(o,p,.6)){done.add(id);if(Math.random()>(p.X>ME.X+3?.34:p.X<ME.X-1?.06:.18))act(p,o.k=='gate'?'slide':'jump')}}
-   if(nx<=line)continue;if(!inWay(o,p)||okAt(p,o))continue;
+   if(nx<=line)continue;if(!inWay(o,p)||okAt(p,o)||me&&ghostT>0)continue;
    nx=line;hold=o;if(p.act=='run'){p.v=0;if(me)V=0}}
   if(hold){if(!p.stuck){p.stuck={o:hold,t:0,w:.45+Math.random()*1.3};if(p.act=='run'){if(p.pos)burst([p.pos[0],p.pos[1]+.3,p.pos[2]+.2]);puffAt(p,3);p.vlat+=(Math.random()-.5)*1.5;if(me){shake=.3;SFX.bonk();gauge(-1)}}}
    p.stuck.t+=dt;if(!me&&p.stuck.t>p.stuck.w&&p.act=='run'){p.hit=0;act(p,hold.k=='gate'?'slide':'jump')}}
@@ -301,27 +304,29 @@ const PS=1.45,items=new Map(),AIRY=1.3;
 const nearObs=s=>Math.abs(((s-8)%GAP+GAP)%GAP-GAP/2)>GAP/2-1.0;
 const MIX=[[0,0,1],[0,1,0],[0,1,2],[0,1,1],[0,2,0],[0,0,2]];   // bir kümedeki üç küpün renk dizilişi
 function item(i){let o=items.get(i);if(o)return o;const s=i*PS+3,g=Math.floor(i/4),k=i-g*4,h=q=>hash(g*3.3+q*7.7+seed),lane=Math.floor(h(1)*3),ob=nearObs(s);
- const sp=g>3?(g%5==4||G.ban&&g%5==1?'banana':g%6==3?'boost':0):0;o={s,lane,k,air:!sp&&g>1?h(2)<.36:sp=='boost'||g==1,gone:ob||k==3||sp&&k!=1};
+ const sp=0;o={s,lane,k,air:!sp&&g>1?h(2)<.36:sp=='boost'||g==1,gone:ob||k==3||sp&&k!=1};
  const c=G.cubes;
  if(sp)o.n=sp;else o.n=c[(Math.floor(h(4)*c.length)+MIX[Math.floor(h(5)*6)][Math.min(k,2)])%c.length];
  items.set(i,o);return o}
 function overObs(i){const k='o'+i;let o=items.get(k);if(o)return o;const b=obs(i);if(!b||b.k=='donut')o={gone:true};else{const L=[0,1,2].filter(l=>b.m>>l&1);o={s:b.s,lane:L[Math.floor(hash(i+seed)*L.length)],air:b.k=='hurdle',n:G.cubes[Math.floor(hash(i*5+seed)*G.cubes.length)]}}items.set(k,o);return o}
 let vis=[],didAir=0,didGnd=0;
 // hareketin süresi içinde aynı şeritte yakalanacak ilk obje: varsa zıplama/kayma "yakalama" hareketine dönüşür
-function nextGrab(m){const T=m.act=='jump'?JUMP.T*.92:SLIDE.T;let b=null;for(const o of vis){if(o.gone||o.wait||o.hop!=null||o.n=='banana'||o.lane!=m.lane||o.air!=(m.act=='jump'))continue;const u=m.at+(o.s-S-m.d)/Math.max(2,V);if(u<m.at-.02||u>T||u<(m.act=='jump'?.07:.03))continue;if(b==null||u<b)b=u}return b}
-const itemPos=o=>{const d=o.s-S;const u=o.hop!=null?Math.min(1,(t-o.hop)/.4):0;return at(LANES[o.lane]+(o.hd||0)*.5*u,d,(u?.75*u*(1-u)*2:0)+(o.air?AIRY+(o.k==1?.1:0)+.06*Math.sin(t*2.4+o.s):o.n[0]=='c'?.14+.05*Math.sin(t*2.4+o.s):.02))};
+function nextGrab(m){const T=m.act=='jump'?JUMP.T*.92:SLIDE.T;let b=null;for(const o of vis){if(o.gone||o.wait||o.hop!=null||o.lx!=null||o.lane!=m.lane||o.air!=(m.act=='jump'))continue;const u=m.at+(o.s-S-m.d)/Math.max(2,V);if(u<m.at-.02||u>T||u<(m.act=='jump'?.07:.03))continue;if(b==null||u<b)b=u}return b}
+const itemPos=o=>{const d=o.s-S;if(o.lx!=null)return at(o.lx,d,.42+.06*Math.sin(t*3));const u=o.hop!=null?Math.min(1,(t-o.hop)/.4):0;return at(LANES[o.lane]+(o.hd||0)*.5*u,d,(u?.75*u*(1-u)*2:0)+(o.air?AIRY+(o.k==1?.1:0)+.06*Math.sin(t*2.4+o.s):o.n[0]=='c'?.14+.05*Math.sin(t*2.4+o.s):.02))};
 let missed=0;function pickups(t){if(mode=='menu')return;const all=[];
  for(let i=Math.floor((S+.8-3)/PS),e=(S+78)/PS;i<e;i++)if(i>2)all.push(item(i));
  if(OBS)for(let i=Math.floor((S+.8)/GAP)-1,e=(S+78)/GAP;i<e;i++)all.push(overObs(i));
- for(const o of all){if(o.gone||o.wait)continue;const d=o.s-S;if(d<.9||d>78)continue;const f=Math.min(1,(78-d)/24),a=itemPos(o),b=at(LANES[o.lane],d,.012),n=o.n=='boost'?'bolt':o.n;
+ for(const o of all){if(o.gone||o.wait)continue;const d=o.s-S;if(d<.9||d>78)continue;const f=Math.min(1,(78-d)/24),a=itemPos(o),b=at(o.lx??LANES[o.lane],d,.012),n=o.n=='boost'?'bolt':o.n;
   add('atlas',UVA.shade,b[0]-.05,b[1],b[2],o.air?.5:.62,o.air?.34:.44,{flat:1,k:.3,c:[1,1,1,(o.air?.3:.42)*f]});
   if(o.n=='boost'||o.gift){const w=1.35+.14*Math.sin(t*6);add('atlas',UVA.glow,a[0],a[1]+.28,a[2]+.02,w,w,{mid:1,c:[1,.93,.45,f]});add('atlas',UVA.spark,a[0]+.3*Math.cos(t*3),a[1]+.3+.3*Math.sin(t*3),a[2]-.02,.26,.26,{mid:1,c:[1,1,1,f]})}
   prop(n,a[0],a[1],a[2],n=='banana'?.42:n[0]=='c'?.52:n[0]=='b'&&n!='bolt'?.74:.62,{r:o.air&&n[0]!='c'?.12*Math.sin(t*2+o.s):0,c:[1,1,1,f]})}
  if(mode!='play')return;
  vis=all;
+ for(const o of all)if(o.lx!=null&&!o.gone){o.lane=ME.lane;o.lx=ME.lat}
  for(const o of all)if(o.gift&&!o.gone&&!o.wait&&o.n!='boost'&&o.s-S<ME.d-.7){o.gone=true;missed++}
- for(const o of all){if(o.gone||o.wait)continue;const d=o.s-S;if(d<2.5||d>9)continue;for(const m of P){const dd=d-m.d;if(dd>.16||dd<-.32||Math.abs(LANES[o.lane]-m.lat)>.5||o.hop!=null)continue;
+ for(const o of all){if(o.gone||o.wait)continue;const d=o.s-S;if(d<2.5||d>9)continue;for(const m of P){const dd=d-m.d;if(dd>.16||dd<-.32||Math.abs((o.lx??LANES[o.lane])-m.lat)>.5||o.hop!=null)continue;
   if(o.n=='banana'){if(m.y>.3)continue;o.gone=true;if(m==ME)gauge(-1);if(m==ME||Math.random()<.6)stumble(m,1);break}
+  if(o.lx!=null){if(m!=ME)continue;o.gone=true;burst(itemPos(o));SFX.pick(1);boost();break}
   const ok=o.air?m.act=='jump'&&m.y>.2:m.act=='slide'&&m.at>.05;
   if(!ok)continue;                                   // alınmayan obje yerinde kalır
   if(m!=ME){if(o.n[0]=='c'&&m.X>=ME.X){o.gone=true;burst(itemPos(o));m.ct=m.at}continue}
@@ -336,6 +341,7 @@ function kick(p,a,k,A){const x=a[0]+(k?.17:-.17),z=a[2]-.42;                    
  for(let i=0;i<2;i++)parts.push({x:x+(Math.random()-.5)*.16,y:a[1]+.05,z:z+(Math.random()-.5)*.1,vx:(Math.random()-.5)*.35,vy:.34,vz:-SPEED*.3,l:.6,L:.6,k:1,sz:.26+Math.random()*.2});
  if(p.n!='girl')for(let i=0;i<4;i++)parts.push({x,y:a[1]+.05,z,vx:(Math.random()-.5)*2.2,vy:.7+Math.random()*1.2,vz:-1.4,l:.32,L:.32,k:2,sz:.13+Math.random()*.1})}
 function runners(t,dt){const HIDE=/pick|how/.test(document.body.className);if(parts.length>320)parts.splice(0,parts.length-320);
+ if(ghostT>0&&ME.pos&&!HIDE){const a=at(ME.lat,ME.d),w=ME.h*1.15;add('atlas',UVA.glow,a[0],a[1]+ME.h*.62+ME.y,a[2]+.05,w,w*1.05,{mid:1,c:[.72,.90,1,.26+.14*Math.sin(t*9)]})}
  for(const p of P){const V=p.v,cad=CAD*Math.max(p.stuck?.8:.45,Math.pow(Math.max(0,V)/SPEED,.55));p.ph=(p.ph+cad*dt)%1;const s=S+p.d,sl=slope(s,p.d);const a=at(p.lat,p.d);const c=CH[p.n];
   const fr=p.ph*FR,f=Math.floor(fr),q=f%10,r=Math.floor(f/10),e=.6;
   const cell=[(q*c.cw+e)/c.w,(r*c.ch+e)/c.h,(c.cw-2*e)/c.w,(c.ch-2*e)/c.h];
@@ -352,7 +358,7 @@ function runners(t,dt){const HIDE=/pick|how/.test(document.body.className);if(pa
   const sh=1/(1+p.y*.7);if(p.d>1.4&&p.d<104&&!HIDE)add('atlas',UVA.shade,a[0]-.16*(1+p.y),a[1]+.015,a[2]-.02,(p.act=='slide'?1.6:1.25)*sh,.72*sh,{flat:1,k:.4,c:[1,1,1,.72*sh]});
   p.pos=a;if(p.d<1.4||p.d>104||HIDE)continue;
   if(run){const px=.16,ext=.17,W=p.h*c.cw/c.ch;
-   add(p.n,[-px,0,1+px,1+ext],a[0],a[1]-.03-ext*p.h,a[2],W*(1+2*px),p.h*(1+ext),{r:p.lean+(p.stuck?Math.sin(t*15)*.045:0),fd:p.d,ch:{cell,leg,yaw:p.yaw}});continue}
+   add(p.n,[-px,0,1+px,1+ext],a[0],a[1]-.03-ext*p.h,a[2],W*(1+2*px),p.h*(1+ext),{r:p.lean+(p.stuck?Math.sin(t*15)*.045:0),fd:p.d,ch:{cell,leg,yaw:p.yaw,al:p==ME?ghostAl():1}});continue}
   // zıplama / kayma kareleri
   const C=AC[p.n];let fi;
   if(p.act=='jump')fi=JF[Math.min(JF.length-1,Math.floor(p.at/JUMP.T*JF.length))];
@@ -366,7 +372,7 @@ function runners(t,dt){const HIDE=/pick|how/.test(document.body.className);if(pa
    if(p.act=='jump'){if(p.nt!=null){const u=(at-from)/Math.max(.05,p.nt-from);fi=p.ct==null?(wait<.2?(wait<.1?4:3):u<.3?0:u<.6?1:2):since<.07?8:wait<.14?4:6}else{const u=since/Math.max(.05,JUMP.T-p.ct);fi=u<.12?5:u<.3?7:u<.5?8:u<.68?9:u<.85?10:11}}
    else{ox=0;if(p.nt!=null)fi=p.ct==null?(wait<.1?15:wait<.17?14:wait<.26?13:12):since<.08?16:wait<.09?15:14;else fi=since<.10?16:since<.2?17:18}}
   const q2=fi%8,r2=Math.floor(fi/8),K=C.k*p.h,pd=.1;
-  add(p.n+sh2,[-pd,0,1+pd,1],a[0]+ox*K,a[1]+p.y-.03-C.base*K,a[2],C.cw*K*(1+2*pd),C.ch*K,{r:p.lean*.8,fd:p.d,ch:{cell:[(q2*C.cw+e)/C.w,(r2*C.ch+e)/C.h,(C.cw-2*e)/C.w,(C.ch-2*e)/C.h],leg:[0,0,0,0],yaw:p.yaw*.9}})}
+  add(p.n+sh2,[-pd,0,1+pd,1],a[0]+ox*K,a[1]+p.y-.03-C.base*K,a[2],C.cw*K*(1+2*pd),C.ch*K,{r:p.lean*.8,fd:p.d,ch:{cell:[(q2*C.cw+e)/C.w,(r2*C.ch+e)/C.h,(C.cw-2*e)/C.w,(C.ch-2*e)/C.h],leg:[0,0,0,0],yaw:p.yaw*.9,al:p==ME?ghostAl():1}})}
  for(let i=parts.length;i--;){const p=parts[i];p.l-=dt;if(p.l<=0){parts.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.k!=1)p.vy-=5*dt;const u=p.l/p.L;
   if(p.z<1)continue;
   if(p.k==1)add('atlas',UVA.puff,p.x,p.y,p.z,p.sz*(2.1-u),p.sz*(2-u),{mid:1,r:p.x*3,c:[1.08,.95,.95,u*.8],fd:0});
@@ -384,7 +390,7 @@ function flush(texs){
   V(-w,y0,u0,v1);V(w,y0,u1,v1);V(-w,y1,u0,v0);V(-w,y1,u0,v0);V(w,y0,u1,v1);V(w,y1,u1,v0);runs[runs.length-1].c+=6}
  gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferSubData(gl.ARRAY_BUFFER,0,vb,0,n*VS);gl.bindVertexArray(sv);use(spr);gl.depthMask(false);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
  let cur=spr;for(const r of runs){const want=r.ch?chr:spr;if(want!=cur){use(want);cur=want}
-  if(r.ch){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,texs[r.t+'_z']);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(chr.u.X,0);gl.uniform1i(chr.u.Z,1);gl.uniform4fv(chr.u.CELL,r.ch.cell);gl.uniform4fv(chr.u.LEG,r.ch.leg);gl.uniform1f(chr.u.YAW,r.ch.yaw)}
+  if(r.ch){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,texs[r.t+'_z']);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(chr.u.X,0);gl.uniform1i(chr.u.Z,1);gl.uniform4fv(chr.u.CELL,r.ch.cell);gl.uniform4fv(chr.u.LEG,r.ch.leg);gl.uniform1f(chr.u.YAW,r.ch.yaw);gl.uniform1f(chr.u.AL,r.ch.al??1)}
   gl.bindTexture(gl.TEXTURE_2D,texs[r.t]);gl.drawArrays(gl.TRIANGLES,r.s,r.c)}gl.depthMask(true);list=[]}
 
 // ---------------------------------------------------------------- çizim
@@ -474,6 +480,7 @@ const SFX=(()=>{let ac,out,mus,lp,on=true,last=0,combo=0,nb,MG=.8;const F0=523.2
   seat(){tone(900,1250,.06,.05)},
   tick(){tone(720,760,.045,.09,{type:'triangle'})},
   pop(big){noise(1400,5200,.18,.12);tone(190,520,.13,.22,{type:'triangle'});(big?[0,4,7,12,16]:[0,4,7]).forEach((n,i)=>bell(n+(big?5:0),.03+i*.055,.17,.4))},
+  ghost(){[0,5,9,12,17,21,24].forEach((n,i)=>bell(n,i*.06,.13,.7));noise(900,5200,.7,.08,{a:.2})},
   gift(){[12,16,19,24].forEach((n,i)=>bell(n,i*.05,.11,.3))},
   goal(){[7,12,16,19].forEach((n,i)=>bell(n,i*.075,.2,.5))},
   bonk(){tone(210,68,.24,.42);noise(500,160,.12,.22,{type:'lowpass'});tone(520,300,.16,.07,{type:'square',at:.03,vib:26})},
@@ -494,29 +501,29 @@ const SFX=(()=>{let ac,out,mus,lp,on=true,last=0,combo=0,nb,MG=.8;const F0=523.2
 // ================================================================ BÖLÜMLER
 // g: hedef (u üzüm/mor, c çilek/kırmızı, m mango/turuncu, l nane/yeşil), v: hız, gap: engel aralığı, y: küp patlatma başına meyve,
 // need: kaçlı eşleşme, br: kırılmaz tuğla, t: süre (sn), don: yuvarlanan donut oranı, all: 3 şeridi kapatan çit oranı, ban: muz sıklığı, riv: rakip hızı, lost: kaybetme mesafesi
-const KIND={u:{n:'grape',f:'cp',bear:'bpur'},c:{n:'straw',f:'cr',bear:'bred'},m:{n:'mango',f:'cy',bear:'borg'},l:{n:'leaf',f:'cg',bear:'bgrn'}};
+const KIND={u:{n:'grape',f:'cp',bear:'bpur'},c:{n:'straw',f:'cr',bear:'bred'},m:{n:'mango',f:'cy',bear:'borg'},l:{n:'apple',f:'cg',bear:'bgrn'}};
 const RAW=[
  {g:{u:1,c:1},y:1,fruit:1,v:4.4,gap:14,tip:"3 küpü yan yana getir, meyve yola çıksın. Meyveyi topla, 3'ünü patlat!"},
  {g:{c:2},v:4.5,gap:14,tip:"Artık 3 meyve 1 haribo ediyor! 2 haribo topla, yan yana getirip patlat."},
- {g:{u:2},v:4.6,gap:13.5,tip:"Kaçırdığın meyve geri gelmez, dikkatli topla!"},
- {g:{m:2},v:4.7,gap:13.5,t:240,tip:"Bu turda zaman da seninle yarışıyor!"},
- {g:{u:2,c:2},v:4.8,gap:13,tip:"Bu turda iki ayrı renk haribo var!"},
+ {g:{u:2},v:4.6,gap:13.5,tip:"4'ünü yan yana ya da üst üste getir, hız kazan!"},
+ {g:{m:2},v:4.7,gap:13.5,t:270,tip:"Bu turda zaman da seninle yarışıyor!"},
+ {g:{u:2,c:2},v:4.8,gap:13,tip:"5'ini birden patlat, 5 saniye engellerin içinden geç!"},
  {g:{m:2,c:2},v:4.9,gap:13,don:.35,tip:"Donutlar yuvarlanıyor, üstlerinden atla!"},
- {g:{u:2},v:5,gap:13,don:.3,t:300,tip:"Hem donutlar hem saat peşinde!"},
+ {g:{u:2},v:5,gap:13,don:.3,t:360,tip:"Hem donutlar hem saat peşinde!"},
  {g:{c:2,m:2},v:5,gap:12.5,don:.3,br:3,tip:"Gridde kırılmaz çikolata tuğlalar var, etraflarından dolan!"},
- {g:{c:2},v:5.1,gap:12.5,don:.3,br:3,t:240,tip:"Tuğlalar yolunu kesiyor, saat de işliyor!"},
- {g:{u:2,m:2},v:5.2,gap:12.5,don:.35,br:4,ban:1,tip:"Yola daha çok muz döküldü, basarsan yavaşlarsın!"},
- {g:{l:2},v:5.3,gap:12.5,don:.3,c4:1,tip:"Yeni bir renk geldi: yeşil küpler!"},
- {g:{l:2},v:5.4,gap:12,don:.3,c4:1,t:240,tip:"Dört renk küp var, süre de kısıtlı!"},
- {g:{l:2,u:2},v:5.5,gap:12,don:.35,c4:1,br:4,ban:1,tip:"Muz, tuğla ve donut aynı turda!"},
- {g:{c:2},v:5.6,gap:12,don:.35,c4:1,br:3,t:270,tip:"Yol daraldı, süre kısaldı. Hızlı ol!"},
- {g:{c:2,l:2},v:5.7,gap:11.5,don:.4,c4:1,br:5,ban:1,tip:"Grid daraldı: bu kez 5 tuğla var!"},
- {g:{u:2},v:5.6,gap:12,don:.35,need:4,tip:"3 küp artık yetmez, 4 küpü yan yana getir!"},
- {g:{m:2},v:5.8,gap:11.5,don:.4,need:4,t:330,tip:"4 küp kuralı sürüyor, bu kez zamana karşı!"},
- {g:{c:3,l:2},v:6,gap:11.5,don:.4,c4:1,br:4,ban:1,tip:"3 küp yine yeter ama yol çok hızlandı!"},
- {g:{u:2},v:6.1,gap:11,don:.4,need:4,br:4,t:330,tip:"4 küp, tuğlalar ve saat: üçü birden!"},
- {g:{u:2,c:2},v:6.3,gap:11,don:.45,need:4,c4:1,br:4,ban:1,t:540,tip:"Büyük final: ne gördüysen hepsi burada!"}];
-const LEVELS=RAW.map((r,i)=>{const ob=k=>r.fruit?KIND[k].n:KIND[k].bear,goals=Object.entries(r.g).map(([k,b])=>({...KIND[k],n:ob(k),k,b,ic:ob(k)})),chain={};for(const k in KIND){const q=KIND[k];chain[q.f]=r.g[k]?q.n:'boost';if(r.g[k]&&!r.fruit)chain[q.n]=q.bear}
+ {g:{c:2},v:5.1,gap:12.5,don:.3,br:3,t:330,tip:"Tuğlalar yolunu kesiyor, saat de işliyor!"},
+ {g:{u:2,m:2},v:5.2,gap:12.5,don:.35,br:4,tip:"Tuğla sayısı 4'e çıktı, hedef iki renk haribo!"},
+ {g:{l:2},v:5.3,gap:12.5,don:.3,c4:1,tip:"Yeni bir renk geldi: yeşil küpten elma çıkıyor!"},
+ {g:{l:2},v:5.4,gap:12,don:.3,c4:1,t:400,tip:"Dört renk küp var, süre de kısıtlı!"},
+ {g:{l:2,u:2},v:5.5,gap:12,don:.35,c4:1,br:4,tip:"Tuğlalar, donutlar ve iki renk haribo aynı turda!"},
+ {g:{c:2},v:5.6,gap:12,don:.35,c4:1,br:3,t:330,tip:"Yol daraldı, süre kısaldı. Hızlı ol!"},
+ {g:{c:2,l:2},v:5.7,gap:11.5,don:.4,c4:1,br:5,tip:"Grid daraldı: bu kez 5 tuğla var!"},
+ {g:{u:2},v:5.6,gap:12,don:.35,tip:"Yol hızlandı! Geride kalırsan 4'lü patlatıp yetiş."},
+ {g:{m:2},v:5.8,gap:11.5,don:.4,t:390,tip:"Donutlar çoğaldı, saat de işliyor!"},
+ {g:{c:3,l:2},v:6,gap:11.5,don:.4,c4:1,br:4,tip:"3 kırmızı, 2 yeşil haribo ve çok hızlı bir yol!"},
+ {g:{u:2},v:6.1,gap:11,don:.4,br:4,t:330,tip:"Tuğlalar, donutlar ve saat: üçü birden!"},
+ {g:{u:2,c:2},v:6.3,gap:11,don:.45,c4:1,br:4,t:540,tip:"Büyük final: ne gördüysen hepsi burada!"}];
+const LEVELS=RAW.map((r,i)=>{const ob=k=>r.fruit?KIND[k].n:KIND[k].bear,goals=Object.entries(r.g).map(([k,b])=>({...KIND[k],n:ob(k),k,b,ic:ob(k)})),chain={};for(const k in KIND){const q=KIND[k];chain[q.f]=q.n;if(r.g[k]&&!r.fruit)chain[q.n]=q.bear}
  return{id:i+1,goals,chain,cubes:r.c4?['cp','cr','cy','cg']:['cp','cr','cy'],need:r.need||3,v:r.v,gap:r.gap,t:r.t||0,don:r.don||0,all:Math.min(.5,.14+i*.02),ban:r.ban||0,br:r.br||0,riv:.985+i*.004,lost:80-i,tip:r.tip||'',th:Math.floor(i/5)}});
 let LV=0,G=LEVELS[0],tl=0,tsec=0;
 const save={get:()=>{try{return JSON.parse(localStorage.getItem('bb_lv')||'{}')}catch(e){return MEM}},set:o=>{MEM=o;try{localStorage.setItem('bb_lv',JSON.stringify(o))}catch(e){}}};let MEM={};
@@ -530,7 +537,7 @@ function paintMap(){const d=save.get();let h='';const T=['Şeker Diyarı','Çiko
 const COLS=9,ROWN=4,N=COLS*ROWN;
 let mode='menu',seed=1,goal={},drag=null,swaps=0,idle=0,handT=0,hintP=null,bonusV=0,taught={},gridTouch=null;
 const unlocked=new Set(),cells=new Array(N).fill(null),fl=[],fxp=[],says=[],rings=[],ghosts=[];
-const PCOL={cp:['#b06be0','#8f45cf','#e2b8ff'],grape:['#b06be0','#7a35c0','#e2b8ff'],cr:['#ff5a4d','#e23a3a','#ffc0b0'],straw:['#ff5a4d','#e23a3a','#ffd0c0'],cy:['#ffb31f','#ff8f1f','#ffe9a0'],mango:['#ffb31f','#ffd23f','#ffe9a0'],cg:['#4fd06a','#1f9d48','#c9f7cf'],leaf:['#4fd06a','#1f9d48','#c9f7cf'],bolt:['#ffd23f','#25c46b','#fff']};Object.assign(PCOL,{bpur:PCOL.grape,bred:PCOL.straw,borg:PCOL.mango,bgrn:PCOL.leaf});
+const PCOL={cp:['#b06be0','#8f45cf','#e2b8ff'],grape:['#b06be0','#7a35c0','#e2b8ff'],cr:['#ff5a4d','#e23a3a','#ffc0b0'],straw:['#ff5a4d','#e23a3a','#ffd0c0'],cy:['#ffb31f','#ff8f1f','#ffe9a0'],mango:['#ffb31f','#ffd23f','#ffe9a0'],cg:['#4fd06a','#1f9d48','#c9f7cf'],leaf:['#4fd06a','#1f9d48','#c9f7cf'],bolt:['#ffd23f','#25c46b','#fff']};Object.assign(PCOL,{apple:PCOL.leaf,bpur:PCOL.grape,bred:PCOL.straw,borg:PCOL.mango,bgrn:PCOL.leaf});
 const fx=$('fx'),g2=fx.getContext('2d'),tray=$('tray');let W=0,H=0,C=40,GP=3,X0=0,Y0=0,DPR=1;const spC={};
 function toScreen(p){const y=p[1]-CAM_H,c=Math.cos(PITCH),n=Math.sin(PITCH),yc=y*c+p[2]*n,w=p[2]*c-y*n;return[W*(.5+.5*p[0]*F*zm/asp/w),H*(.5-.5*yc*F*zm/w),H*.5*F*zm/w]}
 function layout(){const r=$('stage').getBoundingClientRect();if(r.width==W&&r.height==H)return;W=r.width;H=r.height;DPR=Math.min(2,devicePixelRatio||1);fx.width=W*DPR;fx.height=H*DPR;for(const k in spC)delete spC[k];
@@ -577,15 +584,15 @@ function find(){const hit=new Set(),runs=[];const scan=(st,dx,n)=>{for(let k=0;k
 // sadece oyuncunun oynattığı objelerin (mv) içinde olduğu diziler patlar
 function match(mv){const runs=find().runs.filter(r=>r.some(i=>mv.includes(i))),hit=new Set(runs.flat());if(!runs.length)return false;for(let a=0;a<runs.length;a++)for(let b=a+1;b<runs.length;b++)if(runs[b].some(i=>runs[a].includes(i))){runs[a]=[...new Set([...runs[a],...runs[b]])];runs.splice(b,1);b=a}
  for(const r of runs){const n=cells[r[0]].n;let mx=0,my=0;for(const i of r){const p=cellXY(i);mx+=p[0]/r.length;my+=p[1]/r.length}
-  if(G.goals.some(q=>q.n==n))fl.push({n,sp:G.goals.find(q=>q.n==n).ic,x:mx,y:my,k0:1.9,u:-.15,tr:[],to:'goal'});SFX.pop(!cube(n));rings.push({x:mx,y:my,l:.5,c:PCOL[n]?.[0]||'#fff',w:r.length});taught[cube(n)?'c':'f']=1;if(G.chain[n])gift(G.chain[n],mx,my)}
+  if(G.goals.some(q=>q.n==n))fl.push({n,sp:G.goals.find(q=>q.n==n).ic,x:mx,y:my,k0:1.9,u:-.15,tr:[],to:'goal'});SFX.pop(!cube(n));rings.push({x:mx,y:my,l:.5,c:PCOL[n]?.[0]||'#fff',w:r.length});taught[cube(n)?'c':'f']=1;if(G.chain[n])gift(G.chain[n],mx,my);if(r.length>3)gift('boost',mx,my);if(r.length>4){ghostT=GHOST;SFX.ghost();say('Engeller etkisiz!','#7b3fc4');if(ME.pos)burst(ME.pos)}}
  for(const i of hit){const p=cellXY(i),c=PCOL[cells[i].n]||['#fff'];boom(p[0],p[1],c,13);cells[i]=null}
  if(drag&&hit.has(drag.i))drag=null;hintP=null;idle=0;return true}
 function boom(x,y,c,n,v=1){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=(60+Math.random()*190)*v*C/40;fxp.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-50,r:(1.5+Math.random()*4)*C/40,c:i%5==0?'#fff':c[i%c.length],l:.45+Math.random()*.4,sq:i%3==0,a})}}
 const spot=far=>{for(let i=Math.ceil((S+far-3)/PS);;i++){const o=item(i);if(!o.gone&&!o.gift&&!o.wait&&o.n!='banana'&&o.n!='boost')return o}};
 // eşleşmenin ödülü grid'den yola uçar
-function gift(n,x,y){if(mode!='play')return;if(n!='boost'&&doneOf(n))n='boost';const ln=Math.max(0,Math.min(2,ME.lane+[-1,0,1][Math.floor(Math.random()*3)]));for(let k=0;k<1;k++)gift1(n,x,y,k,ln)}
-function gift1(n,x,y,k,ln){const o=spot(16);
- o.n=n;o.gift=1;o.wait=1;o.air=n=='boost';o.lane=ln;fl.push({n:n=='boost'?'bolt':n,x,y,k0:1.25,u:-.16*k,tr:[],to:'road',o})}
+function gift(n,x,y){if(mode!='play')return;if(n!='boost'&&!cube(n)&&Object.values(KIND).some(q=>q.bear==n)&&doneOf(n))return;const ln=Math.max(0,Math.min(2,ME.lane+[-1,0,1][Math.floor(Math.random()*3)]));for(let k=0;k<1;k++)gift1(n,x,y,k,ln)}
+function gift1(n,x,y,k,ln){const o=spot(n=='boost'?11:16);if(n=='boost')ln=ME.lane;
+ o.n=n;o.gift=1;o.wait=1;o.air=false;o.lx=n=='boost'?ME.lat:null;o.lane=ln;fl.push({n:n=='boost'?'bolt':n,x,y,k0:1.25,u:-.16*k,tr:[],to:'road',o})}
 
 // ---- kaydırma: her parmak hareketi bir objeyi yalnızca bitişik kareye taşır
 const ptr=e=>{const r=$('stage').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -767,7 +774,7 @@ function initMenu(){
  pd.addEventListener('pointercancel',()=>dragX=null);
  addEventListener('keydown',e=>{const b=document.body.className;if(b!='pick')return;if(e.key=='ArrowLeft')turnTo(Math.round(cur)-1);else if(e.key=='ArrowRight')turnTo(Math.round(cur)+1);else if(e.key=='Enter'&&e.target.tagName!='BUTTON')choose(Math.round(cur))})}
 // ---- başlangıç, bitiş
-function start(i,lv=LV){setLevel(lv);gridTouch=null;slowT=0;ME=P[i];seed=1+Math.random()*50;mode='play';OBS=true;S=START;V=Vt=G.v;tl=G.t;tsec=-1;SFX.start();goal={};swaps=0;pend.length=0;missed=0;taught={};didAir=didGnd=0;gz.length=0;vis=[];idle=0;drag=null;hintP=null;bonusV=0;unlocked.clear();items.clear();done.clear();cells.fill(null);for(const a of[fl,fxp,says,rings,ghosts,parts])a.length=0;
+function start(i,lv=LV){setLevel(lv);gridTouch=null;slowT=0;ME=P[i];seed=1+Math.random()*50;mode='play';OBS=true;S=START;V=Vt=G.v;tl=G.t;tsec=-1;SFX.start();goal={};swaps=0;pend.length=0;missed=0;ghostT=0;taught={};didAir=didGnd=0;gz.length=0;vis=[];idle=0;drag=null;hintP=null;bonusV=0;unlocked.clear();items.clear();done.clear();cells.fill(null);for(const a of[fl,fxp,says,rings,ghosts,parts])a.length=0;
  line_up();document.body.className='play';$('hint').classList.toggle('off',G.id>2);W=0;layout();bricks();hold=true;$('lvl').innerHTML=`<div><b>Bölüm ${G.id}</b><p>${G.tip}</p><span>${G.goals.map(q=>`<i class="q">${q.b}×${css(q.ic,46)}</i>`).join('')}</span>${G.t?`<u>Süre ${clockTx(G.t)}</u>`:''}<button class="big" type="button">Başla</button></div>`;$('lvl').hidden=false;$('lvl').querySelector('button').focus({preventScroll:true})}
 let hold=false;const ready=()=>{if(!hold)return;hold=false;$('lvl').hidden=true;SFX.start()};$('lvl').onclick=ready;
 function win(){mode='win';OBS=false;drag=null;SFX.win();
@@ -780,6 +787,6 @@ let last=0,t=0,slow=0,fast=0;
 let slowT=0,calmOn=false,TS=1,frm=false;
 function step(rdt){if(hold)rdt=1e-6;const dt=rdt*TS;slowT=gridTouch!=null?1.5:Math.max(0,slowT-rdt);const calm=mode=='play'&&slowT>0,want=calm?.1:mode=='win'||mode=='lose'?.55:1;TS+=(want-TS)*Math.min(1,rdt*(calm?14:3.6));if(calm!=calmOn){calmOn=calm;$('stage').classList.toggle('calm',calm)}t+=dt;tick(dt);size();if(!(mode=='menu'&&(frm=!frm))){draw(t,dt);if(document.body.className=='how')grab()}game(rdt);SFX.mood(calmOn);cv.style.transform=shake>0&&!still?`translate(${Math.sin(t*90)*shake*14}px,${Math.cos(t*77)*shake*12}px)`:''}
 function loop(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(dt>.024){if(++slow>40&&qual>.55){qual-=.15;slow=0}}else if(slow>0)slow-=.5;step(dt);requestAnimationFrame(loop)}
-window.SCENE={get snd(){return SFX.state()},get missed(){return missed},doneOf,goalOf,cube,slide,nextTo,pend,get TS(){return TS},SFX,show,choose,turnTo,endScreen,win,lose,get cur(){return cur},body:()=>document.body.className,won:()=>G.goals.every(q=>(goal[q.n]||0)>=q.b),fast:dt=>{t+=dt;tick(dt);for(const p of P){p.pos=at(p.lat,p.d);if(p.act!='run')p.nt=nextGrab(p)}pickups(t);list=[];parts.length=0;game(dt)},findHint,match,item,PS,get GAP(){return GAP},LEVELS,setLevel,toMap,get LV(){return LV},get tl(){return tl},COLS,N,need,inWay,get S(){return S},get V(){return V},get t(){return t},obs,step,sim:dt=>{t+=dt;tick(dt)},act:(a,i=1)=>act(P[i],a),P,start:(i,l)=>{start(i,l);ready()},intro:start,get G(){return G},items,cells,fl,find,put,get mode(){return mode},get goal(){return goal},get me(){return ME},set:v=>{S=v},frame:()=>{size();draw(t,0)}};
-Promise.all([document.fonts.load('800 20px B','Şğ1'),tex('atlas','a/atlas.webp'),tex('back','a/back.webp'),tex('boy','a/boy.webp'),tex('man','a/man.webp'),tex('girl','a/girl.webp'),tex('boy_z','a/boy_z.webp'),tex('man_z','a/man_z.webp'),tex('girl_z','a/girl_z.webp'),...['boy','man','girl'].flatMap(n=>[tex(n+'_a',`a/${n}_a.webp`),tex(n+'_a_z',`a/${n}_a_z.webp`),tex(n+'_b',`a/${n}_b.webp`),tex(n+'_b_z',`a/${n}_b_z.webp`),...(FT[n]?[pic(n+'_t',`a/${n}_t.webp`)].concat(FT[n].nw?[pic(n+'_e',`a/${n}_e.webp`),pic(n+'_l',`a/${n}_l.webp`)]:[]):[])])]).then(()=>{msg.remove();initGame();if(location.hash=='#test')return window.READY=1;requestAnimationFrame(loop)}).catch(e=>{msg.textContent='Yüklenemedi: '+e.message});
+window.SCENE={get ghost(){return ghostT},get snd(){return SFX.state()},get missed(){return missed},doneOf,goalOf,cube,slide,nextTo,pend,get TS(){return TS},SFX,show,choose,turnTo,endScreen,win,lose,get cur(){return cur},body:()=>document.body.className,won:()=>G.goals.every(q=>(goal[q.n]||0)>=q.b),fast:dt=>{t+=dt;tick(dt);for(const p of P){p.pos=at(p.lat,p.d);if(p.act!='run')p.nt=nextGrab(p)}pickups(t);list=[];parts.length=0;game(dt)},findHint,match,item,PS,get GAP(){return GAP},LEVELS,setLevel,toMap,get LV(){return LV},get tl(){return tl},COLS,N,need,inWay,get S(){return S},get V(){return V},get t(){return t},obs,step,sim:dt=>{t+=dt;tick(dt)},act:(a,i=1)=>act(P[i],a),P,start:(i,l)=>{start(i,l);ready()},intro:start,get G(){return G},items,cells,fl,find,put,get mode(){return mode},get goal(){return goal},get me(){return ME},set:v=>{S=v},frame:()=>{size();draw(t,0)}};
+Promise.all([document.fonts.load('800 20px B','Şğ1'),tex('atlas','a/atlas.webp?v=2'),tex('back','a/back.webp'),tex('boy','a/boy.webp'),tex('man','a/man.webp'),tex('girl','a/girl.webp'),tex('boy_z','a/boy_z.webp'),tex('man_z','a/man_z.webp'),tex('girl_z','a/girl_z.webp'),...['boy','man','girl'].flatMap(n=>[tex(n+'_a',`a/${n}_a.webp`),tex(n+'_a_z',`a/${n}_a_z.webp`),tex(n+'_b',`a/${n}_b.webp`),tex(n+'_b_z',`a/${n}_b_z.webp`),...(FT[n]?[pic(n+'_t',`a/${n}_t.webp`)].concat(FT[n].nw?[pic(n+'_e',`a/${n}_e.webp`),pic(n+'_l',`a/${n}_l.webp`)]:[]):[])])]).then(()=>{msg.remove();initGame();if(location.hash=='#test')return window.READY=1;requestAnimationFrame(loop)}).catch(e=>{msg.textContent='Yüklenemedi: '+e.message});
 })();

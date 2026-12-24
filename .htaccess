@@ -1,0 +1,14 @@
+Options -Indexes
+RedirectMatch 404 /\.git
+RedirectMatch 404 ^/(sunucu|README\.md)
+AddType application/manifest+json .webmanifest
+<FilesMatch "\.(html|webmanifest)$">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache"
+  </IfModule>
+</FilesMatch>
+<Files "ayar.js">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache"
+  </IfModule>
+</Files>

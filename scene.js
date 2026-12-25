@@ -641,8 +641,9 @@ const BMP=(async()=>{try{const s=atob('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAAByt
 // ekran kartına aktarma sırası: bir karede en çok bir büyük resim
 const UQ=[];let uqT=0,upAt=0,RUN=false;function turn(px){return new Promise(ok=>{UQ.push([px,ok]);if(!uqT)uqT=setTimeout(pump,0)})}
 function pump(){const B=RUN?hold?6e6:3e6:1e8;let b=B;while(UQ.length&&(b==B||UQ[0][0]<=b)){const[p,ok]=UQ.shift();b-=p;ok()}upAt=performance.now();uqT=UQ.length?setTimeout(pump,24):0}
+const LOWM=(navigator.deviceMemory||8)<=3;
 async function tex(k,src,f=0){const pm=!f&&!/^(arka|zem)/.test(k),keep=k=='atlas'||k=='atlas2'||k=='zem0',bm=await BMP;let im,el;
- if(bm){const q=await fetch(src);if(!q.ok)throw new Error(src);const b=await q.blob();im=await createImageBitmap(b,{premultiplyAlpha:pm?'premultiply':'none'});if(keep){const u=URL.createObjectURL(b);el=await imgOf(u);URL.revokeObjectURL(u)}}else im=el=await imgOf(src);
+ if(bm){const q=await fetch(src);if(!q.ok)throw new Error(src);const b=await q.blob();im=await createImageBitmap(b,{premultiplyAlpha:pm?'premultiply':'none',...(LOWM&&!f&&!keep&&!/^(arka|zem)/.test(k)?{resizeWidth:1024,resizeQuality:'medium'}:0)});if(keep){const u=URL.createObjectURL(b);el=await imgOf(u);URL.revokeObjectURL(u)}}else im=el=await imgOf(src);
  await turn(im.width*im.height*(f?.4:1));if(keep)IM[k]=el;if(k=='atlas')ATL=el;
  const x=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,x);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!bm&&pm);
  if(f==1)gl.texImage2D(gl.TEXTURE_2D,0,gl.RG8,gl.RG,gl.UNSIGNED_BYTE,im);else if(f==2)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB565,gl.RGB,gl.UNSIGNED_SHORT_5_6_5,im);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);

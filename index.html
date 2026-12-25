@@ -40,7 +40,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 button:focus-visible{outline:4px solid #7b3fc4;outline-offset:2px}
 body:not(.play) :is(#tray,#goal,#hint){display:none}
-#safe{position:absolute;width:0;height:0;visibility:hidden;padding-left:env(safe-area-inset-left,0px)}
+#safe{position:absolute;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 @media (min-aspect-ratio:21/20){#stage{width:min(100vw,260dvh)}}
 .scr{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;text-align:center}
 body.map #map,body.how #how,body.pick #pick,body.end #end{display:flex}
@@ -205,6 +205,14 @@ button.tip{display:flex;align-items:center;gap:9px;padding:7px 10px 5px 8px!impo
 @media (prefers-reduced-motion:reduce){.tutg #tray,#tut{animation:none}}
 .yatay #tut{top:7%;max-width:46%}.yatay #tut p{font-size:clamp(17px,2.5cqw,28px)}.yatay.tutg #tut::before{left:-20px;top:50%;border:12px solid #0000;border-left:0;border-right:18px solid #ffe95c;transform:translateY(-50%)}.yatay #tskip{left:auto;right:72px;transform:none}.yatay #etip{grid-row:8}
 
+/* kutu altta (7×5) */
+#pmore{display:none;grid-template-columns:1fr 1fr;gap:10px}.alt #pmore{display:grid}.alt #pmore .sub{padding-inline:6px;font-size:17px}
+.alt #tray::after{display:none}body.play .alt :is(#snd,#ask){display:none!important}.alt #tray.warn .w{animation:none}.alt #tray.warn .w:nth-child(n+29){animation:wn .55s infinite alternate}
+.alt #goal{flex-direction:row;align-items:stretch;gap:5px;padding:3px 4px}.alt #goal h4{position:static;transform:none;display:grid;place-items:center;padding:3px 7px 0;border-radius:11px;font-size:13.5px}.alt .g{flex-direction:row;gap:6px;border-radius:11px}.alt .pips{min-height:0;padding:2px 5px}
+.alt:not(.yatay) #pts{top:var(--pt)}.alt:not(.yatay) :is(#dock,#hint){bottom:calc(var(--gb) + 10px)}.alt:not(.yatay) #dock{left:10px;right:10px}.alt:not(.yatay) #hint{max-width:calc(100% - 40px)}
+.alt:not(.yatay).tutg #tut{top:auto;bottom:calc(var(--gb) + 26px)}.alt:not(.yatay).tutg #tut::before{top:auto;bottom:-20px;border-top:18px solid #ffe95c;border-bottom:0}.alt:not(.yatay) #tskip{left:auto;right:10px;bottom:auto;top:var(--pt);margin-top:-6px;transform:none;min-width:86px}
+.alt.yatay #goal{padding:3px 4px}.alt :is(#tray,#goal){background:linear-gradient(var(--i1),var(--i2)) padding-box}.alt.yatay #pts{right:16px}.alt.yatay #dock{right:14px}.alt.yatay #tskip{right:14px}
+
 /* ---------------- yatay ekran (tablet, bilgisayar, yan tutulan telefon) */
 .yatay #goal{flex-direction:row;padding:15px 3px 3px}.yatay .g{flex-direction:row;gap:8px}
 .yatay :is(#clock,#board){left:var(--tl)}.yatay #clock{margin-left:4px}.yatay #pts{right:calc(var(--tr) + 4px)}
@@ -260,7 +268,7 @@ body.end .yatay #end{display:grid;grid-template-columns:1fr 1.1fr;grid-template-
   <button id="back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button id="exit" type="button" aria-label="Pause and exit"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg></button>
   <div id="cont" role="dialog" aria-label="Keep going?" hidden><div><span id="chave"></span><h2 id="ct"></h2><p id="cx"></p><button id="cyes" class="big" type="button"></button><button id="cno" class="sub" type="button">No, thanks</button></div></div>
-  <div id="pause" role="dialog" aria-label="Paused" hidden><div><h2>Paused</h2><button id="pgo" class="big" type="button">Resume</button><button id="pre" class="sub" type="button">Restart</button><button id="pq" class="sub" type="button">Back to levels</button></div></div>
+  <div id="pause" role="dialog" aria-label="Paused" hidden><div><h2>Paused</h2><button id="pgo" class="big" type="button">Resume</button><button id="pre" class="sub" type="button">Restart</button><div id="pmore"><button id="psnd" class="sub" type="button">Sound: on</button><button id="phow" class="sub" type="button">How to play</button></div><button id="pq" class="sub" type="button">Back to levels</button></div></div>
   <div id="party" aria-live="polite" hidden><span>Candy rain!</span><b>15</b><i></i></div>
   <div id="lvl" aria-live="polite" hidden></div>
   <section id="end" class="scr" aria-live="polite">
@@ -272,5 +280,5 @@ body.end .yatay #end{display:grid;grid-template-columns:1fr 1.1fr;grid-template-
   </section>
   <div id="msg">Loading…</div>
 </div>
-<script src="ayar.js?v=1"></script><script src="scene.js?v=1798157794"></script>
+<script src="ayar.js?v=1"></script><script src="scene.js?v=1798158386"></script>
 </body></html>

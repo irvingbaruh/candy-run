@@ -290,8 +290,8 @@ const STANCE=8.6,LAND={boy:[1.4,10.9],man:[7.6,17.1],girl:[10.9,1.4],c4:[1.5,9.8
 const LANES=[-1.37,-.685,0,.685,1.37],NL=5,NEAR=.8;
 // karakterler: sıra numarası kayıtlarda kullanılır, değiştirme. Görünüş = {c:karakter, h:saç, t:üst, b:alt, s:ayakkabı}; renk yoksa özgün renk
 const CN=['boy','man','girl','c4','c5','c6'],KS=.80,HT={boy:2.12,man:2.10,girl:2.0,c4:2.0,c5:1.98,c6:1.98},PARTS=['h','t','b','s'],
- OC={"boy":["#315792","#733fa2","#342f3b","#693991"],"man":["#261c1b","#23201f","#ac9072","#24201f"],"girl":["#c88745","#da7e93","#4d6889","#c66b86"],"c4":["#36201a","#d6664c","#367875","#d16a45"],"c5":["#242221","#c5bf47","#28293c","#c39b34"],"c6":["#b4592a","#30895f","#979092","#2f784b"]},   // özgün renkler
- LUM={"boy":[0.341,0.341,0.176,0.333],"man":[0.133,0.141,0.58,0.161],"girl":[0.576,0.573,0.388,0.565],"c4":[0.135,0.504,0.388,0.514],"c5":[0.122,0.675,0.157,0.641],"c6":[0.439,0.396,0.561,0.42]},   // bölgelerin ortanca parlaklığı
+ OC={"boy":["#17c3a6","#e8323f","#31549f","#e8323f"],"man":["#261c1b","#ff9a1f","#2c3f78","#12848f"],"girl":["#a3262f","#8a4fe0","#f4efe8","#8a4fe0"],"c4":["#36201a","#d6664c","#367875","#d16a45"],"c5":["#242221","#c5bf47","#28293c","#c39b34"],"c6":["#b4592a","#30895f","#979092","#2f784b"]},   // özgün renkler
+ LUM={"boy":[0.543,0.425,0.315,0.424],"man":[0.131,0.649,0.254,0.359],"girl":[0.306,0.445,0.938,0.449],"c4":[0.135,0.504,0.388,0.514],"c5":[0.122,0.675,0.157,0.641],"c6":[0.439,0.396,0.561,0.42]},   // bölgelerin ortanca parlaklığı
  PAL={h:['#3a2620','#15151c','#d9a441','#c9582a','#e85fb0','#7a4fe0','#2f8fe8','#e9e4f4'],t:['#f0344f','#ff8f1f','#ffd23f','#25b85a','#1f9be8','#7a4fe0','#f6f2fb','#2b2b38'],b:['#2b2f45','#2f5fb8','#8a5a3a','#25a07a','#e0559a','#f0344f','#f0ebe2','#ffd23f'],s:['#f0344f','#ff8f1f','#ffd23f','#25b85a','#1f9be8','#e85fb0','#2b2f45','#f6f2fb']};
 // coin ile açılan görünüşler; fiyatlar sunucudaki squizy.looks() ile aynı olmalı
 const SPX={gold:{t:'Gold',p:600},neon:{t:'Neon',p:900},rainbow:{t:'Rainbow',p:1200},galaxy:{t:'Galaxy',p:1500}},SPK=Object.keys(SPX),isX=v=>SPK.includes(v);
@@ -635,7 +635,7 @@ function draw(t,dt){
 let FAKE=null;
 function size(){const r=cv.getBoundingClientRect(),q=Math.min(Math.min(devicePixelRatio||1,2),Math.sqrt((mode=='menu'?1.2e6:2.4e6)/(r.width*r.height||1)))*qual,w=Math.round(r.width*q),h=Math.round(r.height*q);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}asp=w/h;const L=asp>1.05;zm=L?1.02:Math.min(1,asp/.62);OFX=L&&mode!='menu'?.34:0;OFY=!L&&mode!='menu'?altY:0}
 
-let ATL;const MV='?v=5';/* karakter resimleri değişince artır */const IM={},PQ={},pic=(k,src=`a/${k}.webp${MV}`)=>PQ[k]||(PQ[k]=new Promise(ok=>{const im=new Image();im.onload=()=>{const go=()=>{IM[k]=im;ok(im)};im.decode?im.decode().then(go,go):go()};im.onerror=()=>{PQ[k]=null;ok()};im.src=src}));
+let ATL;const MV='?v=6';/* karakter resimleri değişince artır */const IM={},PQ={},pic=(k,src=`a/${k}.webp${MV}`)=>PQ[k]||(PQ[k]=new Promise(ok=>{const im=new Image();im.onload=()=>{const go=()=>{IM[k]=im;ok(im)};im.decode?im.decode().then(go,go):go()};im.onerror=()=>{PQ[k]=null;ok()};im.src=src}));
 // f: 0 renkli görüntü, 1 derinlik+bacak (2 kanal), 2 renk maskesi (565)
 const imgOf=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>im.decode?im.decode().then(()=>ok(im),()=>ok(im)):ok(im);im.onerror=()=>no(new Error(src));im.src=src});
 // bu cihaz resmi arka planda doğru renkle çözebiliyor mu? (2×2 yarı saydam deneme)

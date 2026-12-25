@@ -635,7 +635,7 @@ function draw(t,dt){
 let FAKE=null;
 function size(){const r=cv.getBoundingClientRect(),q=Math.min(Math.min(devicePixelRatio||1,2),Math.sqrt((mode=='menu'?1.2e6:2.4e6)/(r.width*r.height||1)))*qual,w=Math.round(r.width*q),h=Math.round(r.height*q);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}asp=w/h;const L=asp>1.05;zm=L?1.02:Math.min(1,asp/.62);OFX=L&&mode!='menu'?.34:0;OFY=!L&&mode!='menu'?altY:0}
 
-let ATL;const MV='?v=4';/* karakter resimleri değişince artır */const IM={},PQ={},pic=(k,src=`a/${k}.webp${MV}`)=>PQ[k]||(PQ[k]=new Promise(ok=>{const im=new Image();im.onload=()=>{const go=()=>{IM[k]=im;ok(im)};im.decode?im.decode().then(go,go):go()};im.onerror=()=>{PQ[k]=null;ok()};im.src=src}));
+let ATL;const MV='?v=5';/* karakter resimleri değişince artır */const IM={},PQ={},pic=(k,src=`a/${k}.webp${MV}`)=>PQ[k]||(PQ[k]=new Promise(ok=>{const im=new Image();im.onload=()=>{const go=()=>{IM[k]=im;ok(im)};im.decode?im.decode().then(go,go):go()};im.onerror=()=>{PQ[k]=null;ok()};im.src=src}));
 // f: 0 renkli görüntü, 1 derinlik+bacak (2 kanal), 2 renk maskesi (565)
 const imgOf=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>im.decode?im.decode().then(()=>ok(im),()=>ok(im)):ok(im);im.onerror=()=>no(new Error(src));im.src=src});
 // bu cihaz resmi arka planda doğru renkle çözebiliyor mu? (2×2 yarı saydam deneme)

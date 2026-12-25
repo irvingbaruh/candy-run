@@ -40,7 +40,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 button:focus-visible{outline:4px solid #7b3fc4;outline-offset:2px}
 body:not(.play) :is(#tray,#goal,#hint){display:none}
-#safe{position:absolute;width:0;height:0;visibility:hidden;padding-left:env(safe-area-inset-left,0px)}
+#safe{position:absolute;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top,0px) 0 0 env(safe-area-inset-left,0px)}
 @media (min-aspect-ratio:21/20){#stage{width:min(100vw,260dvh)}}
 .scr{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;text-align:center}
 body.map #map,body.how #how,body.pick #pick,body.end #end{display:flex}
@@ -232,6 +232,10 @@ body.end #stage:not(.yatay) #end{padding-top:max(17%,66px)}
 .sp #stars{display:none}.tabs:has(:nth-child(3)){grid-template-columns:repeat(3,1fr)}@media (prefers-reduced-motion:reduce){.gfb.dot::after,.wk .now,.tk button{animation:none!important}}
 .yatay #today>div{max-width:900px}.yatay #todayb{display:grid;grid-template-columns:1.1fr 1fr;gap:0 14px;align-items:start}.yatay .gf{grid-column:1/-1}.yatay #todo{top:72px}
 
+/* büyük kareli düzen (?ust) */
+.ust :is(#clock,#pts){top:var(--bt);font-size:18px}.ust #clock{left:13px;padding:3px 11px 0 39px}.ust #clock svg{width:42px;height:42px;left:-7px;top:-3px}.ust #clock.dist{padding-left:11px;min-width:80px}.ust #pts{right:13px;padding:3px 33px 0 11px}.ust #pts svg{width:42px;height:42px;right:-7px;top:-4px}
+.ust #goal{--bd:4px;flex-direction:row;gap:4px;padding:3px;border-radius:17px}.ust #goal::before{border-radius:17px}.ust #goal h4{top:-11px;padding:2px 7px 0;border-radius:8px;font-size:11.5px;line-height:12px}.ust .g{flex-direction:row;gap:6px;border-radius:10px}.ust .pips{min-height:0;padding:2px 5px}.ust .g.sp{flex-wrap:nowrap}
+
 /* ---------------- yatay ekran (tablet, bilgisayar, yan tutulan telefon) */
 .yatay #goal{flex-direction:row;padding:15px 3px 3px}.yatay .g{flex-direction:row;gap:8px}
 .yatay :is(#clock,#board){left:var(--tl)}.yatay #clock{margin-left:4px}.yatay #pts{right:calc(var(--tr) + 4px)}
@@ -302,5 +306,5 @@ body.end .yatay #end{display:grid;grid-template-columns:1fr 1.1fr;grid-template-
   </section>
   <div id="msg">Loading…</div>
 </div>
-<script src="ayar.js?v=1"></script><script src="scene.js?v=1798166175"></script>
+<script src="ayar.js?v=1"></script><script src="scene.js?v=1798168151"></script>
 </body></html>

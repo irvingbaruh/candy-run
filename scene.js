@@ -180,7 +180,7 @@ const quad=gl.createVertexArray();gl.bindVertexArray(quad);gl.bindBuffer(gl.ARRA
 // ---------------------------------------------------------------- sprite'lar (uzaktan yakına sıralı)
 const spr=prog(`in vec3 a;in vec4 b;in vec4 c;out vec4 v,k;void main(){v=b;k=c;gl_Position=proj(a);}`,
 `in vec4 v,k;uniform sampler2D X,X2;uniform mat3 SM;void main(){float mp=clamp(v.z*.035-.6,-.6,1.8);vec4 t=v.w>2.5?texture(X2,v.xy,mp):texture(X,v.xy,mp);   // uzakta hafif yumuşama (mip); v.w: 1-2 ilk sayfa, 3-4 ikinci
- vec3 c=t.rgb/max(t.a,.003);c=mix(c,c*k.rgb,1.);if(mod(v.w,2.)<.5)c=clamp(SM*c,0.,1.);c=fog(c,v.z);float al=t.a*k.a;o=vec4(c,al);}`);
+ vec3 c=t.rgb/max(t.a,.003);c=mix(c,c*k.rgb,1.);if(mod(v.w+.25,2.)<.6)c=clamp(SM*c,0.,1.);c=fog(c,v.z);float al=t.a*k.a;o=vec4(c,al);}`);
 // karakter: tek video karesi + adım kilidi (bacak uzama/kısalma) + kabartma ile gövde dönüşü
 const chr=prog(`in vec3 a;in vec4 b;in vec4 c;out vec2 v;out float fd;void main(){v=b.xy;fd=b.z;vec4 p=proj(a);float w=p.w,n=w-.85;p.z=(n*1.002-.3)/n*w;gl_Position=p;}`,
 `in vec2 v;in float fd;uniform sampler2D X,Z;uniform vec4 CELL;uniform vec4 LEG;uniform float YAW;uniform vec3 CT;uniform float AL,TON,TM,GH;uniform sampler2D M;uniform vec4 TC[4];uniform float MD[4];   // LEG: sol ayak kayma, sağ ayak kayma, sol derinlik, sağ derinlik

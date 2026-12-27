@@ -43,8 +43,8 @@ precision highp float;
 out vec4 o;
 uniform vec3 FOGC;
 uniform vec4 FK,FD,GP;// yolun olmadığı yerler: ortadaki ada ve çıkmaz kolun uçurumu
-float gapd(float s){vec3 q=abs(vec3(s)-GP.xyz);return min(min(q.x,q.y),q.z);}
-bool gapc(float l,float s){return FK.z>0.&&FD.x*l>0.&&gapd(s)<GP.w;}
+float gapd(float s){vec3 q=abs(vec3(s)-GP.xyz)-FD.yzw;return min(min(q.x,q.y),q.z);}
+bool gapc(float l,float s){return FK.z>0.&&FD.x*l>0.&&gapd(s)<0.;}
 bool gone(float l,float s){if(FK.z<=0.||s<FK.x||s>FK.y)return false;if(abs(l)<.30*smoothstep(0.,2.4,s-FK.x)*(1.-smoothstep(-2.4,0.,s-FK.y)))return true;return gapc(l,s);}
 float fogf(float d){return 1.-exp(-pow(max(d-12.,0.)/80.,1.3));}
 vec3 fog(vec3 c,float d){return mix(c,FOGC,fogf(d)*.76);}
@@ -138,7 +138,7 @@ void main(){vec3 PINK=RC[0],BLUE=RC[1],CREAM=RC[2];float u=v.x,s=v.y,d=v.z,aa=fw
  // ip kenarlığın yere düşürdüğü gölge
  float ed=smoothstep(1.30,1.74,u)*.30+smoothstep(-.95,-1.72,u)*.95;c=mix(c,c*vec3(.70,.50,.74),ed*.8);
  c=mix(c,mix(vec3(1.,.95,.97),FOGC,.5),.10*smoothstep(6.,40.,d));
- if(FK.z>0.&&FD.x*u>0.){float gq=gapd(s),w=vn(vec2(u*2.6,s*1.5));if(gq<5.5){float q=1.-gq/5.5;c*=1.-.80*smoothstep(.034,.0,abs(w-.5))*q;c*=1.-.40*smoothstep(1.7,.9,gq);}}
+ if(FK.z>0.&&FD.x*u>0.){float gq=gapd(s)+.9,w=vn(vec2(u*2.6,s*1.5));if(gq<5.5){float q=1.-gq/5.5;c*=1.-.80*smoothstep(.034,.0,abs(w-.5))*q;c*=1.-.40*smoothstep(1.7,.9,gq);}}
  o=vec4(fog(c,d*.8),1.-smoothstep(85.,150.,d));}`);
 const roadG=grid(steps(.6,195,.10,.028),[-1.82,-1.38,-1,-.6,-.28,0,.28,.6,1,1.38,1.82]);
 
@@ -315,7 +315,7 @@ let V=SPEED,Vt=SPEED,shake=0;                       // V: anlık hız, Vt: hedef
 // ---- araçlar: bir bölüm boyunca geçerli
 const TOOL={hourglass:0,glove:0,skate:0,vest:0,magnet:0,shield:0,net:0,double:0},SKATE=1.10;
 let grace=0;                                            // kutuyla ilgilenirken ve hemen ardından engele takılmaz
-function autoMove(only){if(ME.act!='run'||partyT>0||TU.on)return;const v=Math.max(2,V);if(FKH&&FKA){const g=FKA.gaps.find(g=>g>ME.X);if(g&&g-FKA.gw-ME.X<v*.10){act(ME,'jump');return}}
+function autoMove(only){if(ME.act!='run'||partyT>0||TU.on)return;const v=Math.max(2,V);if(FKH&&FKA){const g=FKA.gaps.find(g=>g>ME.X);if(g&&g-hw(FKA,g)-ME.X<v*.10){act(ME,'jump');return}}
  for(let i=Math.floor((ME.X-8)/GAP)-1;i<(ME.X-8)/GAP+2;i++){const o=obs(i);if(!o)continue;const d=o.s-.34-ME.X;if(d<-.05||d>v*.20||!inWay(o,ME,.46))continue;act(ME,o.k=='gate'?'slide':'jump');return}
  {const nr=(s,l,w=0)=>{const d=s-.45-ME.X;return d>-.1&&d<(v+w)*.17&&inL(l,.46)};for(let i=Math.floor((ME.X-8)/GAP),e=i+2;i<e;i++){const o=haz(i);if(o&&FLAT[o.k]&&!o.hit&&o.l.some((l,j)=>(o.k!='pads'||j)&&nr(o.s,l))){act(ME,'jump');return}}if(spl.some(q=>!q.h&&nr(q.s,q.l))||balls.some(b=>nr(b.s,b.l,BV))){act(ME,'jump');return}}
  if(only)return;let b=null;for(const o of vis){if(o.gone||o.wait||o.hop!=null||o.n=='boost'||o.lane!=ME.lane)continue;const d=o.s-S-ME.d;if(d<0||d>v*(o.air?.36:.16))continue;if(!b||d<b.d)b={d,o}}if(b)act(ME,b.o.air?'jump':'slide')}
@@ -324,7 +324,7 @@ function act(p,a){if(hold||paused||partyT>0||p==ME&&TU.on&&TU.only&&a!=TU.only)r
  if(FLL&&p==ME)return;
  if(a=='left'||a=='right'){const l=p.lane+(a=='left'?-1:1);if(l<0||l>=NL||l==2&&fkAt(p.X)){p.vlat+=(a=='left'?-1:1)*1.6;return}if(mode=='play'&&!R.on&&P.some(q=>q!=p&&q.lane==l&&Math.abs(q.X-p.X)<NEAR)){if(p==ME&&TOOL.vest){swapLane(p,P.find(q=>q!=p&&q.lane==l&&Math.abs(q.X-p.X)<NEAR),l);return}bump(p,l);return}p.lane=l;if(p==ME)R.dirty=true;return}
  if(p.hit>.25)return;
- if(a=='jump'){if(p.act=='jump'){if(p.at>(p.jT||JUMP.T)*.6)p.buf='jump';return}if(p==ME&&glue){if(glue.by!=null&&(glue.t+=.55)<glue.T){SFX.squish();shake=.12;splash(ME.lat,ME.X,[[1,.55,.80]],6,.7);return}unglue(1)}p.act='jump';p.at=0;p.jT=p.jH=0;push(p);aim(p);if(p==ME){R.ac=(R.ac|1)+2;R.dirty=true}if(p==ME)SFX.jump();puffAt(p,3)}
+ if(a=='jump'){if(p.act=='jump'){if(p.at>(p.jT||JUMP.T)*.6)p.buf='jump';return}if(p==ME&&glue){if(glue.by!=null&&(glue.t+=.55)<glue.T){SFX.squish();shake=.12;splash(ME.lat,ME.X,[[1,.55,.80]],6,.7);return}unglue(1)}p.act='jump';p.at=0;p.jT=p.jH=0;if(p==ME&&FKJ){p.jT=.98;p.jH=1.0}push(p);aim(p);if(p==ME){R.ac=(R.ac|1)+2;R.dirty=true}if(p==ME)SFX.jump();puffAt(p,3)}
  if(a=='slide'){if(p.act=='jump'){p.fast=1;p.buf='slide';return}if(p.act=='slide'&&p.at<.5)return;p.act='slide';p.at=0;push(p);aim(p);if(p==ME){R.ac=((R.ac||0)&~1)+2;R.dirty=true}if(p==ME)SFX.slide();puffAt(p,4)}
 }
 // takılıyken doğru tuşa basınca yeniden hız alır
@@ -349,7 +349,7 @@ const donLat=i=>{const k=WD().roll;if(k=='disco'||k=='jball')return hopAt(i).x;i
 const hopAt=i=>{const q=t*(1.55+.35*hash(i+2))+i*3.3,n=Math.floor(q),f=q-n,m=((n%8)+8)%8,a=m<4?m:8-m,b=m<4?m+1:7-m;return{x:-1.37+2.74*(a+(b-a)*f)/4,y:.30*4*f*(1-f),f,dir:m<4?1:-1}};
 // krema: hızla kayar, kenarda yalpalayıp durur, geri kayar
 const glideAt=i=>{const q=t*(.50+.14*hash(i+2))+i*1.7,n=Math.floor(q),f=q-n,u=Math.min(1,f/.58),e=u*u*(3-2*u),d=((n%2)+2)%2?-1:1,w=f>.58?Math.sin((f-.58)*46)*Math.exp(-(f-.58)*11):0;return{x:d*(-1.38+2.76*e)+d*w*.07,v:d*6*u*(1-u)*(f<.58?1:0),w:w*d}};
-const obs=i=>{if(LES.ob&&i>=LES.ob[0]&&i<=LES.ob[1])return{s:i*GAP+8,i,k:i%2?'gate':'hurdle',m:31};if(FKL.length){const s=i*GAP+8,f=fkAt(s,5);if(f){if(s<f.s0+5||s>f.s1-2||Math.abs(s-f.ps)<4||f.gaps.some(g=>g-s<8&&g-s>-3.5))return null;return{s,i,k:'hurdle',m:f.hard<0?3:24}}}if(TU.on||LES.on||i<1||i*GAP+8>FX-7||G.id<3||G.id==3&&i%2==0||G.id==4&&i%4==3||SPM=='end'&&i<3)return null;const s=i*GAP+8,h=hash(i*3.7+G.id*1.3),q=hash(i*1.9+5+G.id*.7);if(i>1&&hash(i*4.3+G.id)<G.don)return{s,i,k:'donut',m:31};return h<.26||i%5==2?{s,i,k:'gate',m:31}:{s,i,k:'hurdle',m:q<G.all?31:[3,6,12,24,7,28][Math.floor(hash(i*2.7+G.id)*6)]}};
+const obs=i=>{if(LES.ob&&i>=LES.ob[0]&&i<=LES.ob[1])return{s:i*GAP+8,i,k:i%2?'gate':'hurdle',m:31};if(FKL.length){const s=i*GAP+8,f=fkAt(s,5);if(f){if(s<f.s0+5||s>f.s1-2||Math.abs(s-f.ps)<4||f.gaps.some(g=>g-s<9.5&&g-s>-5))return null;return{s,i,k:'hurdle',m:f.hard<0?3:24}}}if(TU.on||LES.on||i<1||i*GAP+8>FX-7||G.id<3||G.id==3&&i%2==0||G.id==4&&i%4==3||SPM=='end'&&i<3)return null;const s=i*GAP+8,h=hash(i*3.7+G.id*1.3),q=hash(i*1.9+5+G.id*.7);if(i>1&&hash(i*4.3+G.id)<G.don)return{s,i,k:'donut',m:31};return h<.26||i%5==2?{s,i,k:'gate',m:31}:{s,i,k:'hurdle',m:q<G.all?31:[3,6,12,24,7,28][Math.floor(hash(i*2.7+G.id)*6)]}};
 // ================================================================ YOL SÜRPRİZLERİ: engellerin arasındaki boşluklarda durur
 // Yeri ve türü bölüm numarasından hesaplanır: yarışta herkes aynı yolu görür. l: şeritler
 // syrup yapışkan çikolata, ice buz, pads oklar, gum sakız, bird yumurta atan kuş, jelly zıplatan jöle, geyser gazoz, cannon top
@@ -357,7 +357,7 @@ const WHZ=[null,{syrup:.55},{ice:.55},{pads:.60},{gum:.50},{bird:.62},{jelly:.60
 const hz=new Map(),spl=[],eggs=[],balls=[];let stickT=0,iceT=0,redT=0,glue=null,BIRD=null,RG=0,goldM=0;   // goldM: arka arkaya kaçan altın yumurta
 // özel koşularda her dünya WLEN metre sürer
 const WLEN=260,ENDW=[null,[0,1,2],[3,4,5,0,1,2],[6,7,8,3,4,5,0,1,2]];let endN=1;const wAt=x=>{const L=ENDW[endN];return L[Math.floor(Math.max(0,x-START-CAMD)/WLEN)%L.length]};
-function haz(i){if(TU.on||LES.on||i<1||(i+.5)*GAP+8>FX-13)return null;let o=hz.get(i);if(o!==undefined)return o;o=null;const s=(i+.5)*GAP+8,fz=FKL.length&&fkAt(s,4);if(fz){if(s>fz.s0+6&&s<fz.s1-3&&!fz.gaps.some(g=>g-s<9&&g-s>-5)&&Math.abs(s-fz.ps)>3){const k=Object.keys(G.hz||{}).find(k=>FLAT[k]&&k!='pads')||'syrup',l=fz.hard<0?0:4;o=mkHaz(i,s,k);o.l=[hash(i*2.3+G.id)<.5?l:l+(l?-1:1)]}hz.set(i,o);return o}const H=SPM!='end'&&i%2&&fnOf(G)=='don'?{pads:1}:SPM=='end'?WHZ[wAt(s)]:G.hz;
+function haz(i){if(TU.on||LES.on||i<1||(i+.5)*GAP+8>FX-13)return null;let o=hz.get(i);if(o!==undefined)return o;o=null;const s=(i+.5)*GAP+8,fz=FKL.length&&fkAt(s,4);if(fz){if(s>fz.s0+6&&s<fz.s1-3&&!fz.gaps.some(g=>g-s<11&&g-s>-6)&&Math.abs(s-fz.ps)>3){const k=Object.keys(G.hz||{}).find(k=>FLAT[k]&&k!='pads')||'syrup',l=fz.hard<0?0:4;o=mkHaz(i,s,k);o.l=[hash(i*2.3+G.id)<.5?l:l+(l?-1:1)]}hz.set(i,o);return o}const H=SPM!='end'&&i%2&&fnOf(G)=='don'?{pads:1}:SPM=='end'?WHZ[wAt(s)]:G.hz;
  if(H&&s>START+CAMD+10){const h=hash(i*5.3+G.id*2.1);let a=0;for(const k in H)if(h<(a+=H[k])){o=mkHaz(i,s,k);break}}hz.set(i,o);return o}
 function mkHaz(i,s,k){const q=n=>hash(i*3.1+n*7.9+G.id*.9),a=Math.floor(q(1)*5),o={i,s,k,l:[a]};
  if(k=='syrup'||k=='ice'){if(q(2)<.45)o.l.push(a<4?a+1:a-1)}
@@ -518,7 +518,7 @@ function item(i){if(TU.on||i*PS+3>FX-1.2)return NOIT;let o=items.get(i);if(o)ret
  const c=G.cubes;
  const wt=G.goals.filter(q=>q.f&&(goal[q.n]||0)<q.b).map(q=>q.f);   // hedefin rengi daha sık gelir
  if(wt.length&&h(6+k)<(R.on?.46:Math.min(.78,.46+Math.max(0,playT-75)*.004)))o.n=wt[Math.floor(h(11+k)*wt.length)];else o.n=c[(Math.floor(h(4)*c.length)+MIX[Math.floor(h(5)*6)][Math.min(k,2)])%c.length];
- const f=FKL.length&&fkAt(s,1.5);if(f){if(lane==2)o.lane=hash(i*1.7+seed)<.5?1:3;if(s<f.s0+3||side(o.lane)==f.hard&&(f.gaps.some(g=>Math.abs(g-s)<f.gw+.7)||Math.abs(f.ps-s)<1.6))o.gone=true}
+ const f=FKL.length&&fkAt(s,1.5);if(f){if(lane==2)o.lane=hash(i*1.7+seed)<.5?1:3;if(s<f.s0+3||side(o.lane)==f.hard&&(f.gaps.some(g=>Math.abs(g-s)<hw(f,g)+.7)||f.pads.some(p=>Math.abs(p.s-s)<1)||Math.abs(f.ps-s)<1.6))o.gone=true}
  items.set(i,o);return o}
 function overObs(i){const k='o'+i;let o=items.get(k);if(o)return o;const b=obs(i);if(!b||b.k=='donut')o={gone:true};else{const L=[0,1,2,3,4].filter(l=>b.m>>l&1);o={s:b.s,lane:L[Math.floor(hash(i+seed)*L.length)],air:b.k=='hurdle',n:G.cubes[Math.floor(hash(i*5+seed)*G.cubes.length)]}}items.set(k,o);return o}
 let vis=[],didAir=0,didGnd=0;
@@ -629,7 +629,7 @@ function flush(texs){
 
 // ---------------------------------------------------------------- çizim
 const T0={};
-function use(p){gl.useProgram(p.p);if(p.u.KR)gl.uniform1i(p.u.KR,4);if(p.u.ZX)gl.uniform1i(p.u.ZX,5);gl.uniform1f(p.u.S,S);gl.uniform1f(p.u.B0,B0);gl.uniform1f(p.u.ASP,asp);gl.uniform1f(p.u.ZM,zm);if(p.u.OFX)gl.uniform1f(p.u.OFX,OFX);if(p.u.OFY)gl.uniform1f(p.u.OFY,OFY);if(p.u.FK)gl.uniform4f(p.u.FK,...(FKA?[FKA.s0,FKA.s1,FKA.g*FKA.w,1]:[0,0,0,0]));if(p.u.FD)gl.uniform4f(p.u.FD,...(FKA?[FKA.hard,0,0,0]:[0,0,0,0]));if(p.u.GP)gl.uniform4f(p.u.GP,...(FKA?[0,1,2].map(i=>FKA.gaps[i]??1e6):[1e6,1e6,1e6]),FKA?FKA.gw:0);themeU(p)}
+function use(p){gl.useProgram(p.p);if(p.u.KR)gl.uniform1i(p.u.KR,4);if(p.u.ZX)gl.uniform1i(p.u.ZX,5);gl.uniform1f(p.u.S,S);gl.uniform1f(p.u.B0,B0);gl.uniform1f(p.u.ASP,asp);gl.uniform1f(p.u.ZM,zm);if(p.u.OFX)gl.uniform1f(p.u.OFX,OFX);if(p.u.OFY)gl.uniform1f(p.u.OFY,OFY);if(p.u.FK)gl.uniform4f(p.u.FK,...(FKA?[FKA.s0,FKA.s1,FKA.g*FKA.w,1]:[0,0,0,0]));if(p.u.FD)gl.uniform4f(p.u.FD,...(FKA?[FKA.hard,FKA.gh[0]||0,FKA.gh[1]||0,FKA.gh[2]||0]:[0,0,0,0]));if(p.u.GP)gl.uniform4f(p.u.GP,...(FKA?[0,1,2].map(i=>FKA.gaps[i]??1e6):[1e6,1e6,1e6]),0);themeU(p)}
 function mesh(p,g,side){if(side!=null)gl.uniform1f(p.u.SIDE,side);gl.bindVertexArray(g.vao);gl.drawElements(gl.TRIANGLES,g.n,gl.UNSIGNED_INT,0)}
 function draw(t,dt){
  fkCam(dt);B0=base()*.92+camX;
@@ -640,7 +640,7 @@ function draw(t,dt){
  use(wall);gl.uniform1f(wall.u.RX,ROPE_L);mesh(wall,wallG,-1);mesh(wall,wallG,1);if(FKA){gl.uniform1f(wall.u.RX,.26);mesh(wall,wallG,-1);mesh(wall,wallG,1)}
  use(road);gl.uniform1f(road.u.T,t);mesh(road,roadG);
  use(rope);gl.uniform1f(rope.u.RX,ROPE_L);mesh(rope,ropeG,-1);mesh(rope,ropeG,1);if(FKA){gl.uniform1f(rope.u.RX,.28);mesh(rope,ropeG,-1);mesh(rope,ropeG,1)}
- scenery();mist(t);air(t);drawObs();if(!FAKE){drawHaz();fkDraw();fkPrize();fnDraw();drawGum();drawFin()}if(FAKE)FAKE();else{pickups(t);runners(t,dt)}flush(T0)}
+ scenery();mist(t);air(t);drawObs();if(!FAKE){drawHaz();fkDraw();fkPads();fkPrize();fnDraw();drawGum();drawFin()}if(FAKE)FAKE();else{pickups(t);runners(t,dt)}flush(T0)}
 let FAKE=null;
 function size(){const r=cv.getBoundingClientRect(),q=Math.min(Math.min(devicePixelRatio||1,2),Math.sqrt((mode=='menu'?1.2e6:2.4e6)/(r.width*r.height||1)))*qual,w=Math.round(r.width*q),h=Math.round(r.height*q);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}asp=w/h;const L=asp>1.05;zm=L?1.02:Math.min(1,asp/.62);OFX=L&&mode!='menu'?.34:0;OFY=!L&&mode!='menu'?altY:0}
 
@@ -1233,7 +1233,7 @@ function roadSigns(){if(mode!='play')return;let near={};const L=vis.filter(o=>!o
  else if(ME.act=='run')for(const k in near){if((k=='a'?didAir:didGnd)>3)continue;const o=near[k],p=itemPos(o),s=toScreen([p[0],p[1]+(o.air?1.0:.95),p[2]]);swipeArrow(s[0],s[1],Math.max(U*.018,Math.min(U*.034,s[2]*.13)),o.air)}
  if(gz.length&&ME.pos){const g=gz[gz.length-1],s=toScreen([ME.pos[0]-Math.sin(ME.lean||0)*ME.h,ME.pos[1]+ME.h+ME.y*.9,ME.pos[2]]),u=1-g.l/1.15,R=U*.065;dial(s[0]-R*.5,s[1]-U*.13-u*U*.02,R*Math.min(1,u*8),g.dir,Math.min(1,u*1.25),Math.min(1,g.l*4))}}
 function hand(x,y){const k=C/40;g2.save();g2.translate(x-9*k,y-3*k);g2.scale(1.15*k,1.15*k);g2.shadowColor='rgba(90,47,134,.5)';g2.shadowBlur=6*DPR;g2.shadowOffsetY=3*DPR;const p=new Path2D('M14 45c-5-5-9-12-12-17-1.5-3 2-5.500 4.500-3.500L11 28V6c0-5 7-5 7 0v13c1-3 6-3 6.500.5 1.500-2.500 6-2 6 1.500 2-2 5.500-1 5.500 2.500V32c0 6-2 9-4 13Z');g2.fillStyle='#fff';g2.fill(p);g2.shadowColor='transparent';g2.strokeStyle='#5a2f86';g2.lineWidth=2.6;g2.lineJoin='round';g2.stroke(p);g2.restore()}
-const lazy=()=>mode=='play'&&hintP&&idle>6&&!TU.on&&!LES.on&&!hold&&!paused&&!drag&&!aimK&&GD<.9;
+const lazy=()=>mode=='play'&&!FKH&&hintP&&idle>6&&!TU.on&&!LES.on&&!hold&&!paused&&!drag&&!aimK&&GD<.9;
 function pill(tx,x,y,c,sz,al=1,g2=fx.getContext('2d'),fr=0){g2.save();g2.globalAlpha=al;g2.font=`800 ${sz}px B,sans-serif`;const w=g2.measureText(tx).width+sz*1.3,h=sz*1.6;x=Math.max((mode=='play'&&!fr?TR:0)+w/2+6,Math.min(W-w/2-6,x));g2.beginPath();g2.roundRect(x-w/2,y-h/2,w,h,h/2);g2.fillStyle=c;g2.fill();g2.strokeStyle='#fff';g2.lineWidth=2.5;g2.stroke();g2.fillStyle='#fff';g2.textAlign='center';g2.textBaseline='middle';g2.fillText(tx,x,y+sz*.08);g2.restore()}
 let gt=0;
 function game(dt){layout();g2.setTransform(DPR,0,0,DPR,0,0);g2.clearRect(0,0,W,H);
@@ -1275,13 +1275,15 @@ function game(dt){layout();g2.setTransform(DPR,0,0,DPR,0,0);g2.clearRect(0,0,W,H
 let FKL=[],FKA=null,camX=0,FLL=0,FKY=null;const sst0=(a,b,x)=>{const u=Math.max(0,Math.min(1,(x-a)/(b-a)));return u*u*(3-2*u)},fgo=s=>{const f=FKA;return!f||s<=f.s0||s>=f.s1?0:f.g*f.w*sst0(f.s0,f.s0+11,s)*(1-sst0(f.s1-11,f.s1,s))};
 const fkAt=(s,m=0)=>{for(const f of FKL)if(s>f.s0-m&&s<f.s1+m)return f;return null},side=l=>l<2?-1:l>2?1:0;
 // bir ödülün konamayacağı yerler
-const fkBad=s=>{const f=fkAt(s,2.5);if(!f)return false;if(fkAt(ME.X)!=f)return true;return side(ME.lane)==f.hard&&(f.gaps.some(g=>Math.abs(g-s)<2)||Math.abs(f.ps-s)<1.2)};
+const fkBad=s=>{const f=fkAt(s,2.5);if(!f)return false;if(fkAt(ME.X)!=f)return true;return side(ME.lane)==f.hard&&(f.gaps.some(g=>Math.abs(g-s)<hw(f,g)+1.2)||Math.abs(f.ps-s)<1.2)};
+const hw=(f,g)=>f.gh[f.gaps.indexOf(g)]||0;let FKJ=0;   // FKJ: yeşil oktan geçtim, uzun atlarım
 const gold=[];let FKH=0;   // kolların altınları; FKH: riskli yoldayım (balon yok)
 // hazineler: her bölümde sabit, bir kez alınır (sunucudaki squizy.trz ile aynı)
 const TRZ={7:'magnet',8:'shield',10:'net',11:'rainbow',13:'double',14:'skate',16:'glove',17:'magnet',19:'double',20:'net',22:'glove',23:'rainbow',25:'magnet',26:'double',28:'glove',29:'glove'},trGot=l=>(day.get().tr||[]).includes(l),trOpen=l=>TRZ[l]&&!trGot(l)?TRZ[l]:'';
 function fkReset(){FKL=[];FKA=null;camX=0;FLL=0;FKY=null;gold.length=0;if(SPM||R.on||TU.on||G.id<7||G.id%3==0)return;const L=G.len,h=n=>hash(G.id*7.7+n*3.1+seed*.37),two=G.id>18,A=two?[.17,.60]:[.34+.1*h(1)];
- A.forEach((a,k)=>{const s0=START+CAMD+L*a,sd=h(2+k)<.5?-1:1,len=Math.min(50,L*.15),s1=s0+len,al=[];for(let i=Math.ceil((s0+10-8)/GAP-.5);(i+.5)*GAP+8<s1-9.5;i++)al.push((i+.5)*GAP+8);
-  const gaps=al.slice(-(G.id<12?1:G.id<18?2:3)),last=gaps.length?gaps[gaps.length-1]:s0+len*.6;FKL.push({s0,s1,g:1.25,w:1,hard:sd,gaps,gw:.82+.02*(G.th||0),ps:last+4.4,pl:sd<0?(h(6+k)<.5?0:1):(h(6+k)<.5?3:4),pz:(!two||k)&&trOpen(G.id)||'coin',k})});FKH=0;fkSign()}
+ A.forEach((a,k)=>{const s0=START+CAMD+L*a,sd=h(2+k)<.5?-1:1,len=Math.min(50,L*.15),s1=s0+len,al=[];for(let i=Math.ceil((s0+12-8)/GAP-.5);(i+.5)*GAP+8<s1-9.5;i++)al.push((i+.5)*GAP+8);
+  const gaps=al.slice(-(G.id<12?1:G.id<18?2:3)),big=1,gh=gaps.map((_,i)=>i>=gaps.length-big?2.15+.02*(G.th||0):.82+.02*(G.th||0)),n=gaps.length,last=n?gaps[n-1]+gh[n-1]:s0+len*.6,ln=sd<0?[0,1]:[3,4];
+  const pads=gaps.map((g,i)=>gh[i]>1.5?{g,s:g-gh[i]-4.1,l:ln[h(20+k*5+i)<.5?0:1],red:G.id>12}:null).filter(Boolean);FKL.push({s0,s1,g:1.25,w:1,hard:sd,gaps,gh,pads,ps:last+3.6,pl:ln[h(6+k)<.5?0:1],pz:(!two||k)&&trOpen(G.id)||'coin',k})});FKH=FKJ=0;fkSign()}
 // tabela resmi: iki tahta, altın + engel ya da düz yol; uçurumlu kolun tahtası çatlak ve eğri
 function fkSign(){if(!FKL.length||T0.fork)return;   // ödülün resmi tabelaya canlı çizilir
 const c=document.createElement('canvas');c.width=1024;c.height=1024;const g=c.getContext('2d');
@@ -1298,7 +1300,7 @@ function fkCam(dt){const f=FKA&&mode!='menu'?FKA:null;let c=0;if(f){const e=ME.X
 function fkTick(rdt){if(mode!='play'||!FKL.length)return;const dt=rdt*Math.min(1,TS);
  {let a=null;for(const f of FKL)if(f.s1>S-1&&(!a||f.s0<a.s0))a=f;if(a!=FKA){FKA=a;if(a)a.w=a.s0-S>95?1:0}if(FKA&&FKA.w<1)FKA.w=Math.min(1,FKA.w+rdt*1.4)}
  const f=FKA;if(!f)return;
- if(!f.c&&f.s0-S<92){f.c=1;for(let s=f.s0+5,i=0;s<f.ps-1.5;s+=1.3,i++){if(nearObs(s)||f.gaps.some(g=>Math.abs(g-s)<f.gw+.5))continue;gold.push({s,l:f.hard<0?(Math.floor(i/5)%2):4-(Math.floor(i/5)%2),i})}}
+ if(!f.c&&f.s0-S<92){f.c=1;for(let s=f.s0+5,i=0;s<f.ps-1.5;s+=1.3,i++){if(nearObs(s)||f.gaps.some(g=>Math.abs(g-s)<hw(f,g)+.5))continue;const pd=f.pads.find(p=>s<p.g&&s>p.s-6);gold.push({s,l:pd?pd.l:f.hard<0?(Math.floor(i/5)%2):4-(Math.floor(i/5)%2),i})}}
  if(!f.b&&ME.X>f.s0-36){f.b=1;banner(f.pz=='coin'?'Left or right?':`Risk it for the ${TOOLS[f.pz].t}?`,'#7b3fc4');SFX.tick()}
  for(let i=gold.length;i--;){const c=gold[i],d=c.s-ME.X;if(d<-.6){gold.splice(i,1);continue}if(Math.abs(d)<.36&&inL(c.l,.5)&&ME.y<1.3&&!RG){gold.splice(i,1);const q=toScreen(at(LANES[c.l],ME.d+d,.4));addPts(20,q[0],q[1]-20);boom(q[0],q[1],['#ffd23f','#fff'],7,.6);SFX.coin()}}
  // rakipler önceden kol seçer, uçuruma gitmez
@@ -1307,9 +1309,11 @@ function fkTick(rdt){if(mode!='play'||!FKL.length)return;const dt=rdt*Math.min(1
  if(ME.X>f.s0-.6&&ME.X<f.s1){if(!f.in){f.in=1;if(ME.lane==2){const q=Math.abs(ME.lat)>.12?Math.sign(ME.lat):-f.hard;ME.lane=2+q;if(!RG&&ghostT<=0){shake=.3;V*=.45;SFX.boing();say('Pick a side!','#e02b84')}}f.sd=side(ME.lane);if(f.sd==f.hard){says.length=0;say('Risky road: no bubble here!','#e0202f')}}else if(side(ME.lane)!=f.sd)ME.lane=2+f.sd}
  FKH=ME.X>f.s0-.6&&ME.X<f.s1-1&&f.sd==f.hard?1:0;
  // kopuk yerler: atla, yoksa düşersin
- if(FLL){FLL+=rdt;gridTouch=null;slowT=0;RG=0;ME.fl=0;FKY=Math.max(-3.4,1.1*FLL-7.5*FLL*FLL);ME.act='jump';ME.at=.3;SQ=Math.max(.45,1-Math.max(0,FLL-.35)*.7);V=Math.max(0,V-rdt*4.5);if(FLL>.95&&!f.fin){f.fin=1;why='cliff';lose2()}return}
- if(FKH&&!FIN){const g=f.gaps.find(g=>ME.X<g+f.gw+.1);if(g!=null){const d=g-f.gw-ME.X;if(d<7&&d>3&&f.tg!=g){f.tg=g;tell('gp','Swipe up to jump the gap!','#e0202f')}if(d<0&&ME.y<.10&&f.ok!=g){if(ghostT>0)f.ok=g;else if(TOOL.shield>0){TOOL.shield--;f.ok=g;ME.act='run';ME.hit=0;act(ME,'jump');SFX.bubble();say('Bubble saved you!','#e02b84');dock()}else{FLL=.001;says.length=0;SFX.slip();shake=.3}}}}
- for(const p of P)if(p!=ME&&p.fk==f&&p.fs==f.hard&&p.act=='run')for(const g of f.gaps)if(g-p.X>.3&&g-p.X<f.gw+1.2)act(p,'jump');
+ if(FLL){FLL+=rdt;gridTouch=null;slowT=0;RG=0;ME.fl=0;FKY=Math.max(-3.4,1.1*FLL-7.5*FLL*FLL);ME.act='jump';ME.at=.3;SQ=Math.max(.45,1-Math.max(0,FLL-.35)*.7);V=Math.max(0,V-rdt*4.5);if(FLL>.95&&!f.fin){f.fin=1;why=f.no?'ok':'cliff';lose2()}return}
+ if(FKH&&!FIN){const g=f.gaps.find(g=>ME.X<g+hw(f,g)+.1),pd=f.pads.find(p=>p.g==g);if(f.lg!=null&&f.lg!=g)FKJ=0;f.lg=g??-1;
+  if(pd){if(ME.X>pd.s-9&&!pd.t){pd.t=1;say('Green arrow first, then jump!','#1fae5a')}if(!pd.h&&Math.abs(ME.X-pd.s)<.55&&ME.y<.15){pd.h=1;if(inL(pd.l,.46)){FKJ=1;bonusV=Math.max(bonusV,2.0);SFX.zip();gauge(1);splash(ME.lat,pd.s,[[.5,1,.55],[1,1,1]],16,1.4)}else if(pd.red){redT=1.2;bonusV=0;V*=.5;SFX.mud();gauge(-1);say('Too slow!','#f0344f')}}}
+  if(g!=null){const d=g-hw(f,g)-ME.X;if(d<7&&d>3&&!pd&&f.tg!=g){f.tg=g;tell('gp','Swipe up to jump the gap!','#e0202f')}if(d<0&&ME.y<.10&&f.ok!=g){if(ghostT>0)f.ok=g;else if(TOOL.shield>0){TOOL.shield--;f.ok=g;ME.act='run';ME.hit=0;act(ME,'jump');SFX.bubble();say('Bubble saved you!','#e02b84');dock()}else{FLL=.001;f.no=pd&&!FKJ?1:0;says.length=0;SFX.slip();shake=.3}}}}
+ for(const p of P)if(p!=ME&&p.fk==f&&p.fs==f.hard&&p.act=='run')for(const g of f.gaps)if(g-p.X>.3&&g-p.X<hw(f,g)+.9){act(p,'jump');if(hw(f,g)>1.5){p.jT=1.05;p.jH=.95}}
  // hazine
  if(!f.got&&FKH&&Math.abs(f.ps-ME.X)<.6){f.got=1;const q=toScreen(at(LANES[f.pl],ME.d,.8)),k=f.pz;boom(q[0],q[1],['#ffd23f','#fff','#ff7ac0','#34b6e0'],60,1.9);SFX.gift();setTimeout(()=>SFX.goal(),160);
   if(k=='coin'){addPts(300,q[0],q[1]);banner('Treasure! +300','#d98a00')}else{const d=purse.get(),s=day.get();d.inv[k]=(d.inv[k]||0)+1;purse.put();(s.tr=s.tr||[]).push(G.id);day.save();net.ev('tre',{lv:G.id});banner(`You got it: ${TOOLS[k].t}!`,'#1c9a50')}}
@@ -1320,6 +1324,8 @@ function fkDraw(){const f=FKA;if(mode!='play'||!f||f.w<.02)return;const w=WD(),L
  for(const c of gold){const d=c.s-S;if(d<.8||d>78)continue;const q=Math.abs(Math.cos(t*4+c.i*.5)),a=at(LANES[c.l],d,.42+.07*Math.sin(t*5+c.i)),g=at(LANES[c.l],d,.012),v=Math.min(1,(78-d)/18);add('atlas',UVA.shade,g[0],g[1],g[2],.62,.30,{flat:1,k:.3,c:[1,1,1,.6*v]});add('atlas',UVA.glow,a[0],a[1],a[2]+.02,1.0,1.0,{mid:1,c:[1,.86,.3,.55*v]});pic2('coin',a[0],a[1],a[2],.52*(.28+.72*q),.52,{mid:1,c:[1,1,1,v]})}
  const d=f.s0+.7-S;if(d<1||d>84||!T0.fork)return;{const v2=Math.min(1,(84-d)/20)*f.w;prop('marsh',cx(f.s0,d),cy(f.s0,d)-.06,d-.35,.72,{c:[1,1,1,v2]})}const v=Math.min(1,(84-d)/20)*f.w*Math.max(0,Math.min(1,(d-4.4)/1.3)),x=cx(f.s0,d),y=cy(f.s0,d),far=Math.max(1,Math.min(1.7,d/16)),W1=1.75*far,H1=W1*.50;
  add('fork',[.600,.015,.698,.98],x,y-.05,d,.19*far,1.95*far,{k:.01,c:[1,1,1,v]});[-1,1].forEach((s,i)=>{const k=f.hard==s?1:0,b=.10*Math.sin(t*2+i),y1=y+(1.66-.56*i)*far,X=x+s*.62*far;add('fork',[0,(10+k*320)/1024,.512,(300+k*320)/1024],X,y1,d-.03,W1,H1*1.13,{mid:1,flip:s<0,r:b*.12,k:-.02,c:[1,1,1,v]});if(k){const z=.62*far*(1+.06*Math.sin(t*5)),n=f.pz,m=AT[n][2]/AT[n][3],h=m>1?z/m:z;add('atlas',UVA.glow,X-s*.32*far,y1,d-.05,z*1.7,z*1.7,{mid:1,k:-.03,c:[1,.95,.6,.9*v]});pic2(n,X-s*.32*far,y1,d-.06,h*m,h,{mid:1,k:-.05,c:[1,1,1,v]})}})}
+// kopuk yerden önceki oklar
+function fkPads(){const f=FKA;if(mode!='play'||!f||f.w<.5)return;for(const p of f.pads){const d=p.s-S;if(d<.9||d>80)continue;const v=Math.min(1,(80-d)/20),z=1+.06*Math.sin(t*8),c=[1,1,1,v];for(const l of f.hard<0?[0,1]:[3,4]){const g=l==p.l;if(!g&&!p.red)continue;decal('glow',LANES[l],p.s,1.25*z,1.6*z,g?[.25,1,.45,.95*v]:[1,.25,.30,.45*v],.012);decal(g?'padg':'padr',LANES[l],p.s,.66,.86,c,.018);if(g)for(let q=0;q<4;q++){const u=fr(t*1.5+q*.25),b=at(LANES[l]+(q%2-.5)*.4,d+.2,.1+u*1.1);add('atlas',UVA.spark,b[0],b[1],b[2],.30*(1-u),.30*(1-u),{mid:1,c:[.6,1,.6,v]})}}}}
 // hazine: ışık huzmesi içinde yüzer, uzaktan görünür
 function fkPrize(){const f=FKA;if(mode!='play'||!f||f.got||f.w<.5)return;const d=f.ps-S;if(d<.9||d>84)return;const v=Math.min(1,(84-d)/20),n=f.pz,m=AT[n][2]/AT[n][3],z=1.15*Math.max(1,Math.min(2.1,d/14)),h=m>1?z/m:z,a=at(LANES[f.pl],d,.55+z*.30+.10*Math.sin(t*3)),g=at(LANES[f.pl],d,.014),p=.85+.15*Math.sin(t*6);
  add('atlas',UVA.shade,g[0],g[1],g[2],1.1,.5,{flat:1,k:.3,c:[1,1,1,.7*v]});add('atlas',UVA.glow,g[0],g[1],g[2],1.9*p,.9*p,{flat:1,k:.29,c:[1,.86,.3,.95*v]});add('atlas',UVA.glow,a[0],a[1]+1.6,a[2]+.06,1.5,6.4,{mid:1,c:[1,.90,.45,.70*v*p]});add('atlas',UVA.glow,a[0],a[1],a[2]+.04,z*2.3*p,z*2.3*p,{mid:1,c:[1,.92,.5,.95*v]});pic2(n,a[0],a[1],a[2],h*m,h,{mid:1,r:.10*Math.sin(t*2.2),c:[1,1,1,v]});
@@ -1534,7 +1540,7 @@ async function saveName(){const e=$('nm'),v=e.value.trim().slice(0,16),m=$('pmsg
 function choose(){if(chosen)return;chosen=1;saveL();chT=menuT;$('nm').blur();SFX.start();SFX.goal();if(net.me)net.call('look',{look:LOOK}).catch(()=>{});const x=LS?W*.27:W/2;for(let k=0;k<3;k++)boom(x+(k-1)*U*.2,H*.42,['#ff5a4d','#b06be0','#ffb31f','#34b6e0','#ff7ac0'],20,1.4)}
 function endScreen(kind){endKind=kind;const ok=kind=='win',fin=LV==LEVELS.length-1,st=ok?TU.on?3:Math.max(1,G.st.filter(v=>PT>=v).length):0;if(ok){const d=save.get();if(!d[G.id]&&G.id%9==0&&dayOn())newE=G.id/9;if((d[G.id]||0)<st){d[G.id]=st;save.set(d)}}
  $('etl').textContent=ok?(myName()?`Well done, ${myName()}!`:'Well done!'):'Next time!';$('stars').innerHTML=ok?[0,1,2].map(i=>`<i class="${i<st?'on':''}" style="animation-delay:${.25+i*.22}s">★</i>`).join(''):'';
- prize=ok&&!R.on&&LV==0&&!ls('bb_look');$('wtx').textContent=ok?(!SPM&&!R.on&&trOpen(G.id)&&!prize?`You left a ${TOOLS[TRZ[G.id]].t} on the risky road! Go back for it?`:prize?'You know the game now! Your prize: make your own runner.':TU.on?'You know the game now!':st<3?`${num(G.st[st]-PT)} more points for ${st+1} stars.${GR<PT*.5?' Match more in the grid!':''}`:fin?`All ${LEVELS.length} levels complete!`:`All 3 stars!${G.id%3?` Finale in ${3-G.id%3} level${G.id%3==1?'s':''}!`:''}`):why=='cliff'?kt('Swipe up to jump the gap!')+' The easy road has no gaps.':why=='donut'?'The donut rolled over you! Match more and step on the green arrows.':`You needed ${num(G.st[0])} points. Matches in the grid give the most!`;
+ prize=ok&&!R.on&&LV==0&&!ls('bb_look');$('wtx').textContent=ok?(!SPM&&!R.on&&trOpen(G.id)&&!prize?`You left a ${TOOLS[TRZ[G.id]].t} on the risky road! Go back for it?`:prize?'You know the game now! Your prize: make your own runner.':TU.on?'You know the game now!':st<3?`${num(G.st[st]-PT)} more points for ${st+1} stars.${GR<PT*.5?' Match more in the grid!':''}`:fin?`All ${LEVELS.length} levels complete!`:`All 3 stars!${G.id%3?` Finale in ${3-G.id%3} level${G.id%3==1?'s':''}!`:''}`):why=='ok'?'That gap is wide! Run over the green arrow first, then jump.':why=='cliff'?kt('Swipe up to jump the gap!')+' The easy road has no gaps.':why=='donut'?'The donut rolled over you! Match more and step on the green arrows.':`You needed ${num(G.st[0])} points. Matches in the grid give the most!`;
  $('again').textContent=prize?'Create your runner':ok&&!fin?(LV%3==1?'Next: Finale!':'Next level'):'Play again';document.body.className='end '+(ok?'win':'lose');tips();endT=0;settleUp(ok,st)}
 let endT=0;
 function endDraw(dt){endT+=dt;drawGain();const c=$('epod'),w=c.clientWidth,h=c.clientHeight;if(!w)return;const g=css2(c,w,h);if(h<120)return;const n=ME.n,M=FT[n]||{},ok=endKind!='lose',x=w/2,y=h*.80,R=Math.min(w*.3,h*.42),k=Math.min(1,endT*2.6),pop=k<1?k*(2.1-1.1*k):1;

@@ -1606,9 +1606,9 @@ function cross(){if(TU.on){FIN={t:0,pl:1};win();return}
  const b=$('fcd');b.querySelector('em').innerHTML=R.on?`${ord(pl)} over the line${BN.pl&&!contN?` <i>+${BN.pl}</i>`:''}`:'Finish line!';b.querySelector('b').textContent=Math.ceil(FIN.t);b.hidden=false;b.style.animation='none';b.offsetWidth;b.style.animation='';$('stage').classList.add('fin');R.dirty=true;SFX.gift();SFX.goal();
  const x=LS?(TR+W)/2:W/2;for(let k=0;k<6;k++)setTimeout(()=>mode=='play'&&FIN&&boom(x+(k%2?1:-1)*(LS?(W-TR)*.3:W*.34),H*(LS?.45:.52),['#ff5a4d','#ffd23f','#34b6e0','#ff7ac0','#4fdc6a'],24,1.5),k*140)}
 // aynı türden yeterince obje kaldı mı
-const canPop=()=>{const c={};let j=0;for(const o of cells)if(o&&!o.fix){if(o.n=='rainbow')j++;else c[o.n]=(c[o.n]||0)+1}return Object.keys(c).some(n=>c[n]+j>=need(n))};
+const canPop=()=>{const c={};let j=FIN&&!R.on&&SEL.includes('rainbow')&&purse.get().inv.rainbow>0?1:0;for(const o of cells)if(o&&!o.fix){if(o.n=='rainbow')j++;else c[o.n]=(c[o.n]||0)+1}return Object.keys(c).some(n=>c[n]+j>=need(n))};
 function finTick(dt){if(!FIN||mode!='play'||hold||paused)return;FIN.a+=dt;FIN.t-=dt;const s=Math.max(0,Math.ceil(FIN.t));if(s!=FIN.s){FIN.s=s;const q=$('fcd').querySelector('b');q.textContent=s;q.animate([{transform:'scale(1.4)'},{transform:'none'}],{duration:260,easing:'ease-out'});$('fcd').classList.toggle('hot',s<=3);if(s<=5&&s>0)SFX.tock()}
- const rest=!fl.length&&!pend.length&&!drag&&!canPop();FIN.q=rest?FIN.q+dt:0;if(FIN.t<=0&&!pend.length&&!fl.some(f=>f.to=='goal')||FIN.t<-1.5||FIN.a>1.8&&FIN.q>.7)finDone()}
+ const rest=!aimK&&!fl.length&&!pend.length&&!drag&&!canPop();FIN.q=rest?FIN.q+dt:0;if(FIN.t<=0&&!pend.length&&!fl.some(f=>f.to=='goal')||FIN.t<-1.5||FIN.a>1.8&&FIN.q>.7)finDone()}
 function finDone(){$('fcd').hidden=true;$('stage').classList.remove('fin');drag=null;gridTouch=null;if(R.on)raceFin();else if(PT>=G.st[0])win();else lose('pts')}
 // bitiş kapısı ve yerdeki damalı şerit
 function drawFin(){if(FX>1e8)return;const d=FX-S;if(d<.8||d>96)return;const f=Math.min(1,(96-d)/22);decal('fchk',0,FX+.1,3.60,.92,[1,1,1,f],.013);if(d<1.5)return;const a=at(0,d,-.04);for(const l of[-1.95,1.95]){const b=at(l,d,.014);add('atlas',UVA.shade,b[0]+.15,b[1],b[2],1.1,.5,{flat:1,k:.3,c:[1,1,1,.6*f]})}

@@ -1,6 +1,6 @@
 // The six Squizy characters: original drawings on a plane, seen from every side, with Squizy's own colour system.
 import * as THREE from 'three';
-import { CHARS } from './data.js?v=4238aa9e';
+import { CHARS } from './data.js?v=dba96c17';
 const { sin, cos, PI, abs, min, max, floor } = Math, clamp = (v, a, b) => min(b, max(a, v));
 export const IDS = ['boy', 'girl', 'man', 'c4', 'c5', 'c6'], KIDS = { c4: 1, c5: 1, c6: 1 }, PARTS = ['h', 't', 'b', 's'];
 export const OC = { boy: ['#17c3a6', '#e8323f', '#31549f', '#e8323f'], man: ['#261c1b', '#ff9a1f', '#2c3f78', '#12848f'], girl: ['#a3262f', '#8a4fe0', '#f4efe8', '#8a4fe0'], c4: ['#36201a', '#d6664c', '#367875', '#d16a45'], c5: ['#242221', '#c5bf47', '#28293c', '#c39b34'], c6: ['#b4592a', '#30895f', '#979092', '#2f784b'] };
@@ -10,11 +10,12 @@ export const SPX = { gold: { t: 'Gold', p: 600, k: 2 }, neon: { t: 'Neon', p: 90
 
 const loader = new THREE.TextureLoader(), store = {}; let tick = () => { };
 export const onLoad = f => tick = f;
-const FILE = { run: '', a: '_a', t: '_t', w: '_w' };
+const FILE = { run: '', a: '_a', t: '_t', w: '_v' };
 const tx = async f => { const t = await loader.loadAsync('a/' + f + '.webp'); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; tick(); return t; };
 /* color picture, colour mask and, for the pictures from behind, a depth picture */
-export async function loadSheet(n, k, mask = false) { const o = store[n + k] ||= {}; const b = n + FILE[k], jobs = []; if (!o.map) jobs.push(tx(b).then(t => o.map = t)); if (mask && !o.mask) jobs.push(tx(b + '_m').then(t => o.mask = t)); if (mask && !o.z && (k === 'run' || k === 'a')) jobs.push(tx(b + '_z').then(t => o.z = t)); await Promise.all(jobs); return o; }
+export async function loadSheet(n, k, mask = false) { const o = store[n + k] ||= {}; const b = n + FILE[k], jobs = []; if (!o.map) jobs.push(tx(KIDS[n] && k === 'a' ? b + '2' : b).then(t => o.map = t)); if (mask && !o.mask) jobs.push(tx(b + '_m').then(t => o.mask = t)); if (mask && !o.z && (k === 'run' || k === 'a')) jobs.push(tx(b + '_z').then(t => o.z = t)); await Promise.all(jobs); return o; }
 export const loadAll = n => Promise.all(['run', 'a', 't', 'w'].map(k => loadSheet(n, k, true)));
+export const sheetsOf = n => ['run', 'a', 't', 'w'].flatMap(k => Object.values(store[n + k] || {}));
 export const sheetImg = (n, k) => store[n + k]?.map?.image;
 const none = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); none.needsUpdate = true;
 export const heroTime = { value: 0 };
@@ -37,13 +38,17 @@ void main(){vec4 p=texture2D(X,q);if(p.a<.42)discard;vec3 c=p.rgb;if(on>.5)c=dye
  c=mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));gl_FragColor=vec4(c,smoothstep(.42,.75,p.a));
  #include <colorspace_fragment>
 }`;
-const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.45, '#aaa'); q.addColorStop(1, '#000'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: .34, color: '#a03a6c', polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, alphaMap: new THREE.CanvasTexture(c) }); })();
+const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.45, '#aaa'); q.addColorStop(1, '#000'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;void main(){gl_FragColor=vec4(.2,.03,.14,.6*smoothstep(1.,.2,length(u)));}' }); })();
+// the shadow the sun throws on the ground: the same picture, dark, laid down away from the sun
+const SFS = `uniform sampler2D X;varying vec2 q,t;uniform float so;void main(){float a=0.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)a+=texture2D(X,q+vec2(float(i),float(j))*.0016).a;gl_FragColor=vec4(.23,.05,.17,smoothstep(.1,.9,a/9.)*so*mix(1.,.45,t.y));}`, SG = new THREE.PlaneGeometry(1, 1); SG.translate(0, .5, 0); SG.rotateX(-PI / 2);
+export const SUN = { x: .735, z: -.678, k: .74 }; // direction and length of shadows on flat ground
 const TALL = 1.72, geo = new THREE.PlaneGeometry(1, 1, 22, 34); geo.translate(0, .5, 0);
 export class Hero {
   constructor(n) {
     this.o = new THREE.Group(); this.u = { X: { value: none }, K: { value: none }, Z: { value: none }, cell: { value: new THREE.Vector4() }, flip: { value: 0 }, yaw: { value: 0 }, hasZ: { value: 0 }, on: { value: 0 }, TM: heroTime, dim: { value: 1 }, TC: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, MD: { value: [1, 1, 1, 1] } };
     this.m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VS, fragmentShader: FS, transparent: true, side: THREE.DoubleSide })); this.m.frustumCulled = false; this.o.add(this.m);
     this.sh = new THREE.Mesh(new THREE.CircleGeometry(.5, 24), blob); this.sh.rotation.x = -PI / 2; this.o.add(this.sh); this.ph = 0; this.set(n);
+    this.cast = new THREE.Mesh(SG, new THREE.ShaderMaterial({ uniforms: { X: this.u.X, cell: this.u.cell, flip: this.u.flip, yaw: { value: 0 }, hasZ: { value: 0 }, Z: { value: none }, so: { value: .42 } }, vertexShader: VS, fragmentShader: SFS, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 })); this.cast.visible = false; this.cast.frustumCulled = false; this.o.add(this.cast);
   }
   set(n, look = null) { this.n = n; this.u.MD.value = LUM[n]; let on = 0; PARTS.forEach((k, i) => { const v = look?.[k], c = this.u.TC.value[i]; if (!v) { c.set(0, 0, 0, 0); return; } on = 1; if (SPX[v]) c.set(1, 1, 1, SPX[v].k); else c.set(...[1, 3, 5].map(j => parseInt(v.slice(j, j + 2), 16) / 255), 1); }); this.u.on.value = on; }
   frame(k, i, flip = 0, sq = 0, yaw = 0) {
@@ -54,9 +59,11 @@ export class Hero {
   /* rel: where the character looks, measured from the camera's own direction (0 = away from us, half turn = at us) */
   view(rel, moving, t, speed = 1) {
     const a = abs(rel), f = PI - a, kid = KIDS[this.n], fl = rel > 0;
-    if (moving) { if (a < .98) return this.frame('run', floor(this.ph * 19) % 19, 0, 0, clamp(rel, -.62, .62)); const row = f < .38 ? 2 : f < .98 ? 1 : 0, ok = this.frame('w', row * 12 + floor(this.ph * 12) % 12, fl); if (ok) return ok; }
+    if (moving) { if (a < .98) return this.frame('run', floor(this.ph * 19) % 19, 0, 0, clamp(rel, -.62, .62)); const row = f < .38 ? 2 : f < .98 ? 1 : 0, ok = this.frame('w', row * 16 + floor(this.ph * 16) % 16, fl); if (ok) return ok; }
     const br = .006 + .006 * sin(t * 2.6); if (a < .98) return this.frame('a', 0, 0, br, clamp(rel, -.62, .62)); const f0 = kid ? 7 : 0, last = kid ? 16 : 23; this.frame('t', Math.round(f0 + clamp(f / 1.3, 0, 1) * (last - f0)), fl, br);
   }
+  /* lay the shadow on the ground, h below the feet; a = where the camera stands */
+  shade(h, a) { const c = this.cast, s = this.m.scale, L = s.y * SUN.k, side = sin(a - Math.atan2(SUN.x, SUN.z)); c.visible = true; c.rotation.y = Math.atan2(-SUN.x, -SUN.z); const n = cos(a - Math.atan2(-SUN.x, -SUN.z)) < 0 ? -1 : 1; c.scale.set(max(.45, abs(cos(a - Math.atan2(-SUN.x, -SUN.z))) * .45 + .55) * s.x * n, 1, L); const o = -this.m.position.y * SUN.k * .0; c.position.set(SUN.x * (h * SUN.k - o) + SUN.x * this.m.position.y * SUN.k, -h + .025, SUN.z * (h * SUN.k - o) + SUN.z * this.m.position.y * SUN.k); c.material.uniforms.so.value = .42 * clamp(1 - h * .07, .25, 1); }
   front(t) { this.frame('t', KIDS[this.n] ? 7 : 0, 0, .008 * sin(t * 2.6) + .008); }
 }
 /* head for buttons */

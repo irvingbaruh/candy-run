@@ -1,11 +1,11 @@
 // Squizy Sweet Towns: player, camera, quest, rooms, tube ride.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { AT } from './data.js?v=4238aa9e';
-import { Hero, IDS, loadSheet, loadAll, onLoad, heroTime } from './hero.js?v=4238aa9e';
-import { creator, worldMap, N as TOWNS } from './menu.js?v=4238aa9e';
-import { themeOf } from './themes.js?v=4238aa9e';
-import { makeLayout, buildTown, buildRoom, initMaterials, toWorld, toLocal, streetAt, groundY, atlasPlane, boardMat, Batch, Boards, donut, eggMesh, M, SHOPS, SPOTS, rng } from './world.js?v=4238aa9e';
+import { AT } from './data.js?v=dba96c17';
+import { Hero, IDS, loadSheet, loadAll, sheetsOf, onLoad, heroTime } from './hero.js?v=dba96c17';
+import { creator, worldMap, N as TOWNS } from './menu.js?v=dba96c17';
+import { themeOf } from './themes.js?v=dba96c17';
+import { makeLayout, buildTown, buildRoom, initMaterials, toWorld, toLocal, streetAt, groundY, atlasPlane, boardMat, Batch, Boards, donut, eggMesh, M, SHOPS, SPOTS, rng } from './world.js?v=dba96c17';
 
 const $ = id => document.getElementById(id), { sin, cos, PI, abs, min, max, hypot, atan2, floor, exp } = Math;
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, wait = ms => new Promise(r => setTimeout(r, ms));
@@ -15,14 +15,15 @@ const save = (() => { try { return JSON.parse(localStorage.getItem('squizy-towns
 save.me = IDS.includes(save.me) ? save.me : 'boy'; save.level = max(1, save.level | 0 || 1); save.pts |= 0; window.SQW?.wallet(save, 'pts');
 
 /* ---------- renderer ---------- */
+function save0() { try { return +localStorage.getItem('squizy-towns-q') || 9; } catch { return 9; } }
 const rend = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' });
-rend.setPixelRatio(min(devicePixelRatio, 1.75)); rend.shadowMap.enabled = true; rend.shadowMap.type = THREE.PCFSoftShadowMap;
+const PHONE = matchMedia('(pointer:coarse)').matches, TOPQ = min(devicePixelRatio, PHONE ? 1.6 : 1.75); let quality = clamp(save0(), .85, TOPQ); rend.setPixelRatio(quality); rend.shadowMap.enabled = true; rend.shadowMap.type = PHONE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, .1, 900); scene.fog = new THREE.Fog('#ffe3e6', 70, 330); scene.background = new THREE.Color('#ffd3e2');
 const hemi = new THREE.HemisphereLight('#fff7fb', '#ffdce6', 1.85), sun = new THREE.DirectionalLight('#fff0d2', 1.15); scene.add(hemi, sun, sun.target);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 140 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04;
+sun.castShadow = true; sun.shadow.autoUpdate = false; sun.shadow.mapSize.set(PHONE ? 1536 : 2048, PHONE ? 1536 : 2048); Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 140 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04;
 function size() { rend.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); } addEventListener('resize', size); size();
 
-let light = themeOf(1); const mood = () => { const a = light; hemi.color.set(a.hemi[0]); hemi.groundColor.set(a.hemi[1]); hemi.intensity = a.hemi[2]; sun.intensity = a.sun[1]; sun.color.set(a.sun[0]); };
+let light = themeOf(1); const mood = () => { const a = light; hemi.color.set(a.hemi[0]); hemi.groundColor.set(a.hemi[1]); hemi.intensity = a.hemi[2] * .84; sun.intensity = a.sun[1] * 1.24; sun.shadow.needsUpdate = true; sun.color.set(a.sun[0]); };
 // shops have a scene of their own, so they can be seen through the open door
 const rs = new THREE.Scene(); rs.background = new THREE.Color('#ffe9d6'); { const h = new THREE.HemisphereLight('#fff7fb', '#ffdce6', .72), s = new THREE.DirectionalLight('#ffe2b4', 1.2); s.position.set(-16, 30, 17); s.target.position.set(0, 0, 1); s.castShadow = true; s.shadow.mapSize.set(2048, 2048); Object.assign(s.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 80 }); s.shadow.bias = -.0006; s.shadow.normalBias = .03; s.shadow.radius = 5; s.shadow.autoUpdate = false; rs.userData.sun = s; rs.add(h, s, s.target); }
 
@@ -66,7 +67,7 @@ const PN = 240, parts = [], pm = new THREE.InstancedMesh(new THREE.OctahedronGeo
 for (let i = 0; i < PN; i++) { parts.push({ l: 0, x: 0, y: -99, z: 0 }); pm.setColorAt(i, new THREE.Color('#fff')); } let pi = 0;
 const CC = ['#ff5b8e', '#ffd23f', '#5fd068', '#58c7ee', '#b98cf0', '#ffffff'].map(c => new THREE.Color(c));
 function burst(x, y, z, n, v = 4, c = null, s = .1, up = 3) { for (let i = 0; i < n; i++) { const p = parts[pi], a = Math.random() * 6.3, k = Math.random(); Object.assign(p, { x, y, z, vx: cos(a) * v * k, vz: sin(a) * v * k, vy: up * (.4 + Math.random()), l: .5 + Math.random() * .5, s: s * (.5 + Math.random()) }); pm.setColorAt(pi, c || CC[i % 6]); pi = (pi + 1) % PN; } pm.instanceColor.needsUpdate = true; }
-const mt = new THREE.Matrix4(); function stepParts(dt) { parts.forEach((p, i) => { if (p.l > 0) { p.l -= dt; p.vy -= 9 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; } const s = p.l > 0 ? p.s * min(1, p.l * 3) : 0; mt.makeScale(s, s, s).setPosition(p.x, p.y, p.z); pm.setMatrixAt(i, mt); }); pm.instanceMatrix.needsUpdate = true; }
+const mt = new THREE.Matrix4(); let pLive = 1; function stepParts(dt) { const live = parts.some(p => p.l > 0); if (!live && !pLive) return; pLive = live; parts.forEach((p, i) => { if (p.l > 0) { p.l -= dt; p.vy -= 9 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; } const s = p.l > 0 ? p.s * min(1, p.l * 3) : 0; mt.makeScale(s, s, s).setPosition(p.x, p.y, p.z); pm.setMatrixAt(i, mt); }); pm.instanceMatrix.needsUpdate = true; }
 
 /* ---------- sound ---------- */
 let ac, out, on = save.snd !== 0; function audio() { if (ac) { ac.resume(); vload(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); out = ac.createGain(); out.gain.value = on ? .5 : 0; out.connect(ac.destination); music(); }
@@ -213,10 +214,11 @@ async function openDoor() {
 const raf = () => new Promise(r => frames.push(r)), frames = [];
 let ride = null;
 const TR = 2.7, SPECIAL = { bolt: 'Speed candy', magnet: 'Coin magnet', rainbow: 'Hint candy' };
-const wallMat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { T: { value: 0 }, E: { value: 1 }, L: { value: new THREE.Color() }, H: { value: new THREE.Color() } }, vertexShader: 'varying vec2 u;varying float d;varying vec3 w;void main(){u=uv;w=position;vec4 p=modelViewMatrix*vec4(position,1.);d=-p.z;gl_Position=projectionMatrix*p;}',
-  fragmentShader: `uniform float T,E;uniform vec3 L,H;varying vec2 u;varying float d;varying vec3 w;
-  float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
-  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+const noiseT = (() => { const a = new Uint8Array(256 * 256); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 256; const t = new THREE.DataTexture(a, 256, 256, THREE.RedFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
+const wallMat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { N: { value: noiseT }, T: { value: 0 }, E: { value: 1 }, L: { value: new THREE.Color() }, H: { value: new THREE.Color() } }, vertexShader: 'varying vec2 u;varying float d;varying vec3 w;void main(){u=uv;w=position;vec4 p=modelViewMatrix*vec4(position,1.);d=-p.z;gl_Position=projectionMatrix*p;}',
+  fragmentShader: `uniform sampler2D N;uniform float T,E;uniform vec3 L,H;varying vec2 u;varying float d;varying vec3 w;
+  float h(vec2 p){return texture2D(N,(p+.5)/256.).r;}
+  float n(vec2 p){return texture2D(N,(p+.5)/256.).r;}
   vec3 pal(float t){t=fract(t)*5.;vec3 a=vec3(.13,.55,.98),b=vec3(.95,.32,.66),c=vec3(.55,.32,.95),e=vec3(.05,.74,.72),f=vec3(1.,.56,.3);return t<1.?mix(a,b,smoothstep(.55,1.,t)):t<2.?mix(b,c,smoothstep(.55,1.,t-1.)):t<3.?mix(c,e,smoothstep(.55,1.,t-2.)):t<4.?mix(e,f,smoothstep(.55,1.,t-3.)):mix(f,a,smoothstep(.55,1.,t-4.));}
   void main(){float x=u.x,v=u.y,q=abs(v>.5?v-1.:v),top=smoothstep(.12,.5,q);
    vec3 b=pal(x*.0042);float s=fract(x*.03+v*2.);vec3 c=mix(b,b*1.25+.13,smoothstep(.46,.5,s)*smoothstep(1.,.96,s));
@@ -230,7 +232,7 @@ const wallMat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { T
    float fl=n(vec2(x*.55+T*.55,v>.5?(v-1.)*34.:v*34.)),f2=n(vec2(x*1.5+T*1.1,(v>.5?v-1.:v)*70.+4.));vec3 lc=mix(L*.82,H,smoothstep(.45,.95,fl*.6+f2*.55));lc+=.5*smoothstep(.72,.86,f2)*fl;lc=mix(lc,vec3(1.),.8*smoothstep(wd-.022,wd,q+.012*f2));c=mix(c,lc,l);
    float far=1.-exp(-max(d-7.,0.)*.028);c=mix(c,pal(x*.0042+.04)*.42+vec3(.05,.0,.12),far*.9);float day=smoothstep(E-22.,E-1.,x);c=mix(c,c*1.15+vec3(.16,.13,.1),day);gl_FragColor=vec4(c,1.);}` });
 const EXIT = new THREE.Vector3(0, 32, 37), rd = new THREE.Scene(), rh = new THREE.HemisphereLight('#ffffff', '#ffd9ec', 1.1), rl = new THREE.DirectionalLight('#fff4e0', 1.6); rl.position.set(-6, 12, 5); rd.add(rh, rl);
-const mouth = [new THREE.Plane(new THREE.Vector3(0, 0, -1), EXIT.z + .5)];
+const mouth = new THREE.Plane(new THREE.Vector3(0, 0, -1), EXIT.z + .5);
 function makeRide() {
   const pts = []; for (let i = 0; i <= 19; i++) { const e = min(1, i / 2) * min(1, (19 - i) / 2); pts.push(new THREE.Vector3(sin(i * .95) * 15 * e, cos(i * .62) * 8 * e - i * 3.4, -i * 17)); } { const o = EXIT.clone().sub(pts[19]); pts.forEach(p => p.add(o)); }
   const c = new THREE.CatmullRomCurve3(pts); c.arcLengthDivisions = 900; const len = c.getLength(), g = new THREE.Group(), tube = new THREE.Mesh(tubeGeo(c, TR, 560, len), wallMat); tube.frustumCulled = false; g.add(tube); wallMat.uniforms.E.value = len; { const a = c.getTangentAt(1), rim = new THREE.Mesh(new THREE.TorusGeometry(TR + .16, .34, 14, 48), new THREE.MeshStandardMaterial({ color: '#ff8fc0', roughness: .35 })); rim.position.copy(c.getPointAt(1)); rim.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), a); g.add(rim); }
@@ -301,7 +303,7 @@ function move(dt) {
   const cy = room ? PI : yaw, R = room ? .3 : .42; boost = max(0, boost - dt); P.look = max(0, (P.look || 0) - dt); let want = null;
   if (run) want = cy + atan2(-ix, iy);
   else if (path && !lock && !held && !high) { let t = path.p[0]; while (t && hypot(t[0] - P.x, t[1] - P.z) < (path.p.length > 1 ? .4 : .14)) { path.p.shift(); t = path.p[0]; } if (!t) { const f = path.then; path = null; if (f) f(); } else { want = atan2(t[0] - P.x, t[1] - P.z); m = 1; if (hypot(P.x - path.x, P.z - path.z) > .25) { path.x = P.x; path.z = P.z; path.stuck = 0; } else if ((path.stuck += dt) > .7) path = null; } }
-  const go = want !== null, sp = (room ? 3.7 : boost > 0 ? 10 : 6.2) * m;
+  const go = want !== null, sp = (room ? 3.6 : boost > 0 ? 10 : 5.9) * m;
   if (go) { P.dir = wrap(turn(P.dir, want, dt * (path ? 13 : 16))); const q = path ? min(sp * dt, hypot(path.p[0][0] - P.x, path.p[0][1] - P.z)) : sp * dt; P.x += sin(want) * q; P.z += cos(want) * q; P.idle = 0; if (!room && !(P.look > 0)) { const d = wrap(P.dir - yaw); yaw += clamp(d, -1.5, 1.5) * dt * (abs(d) > 2.5 && !path ? .25 : path ? 1.9 : 1.35); } } else P.idle += dt; const moving = go || P.auto;
   // walls
   const boxes = room ? room.boxes : L.boxes; let fl = 0;
@@ -318,7 +320,7 @@ function move(dt) {
   // the shop door opens when you come close, and going through it takes you in
   if (!room) for (const s of L.shops) { const l = toLocal(s, P.x, P.z), near = s.want || (P.y < 2 && abs(l.x) < 2.4 && l.z > s.hd - 1 && l.z < s.hd + 3.4); if (near && !s.was) SFX.door(); s.was = near; s.door.o += ((near ? 1 : 0) - s.door.o) * min(1, dt * 5.5); s.door.lv.forEach((d, i) => d.rotation.y = (i ? 1 : -1) * -1.95 * s.door.o); if (!lock && moving && P.y < .8 && abs(l.x) < .85 && l.z < s.hd + .95 && l.z > 0 && cos(P.dir - s.rot - PI) > .5) { enter(s.kind); break; } }
   else if (!lock && P.z > 5.45 && abs(P.x) < 1.7) leave();
-  me.ph += dt * (room ? .92 : boost > 0 ? 1.95 : 1.42) * (P.auto ? .8 : max(.5, m)); P.moving = moving; P.fl = fl;
+  me.ph += dt * (room ? 1.25 : boost > 0 ? 2.3 : 1.75) * (P.auto ? .8 : max(.5, m)); P.moving = moving; P.fl = fl;
 }
 /* draw the character for the camera that looks at it */
 function drawMe() {
@@ -326,25 +328,27 @@ function drawMe() {
   if (inRoom && cross) { const l = toLocal(cross, x, z), c = toLocal(cross, cx, cz); x = l.x; z = l.z + ZD - cross.hd; y = 0; d -= cross.rot; cx = c.x; cz = c.z + ZD - cross.hd; }
   me.o.position.set(x, y, z); me.o.rotation.set(0, 0, 0); const face = atan2(cx - x, cz - z); me.m.rotation.set(0, face, 0); const rel = wrap(d - face - PI), up = P.air && P.y > P.fl + .35;
   if (P.jet > 0) me.front(T); else if (up && abs(rel) < 1.3) P.vy > 3 ? me.frame('a', 5) : P.vy > -5 ? me.frame('a', 6) : me.frame('a', me.n[0] === 'c' ? 9 : 8); else me.view(rel, P.moving && !up, T);
-  me.sh.visible = true; me.sh.position.y = P.fl - P.y + .03; const q = clamp(1 - (P.y - P.fl) * .08, .3, 1); me.sh.scale.set(q * 1.15, q * .8, 1);
+  me.sh.visible = true; me.sh.position.y = P.fl - P.y + .03; const q = clamp(1 - (P.y - P.fl) * .08, .3, 1); me.sh.scale.set(q * 1.1, q * .78, 1); if (inRoom && cross) me.cast.visible = false; else me.shade(max(0, P.y - P.fl), atan2(cx - x, cz - z));
 }
 function camera(dt) {
   let p, l, k = 13, f = boost > 0 ? 64 : 56; if (shot) { p = shot.p; l = shot.l; k = shot.hard ? 60 : 4.5; f = shot.fov || (shot.hard ? 56 : 62); }
   else if (room) { const tall = cam.aspect < .8; l = V1.set(clamp(P.x, -3.4, 3.4) * (tall ? .9 : .35), 1.55, tall ? P.z - 4.4 : -1.6 + P.z * .1); p = V2.set(l.x, tall ? 3.7 : 3.9, tall ? min(10.6, P.z + 5.9) : 9.6 + P.z * .12); k = ease > 0 ? 2.6 : 6; f = tall ? 62 : 46; }
-  else { const h = clamp((P.y - 4) / 15, 0, 1), up = P.big ? h * h * (3 - 2 * h) : 0, pt = lerp(pitch, 1.38, up), fx = sin(yaw), fz = cos(yaw), D = (cam.aspect < .8 ? 8.4 : 7.2) + up * (cam.aspect < .8 ? 38 : 26); let d = D; const hy = P.y + 1.5, ty = sin(pt), cy = cos(pt); if (up < .3) for (let s = .8; s <= D; s += .3) { const x = P.x - fx * s * cy, z = P.z - fz * s * cy, y = hy + s * ty; let bad = false; for (const b of L.boxes) { if (b.h < 2) continue; const c = toLocal(b, x, z); if (abs(c.x) < b.hw + .35 && abs(c.z) < b.hd + .35 && y < topOf(b, c) + .3) { bad = true; break; } } if (bad) { d = max(1.7, s - .35); break; } } camD = d < camD ? lerp(camD, d, 1 - exp(-14 * dt)) : lerp(camD, d, 1 - exp(-(up ? 9 : 3) * dt)); if (snap) camD = d; p = V2.set(P.x - fx * camD * cy, max(.5, hy + camD * ty + (D - camD) * .12), P.z - fz * camD * cy); l = V1.set(P.x + fx * 3, hy - .1 + P.y * -.05 * (1 - up) - up * 2, P.z + fz * 3); f = lerp(f, cam.aspect < .8 ? 84 : 66, up); if (ease > 0) k = 4; scene.fog.far = fogFar + up * 300; scene.fog.near = 70 + up * 80; if (labels) { labels.visible = up > .25; if (up > .25) for (const s of labels.children) { const q = s.userData, z = cam.position.distanceTo(s.position) * (cam.aspect < .8 ? .052 : .05) * q.k; s.scale.set(z * q.r, z, 1); s.material.opacity = clamp((up - .25) * 3, 0, 1); } } }
+  else { const h = clamp((P.y - 4) / 15, 0, 1), up = P.big ? h * h * (3 - 2 * h) : 0, pt = lerp(pitch, 1.38, up), fx = sin(yaw), fz = cos(yaw), D = (cam.aspect < .8 ? 8.4 : 7.2) + up * (cam.aspect < .8 ? 38 : 26); let d = D; const hy = P.y + 1.5, ty = sin(pt), cy = cos(pt); if (up < .3) for (let s = .8; s <= D; s += .3) { const x = P.x - fx * s * cy, z = P.z - fz * s * cy, y = hy + s * ty; let bad = false; for (const b of L.boxes) { if (b.h < 2 || b.hw < .3) continue; const c = toLocal(b, x, z); if (abs(c.x) < b.hw + .35 && abs(c.z) < b.hd + .35 && y < topOf(b, c) + .3) { bad = true; break; } } if (bad) { d = max(1.7, s - .35); break; } } camD = d < camD ? lerp(camD, d, 1 - exp(-14 * dt)) : lerp(camD, d, 1 - exp(-(up ? 9 : 3) * dt)); if (snap) camD = d; p = V2.set(P.x - fx * camD * cy, max(.5, hy + camD * ty + (D - camD) * .12), P.z - fz * camD * cy); l = V1.set(P.x + fx * 3, hy - .1 + P.y * -.05 * (1 - up) - up * 2, P.z + fz * 3); f = lerp(f, cam.aspect < .8 ? 84 : 66, up); if (ease > 0) k = 4; scene.fog.far = fogFar + up * 300; scene.fog.near = 70 + up * 80; if (labels) { labels.visible = up > .25; if (up > .25) for (const s of labels.children) { const q = s.userData, z = cam.position.distanceTo(s.position) * (cam.aspect < .8 ? .052 : .05) * q.k; s.scale.set(z * q.r, z, 1); s.material.opacity = clamp((up - .25) * 3, 0, 1); } } }
   ease = max(0, ease - dt); const e = snap ? 1 : 1 - exp(-k * dt); snap = 0; camP.lerp(p, e); camL.lerp(l, e); cam.position.copy(camP); cam.lookAt(camL); cam.fov = lerp(cam.fov, f, 1 - exp(-(room ? 4 : 6) * dt)); cam.updateProjectionMatrix();
 }
 /* the view through the shop door: the shop's own scene, seen from the matching spot */
-const pcam = new THREE.PerspectiveCamera(), clip = [new THREE.Plane(new THREE.Vector3(0, 0, -1), ZD - .02)], noClip = []; pcam.matrixAutoUpdate = false; let prt = null;
+const pcam = new THREE.PerspectiveCamera(), clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), ZD - .02), cpl = new THREE.Plane(), c4 = new THREE.Vector4(), q4 = new THREE.Vector4();
+/* cut away everything on the near side of a plane by tilting the camera's near plane; unlike clipping planes this needs no new shaders */
+function oblique(c, plane) { cpl.copy(plane); if (cpl.distanceToPoint(V3.setFromMatrixPosition(c.matrixWorld)) > -.12) return; cpl.applyMatrix4(c.matrixWorldInverse); c4.set(cpl.normal.x, cpl.normal.y, cpl.normal.z, cpl.constant); const e = c.projectionMatrix.elements; q4.set((Math.sign(c4.x) + e[8]) / e[0], (Math.sign(c4.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); c4.multiplyScalar(2 / c4.dot(q4)); e[2] = c4.x; e[6] = c4.y; e[10] = c4.z + 1 - .003; e[14] = c4.w; } pcam.matrixAutoUpdate = false; let prt = null;
 const doorMat = live => new THREE.ShaderMaterial({ uniforms: { t: { value: null }, k: { value: 0 }, r: { value: new THREE.Vector2(1, 1) } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D t;uniform float k;uniform vec2 r;varying vec2 u;void main(){vec3 g=mix(vec3(1.,.82,.5),vec3(1.,.93,.7),smoothstep(0.,.8,u.y));gl_FragColor=vec4(mix(g,texture2D(t,gl_FragCoord.xy/r).rgb,k),1.);\n#include <colorspace_fragment>\n}' });
 const plain = doorMat(), livem = doorMat();
 function portal() {
   let s = cross, bd = 13; if (!s) for (const q of L.shops) { const l = toLocal(q, cam.position.x, cam.position.z), d = hypot(l.x, l.z - q.hd); if (l.z > q.hd + .1 && d < bd && q.door.o > .02) { bd = d; s = q; } }
-  for (const q of L.shops) q.door.hole.material = q === s ? livem : plain; if (!s) return; showRoom(s.kind); const w = rend.domElement.width, h = rend.domElement.height; if (!prt || prt.width !== w || prt.height !== h) { prt?.dispose(); prt = new THREE.WebGLRenderTarget(w, h, { samples: 4, type: THREE.HalfFloatType }); }
+  for (const q of L.shops) q.door.hole.material = q === s ? livem : plain; if (!s) return; showRoom(s.kind); const w = rend.domElement.width, h = rend.domElement.height, z = PHONE ? .62 : .85; if (!prt || prt.width !== (w * z | 0) || prt.height !== (h * z | 0)) { prt?.dispose(); prt = new THREE.WebGLRenderTarget(w * z | 0, h * z | 0, { samples: 2, type: THREE.HalfFloatType }); }
   cam.updateMatrixWorld(); pcam.matrixWorld.multiplyMatrices(doorM(s), cam.matrixWorld); pcam.matrixWorldInverse.copy(pcam.matrixWorld).invert(); pcam.matrix.copy(pcam.matrixWorld); pcam.projectionMatrix.copy(cam.projectionMatrix); pcam.projectionMatrixInverse.copy(cam.projectionMatrixInverse); pcam.matrixWorldAutoUpdate = false;
-  rooms[s.kind].npc.front(T + 1); rend.clippingPlanes = clip; rend.setRenderTarget(prt); rend.render(rs, pcam); rend.setRenderTarget(null); rend.clippingPlanes = noClip; livem.uniforms.t.value = prt.texture; livem.uniforms.r.value.set(w, h); livem.uniforms.k.value = cross ? 1 : clamp(s.door.o * 1.6, 0, 1);
+  rooms[s.kind].npc.front(T + 1); oblique(pcam, clip); rend.setRenderTarget(prt); rend.render(rs, pcam); rend.setRenderTarget(null); livem.uniforms.t.value = prt.texture; livem.uniforms.r.value.set(w, h); livem.uniforms.k.value = cross ? 1 : clamp(s.door.o * 1.6, 0, 1);
 }
-let camD = 7; const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), V3 = new THREE.Vector3();
+const sunAt = new THREE.Vector3(1e9, 0, 0); let camD = 7; const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), V3 = new THREE.Vector3();
 function rideStep(dt) {
   const R = ride, inp = clamp((keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x, -1, 1); R.v = lerp(R.v, 24.5, 1 - exp(-1.2 * dt)); R.s = min(R.len - 1, R.s + R.v * dt);
   const f = frameAt(R.s), f2 = frameAt(R.s + 4), bend = clamp(f2.a.clone().sub(f.a).dot(f.side), -.5, .5); // the bend pushes the donut up the outer wall
@@ -352,9 +356,9 @@ function rideStep(dt) {
   R.cp = snap ? R.phi : lerp(R.cp, R.phi, 1 - exp(-5 * dt)); snap = 0; const n = f.up.clone().multiplyScalar(cos(R.phi)).addScaledVector(f.side, -sin(R.phi)), bob = .04 * sin(T * 9) + .02 * sin(T * 23), pos = onWall(f, R.phi, TR - .46).addScaledVector(n, bob), right = new THREE.Vector3().crossVectors(f.a, n).normalize();
   R.d.position.copy(pos); R.d.quaternion.setFromRotationMatrix(mt.makeBasis(right, n, f.a.clone().negate())); R.d.rotateY(T * .5 + R.phi); R.d.rotateZ(-R.w * .06);
   me.o.position.copy(pos).addScaledVector(n, -.1); me.m.rotation.set(0, 0, 0); me.frame('a', abs(R.w) > 1.2 ? 14 : 15, 0); me.m.scale.multiplyScalar(1.22); const b = frameAt(max(0, R.s - 3.7)), cn = b.up.clone().multiplyScalar(cos(R.cp * .72)).addScaledVector(b.side, -sin(R.cp * .72)); cam.position.copy(b.p).addScaledVector(cn, .12); cam.up.copy(cn); const l = frameAt(R.s + 5); cam.lookAt(l.p.addScaledVector(cn, -.55)); cam.up.set(0, 1, 0); cam.fov = lerp(cam.fov, cam.aspect < .8 ? 88 : 72, 1 - exp(-6 * dt)); cam.updateProjectionMatrix();
-  me.o.quaternion.setFromRotationMatrix(mt.makeBasis(right, n, f.a.clone().negate())); me.o.rotateZ(-clamp(R.w, -2, 2) * .1); me.sh.visible = false;
-  for (const o of R.items) if (o.m.visible) { const ds = o.s - R.s; if (o.key === 'coin') o.m.scale.x = o.w * cos(T * 3.5 + o.s); else { o.m.quaternion.copy(o.q); o.m.rotateZ(sin(T * 3) * .15); if (ds > 0 && ds < 45 && Math.random() < .12) burst(o.m.position.x, o.m.position.y, o.m.position.z, 1, 1, CC[1], .05, 1); }
-    if (abs(ds) < .9 && abs(o.phi - R.phi) < (o.key === 'coin' ? .36 : .46)) { o.m.visible = false; burst(o.m.position.x, o.m.position.y, o.m.position.z, o.key === 'coin' ? 6 : 26, 3, o.key === 'coin' ? CC[1] : null, .05, 2); if (o.key === 'coin') { pts(5); SFX.coin(); } else { save.bag[o.key]++; SFX.magic(); toast(`<b>${SPECIAL[o.key]}!</b>Saved for the next towns.`, 1900); } } else if (ds < -4) o.m.visible = false; }
+  me.o.quaternion.setFromRotationMatrix(mt.makeBasis(right, n, f.a.clone().negate())); me.o.rotateZ(-clamp(R.w, -2, 2) * .1); me.sh.visible = me.cast.visible = false;
+  for (const o of R.items) { const ds = o.s - R.s; o.m.visible = !o.off && ds > -4 && ds < 70; if (!o.m.visible) continue; if (o.key === 'coin') o.m.scale.x = o.w * cos(T * 3.5 + o.s); else { o.m.quaternion.copy(o.q); o.m.rotateZ(sin(T * 3) * .15); if (ds > 0 && ds < 45 && Math.random() < .12) burst(o.m.position.x, o.m.position.y, o.m.position.z, 1, 1, CC[1], .05, 1); }
+    if (abs(ds) < .9 && abs(o.phi - R.phi) < (o.key === 'coin' ? .36 : .46)) { o.off = 1; o.m.visible = false; burst(o.m.position.x, o.m.position.y, o.m.position.z, o.key === 'coin' ? 6 : 26, 3, o.key === 'coin' ? CC[1] : null, .05, 2); if (o.key === 'coin') { pts(5); SFX.coin(); } else { save.bag[o.key]++; SFX.magic(); toast(`<b>${SPECIAL[o.key]}!</b>Saved for the next towns.`, 1900); } } }
   const wet = max(0, 1 - abs(R.phi) * .9); for (let i = 0; i < 3; i++) if (Math.random() < .35 + wet * .6) { const e = pos.clone().addScaledVector(f.a, -1.1).addScaledVector(right, (Math.random() - .5) * 1.9).addScaledVector(n, -.3), p = parts[pi]; Object.assign(p, { x: e.x, y: e.y, z: e.z, vx: f.a.x * 15 + n.x * 2 + (Math.random() - .5) * 2, vy: f.a.y * 15 + n.y * 3, vz: f.a.z * 15 + n.z * 2, l: .3 + Math.random() * .3, s: .02 + Math.random() * .045 }); pm.setColorAt(pi, Math.random() < .5 ? CC[5] : liqH); pm.instanceColor.needsUpdate = true; pi = (pi + 1) % PN; }
 }
 const liqH = new THREE.Color('#bdf0ff');
@@ -372,7 +376,8 @@ function doAct() { if (act && !lock) { const f = act.f; act = null; $('act').hid
 
 /* ---------- loop ---------- */
 const clock = new THREE.Clock(); let demo = 0;
-function loop() { step(min(.05, clock.getDelta())); requestAnimationFrame(loop); }
+let qt = 0, qn = 0, qs = 0; function pace(d) { if (d > .25 || document.hidden) return; qt += d; if (++qn < 50) return; const a = qt / qn; qt = qn = 0; if (a > .0215 && quality > .85) { quality = max(.85, quality * (a > .032 ? .78 : .88)); qs = 0; } else if (a < .0172 && quality < TOPQ && ++qs === 12) { quality = min(TOPQ, quality * 1.1); qs = -40; } else return; rend.setPixelRatio(quality); size(); try { localStorage.setItem('squizy-towns-q', quality.toFixed(2)); } catch { } }
+function loop() { const d = clock.getDelta(); pace(d); step(min(.05, d)); requestAnimationFrame(loop); }
 function step(dt) {
   T += dt; frames.splice(0).forEach(f => f()); tubeMats.forEach(m => m.uniforms.T.value = T * 14); wallMat.uniforms.T.value = T * 6;
   if (mode === 'town' || mode === 'room') {
@@ -397,14 +402,14 @@ function step(dt) {
   if (ringT > 0) { ringT -= dt * (path ? 0 : 2.4); if (!path && ringT > .5) ringT = .5; ring.visible = ringT > 0; const q = 1 + .12 * sin(T * 7); ring.children[0].scale.set(q, q, 1); ring.children.forEach(m => m.material.opacity = min(1, ringT * 2) * .92); }
   heroTime.value = T; if (mode === 'town' || mode === 'room') drawMe();
   if (W && W.g.visible) { const y = atan2(cam.position.x - (mode === 'menu' || mode === 'pick' ? 0 : camL.x), cam.position.z - (mode === 'menu' || mode === 'pick' ? 0 : camL.z)); W.boards.update(y); W.lolly.rotation.y = sin(T * .8) * .7 + y; const a = coinMesh.instanceMatrix.array; L.coins.forEach((o, i) => { const w = o.on ? cos(T * 3 + i) * (o.big ? .95 : .62) : 0, h = o.on ? (o.big ? .95 : .62) : 0, j = i * 16; a.set([cos(y) * w, 0, -sin(y) * w, 0, 0, h, 0, 0, sin(y), 0, cos(y), 0, o.x, o.y - h / 2 + sin(T * 2 + i) * .06, o.z, 1], j); }); coinMesh.instanceMatrix.needsUpdate = true; }
-  sky.position.set(cam.position.x, 0, cam.position.z); const far = P.big && P.y > 8 && mode === 'town', f = mode === 'menu' || mode === 'pick' ? V1.set(0, 0, 0) : V1.set(P.x, 0, P.z); const sk = far ? 62 : 34; if (sun.shadow.camera.right !== sk) { Object.assign(sun.shadow.camera, { left: -sk, right: sk, top: sk, bottom: -sk }); sun.shadow.camera.updateProjectionMatrix(); } if (far) f.set(0, 0, 0); sun.target.position.copy(f); sun.position.set(f.x - 26, 48, f.z + 24); stepParts(dt);
-  const S = room ? rs : mode === 'ride' ? rd : scene; if (pm.parent !== S) S.add(pm); if (wm?.open && $('fade').style.opacity !== '1') return; if (mode === 'town' && !lock || cross) portal(); if (mode === 'ride' && ride.s > ride.len - 95) { rend.clippingPlanes = mouth; rend.render(scene, cam); rend.clippingPlanes = noClip; rend.autoClear = false; rend.clearDepth(); rend.render(rd, cam); rend.autoClear = true; } else rend.render(S, cam);
+  sky.position.set(cam.position.x, 0, cam.position.z); const far = P.big && P.y > 8 && mode === 'town', f = mode === 'menu' || mode === 'pick' ? V1.set(0, 0, 0) : V1.set(P.x, 0, P.z); const sk = far ? 62 : 34; if (far) f.set(0, 0, 0); if (sun.shadow.camera.right !== sk) { Object.assign(sun.shadow.camera, { left: -sk, right: sk, top: sk, bottom: -sk }); sun.shadow.camera.updateProjectionMatrix(); sunAt.x = 1e9; } if (hypot(f.x - sunAt.x, f.z - sunAt.z) > 8) { sunAt.copy(f); sun.target.position.copy(f); sun.position.set(f.x - 26, 48, f.z + 24); sun.shadow.needsUpdate = true; } stepParts(dt);
+  const S = room ? rs : mode === 'ride' ? rd : scene; if (pm.parent !== S) S.add(pm); if (wm?.open && $('fade').style.opacity !== '1') return; if (mode === 'town' && !lock || cross) portal(); if (mode === 'ride' && ride.s > ride.len - 95) { cam.updateMatrixWorld(); oblique(cam, mouth); rend.render(scene, cam); cam.updateProjectionMatrix(); rend.autoClear = false; rend.clearDepth(); rend.render(rd, cam); rend.autoClear = true; } else rend.render(S, cam);
 }
 /* character creator: your character on a marshmallow in the town square, turn it with a finger */
 let spin = 0, podA = 0, podL = null; function podium() {
   if (podL !== L) { podL = L; let best = -1; for (let i = 0; i < 72; i++) { const a = i / 72 * 2 * PI; let d = 9; while (d < 24 && openAt(sin(a) * d, cos(a) * d, 1.5) && openAt(sin(a + .1) * d, cos(a + .1) * d, .6) && openAt(sin(a - .1) * d, cos(a - .1) * d, .6)) d += .4; const clear = d - (W.pads.some(p => hypot(p.x - sin(a) * 8, p.z - cos(a) * 8) < 3) ? 6 : 0); if (clear > best) { best = clear; podA = a; } } }
   const wide = innerWidth >= innerHeight, bot = $('pickb').getBoundingClientRect().top - 6, top = innerHeight < 500 ? 14 : 78, cx = wide ? innerWidth * .27 : innerWidth / 2, H = max(120, bot - top), F = 30, d = 2.35 * innerHeight / H / (2 * Math.tan(F * PI / 360)), s = sin(podA), c = cos(podA), z = 7.2; cam.fov = F; cam.position.set(s * (z + d), 2.1, c * (z + d)); cam.lookAt(s * z, 1.25, c * z); cam.setViewOffset(innerWidth, innerHeight, innerWidth / 2 - cx, innerHeight / 2 - (top + bot) / 2, innerWidth, innerHeight);
-  if (me.o.parent !== scene) scene.add(me.o); me.o.position.set(s * z, .18, c * z); me.o.rotation.set(0, 0, 0); me.m.rotation.set(0, podA, 0); me.view(wrap(PI + spin), false, T); me.sh.visible = true; me.sh.position.y = .03; me.sh.scale.set(1.15, .8, 1); }
+  if (me.o.parent !== scene) scene.add(me.o); me.o.position.set(s * z, .18, c * z); me.o.rotation.set(0, 0, 0); me.m.rotation.set(0, podA, 0); me.view(wrap(PI + spin), false, T); me.sh.visible = true; me.sh.position.y = .03; me.sh.scale.set(1.1, .78, 1); me.shade(0, podA); }
 
 /* ---------- input ---------- */
 addEventListener('keydown', e => { if (e.repeat && e.code !== 'Space') return; if (mode === 'menu' || mode === 'pick') return; if (mode2 === 'talk') { if (['KeyE', 'Enter', 'Space'].includes(e.code) && !e.repeat) { e.preventDefault(); advance(); } return; } if (!$('notev').hidden) { if (['Enter', 'KeyE', 'Space', 'Escape'].includes(e.code) && !e.repeat) { e.preventDefault(); paperRes?.(); } return; } if (!$('lockv').hidden) { if (e.code === 'Escape') closeLock(); return; } if (!$('mapv').hidden) { if (['KeyM', 'Escape', 'KeyE', 'Enter'].includes(e.code)) { e.preventDefault(); closeMap(); } return; } if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); keys[e.code] = 1; if ((e.code === 'KeyE' || e.code === 'Enter') && !e.repeat) { e.preventDefault(); doAct(); } if (e.code === 'KeyM' && hasMap && !lock) openMap(); if (/^Digit[123]$/.test(e.code)) $('bag').children[e.code[5] - 1]?.click(); });
@@ -437,7 +442,7 @@ async function boot() {
   const A = AT.coin, cc = $('coin'); cc.getContext('2d').drawImage(a1.image, A[0], A[1], A[2], A[3], 0, 0, 56, 56); const coin = cc.toDataURL(); { const st = document.createElement('style'); st.textContent = `.cn{background-image:url(${coin})}`; document.head.append(st); } paintPts();
   make = creator({ save, store, coin, sfx: SFX, paintPts, change: async l => { const n = save.me; if (me.n !== n) { await loadAll(n); if (save.me !== n) return; } me.set(n, l); showRoom(null); } });
   wm = worldMap({ save, sfx: SFX, tx: { a: a1.image, b: a2.image, AT }, go: startTown });
-  for (const k in SHOPS) { showRoom(k); tick(); await frames2(); } showRoom(null); rend.compile(scene, cam);
+  const w8 = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType }); cam.position.set(0, 3.5, 10); cam.lookAt(0, 1.5, 0); for (const k in SHOPS) { showRoom(k); rend.setRenderTarget(w8); rend.render(rs, cam); rend.setRenderTarget(null); rend.render(rs, cam); tick(); await frames2(); } showRoom(null); w8.dispose(); rend.compile(scene, cam);
   mode = 'menu'; $('home').hidden = false; loop(); $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500);
 }
 const paintPts = () => { $('pts').textContent = $('spc').textContent = save.pts; };
@@ -456,6 +461,6 @@ const PRICE = { bolt: [60, 'Run fast for a while'], magnet: [90, 'Coins fly to y
 function openShop() { lock = 1; path = null; SFX.hop(); $('shopv').hidden = false; drawShop(); }
 function drawShop() { $('shc').textContent = save.pts; const l = $('shl'); l.innerHTML = ''; for (const k in PRICE) { const [p, t] = PRICE[k], A = AT[k], d = document.createElement('div'), c = document.createElement('canvas'), q = document.createElement('div'), b = document.createElement('button'), z = 116, s = min(z / A[2], z / A[3]) * .94; d.className = 'sit'; c.width = c.height = z; c.getContext('2d').drawImage((A[4] ? tx2 : tx1).image, A[0], A[1], A[2], A[3], (z - A[2] * s) / 2, (z - A[3] * s) / 2, A[2] * s, A[3] * s); q.innerHTML = `<b>${SPECIAL[k]}</b><small>${t}${save.bag[k] ? `. You have ${save.bag[k]}` : ''}</small>`; b.innerHTML = `<i class="cn"></i>${p}`; b.setAttribute('aria-label', `Buy ${SPECIAL[k]} for ${p} coins`); b.className = save.pts < p ? 'no' : ''; b.onclick = () => { if (save.pts < p) { SFX.odd(); b.animate([{ transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], { duration: 160, iterations: 2 }); return; } pts(-p); save.bag[k]++; store(); showBag(); SFX.magic(); vox('y', { p: .6 }); drawShop(); }; d.append(c, q, b); l.append(d); } }
 $('shx').onclick = () => { SFX.hop(); shut('shopv'); };
-async function startTown(l) { if (startTown.b) return; startTown.b = 1; audio(); SFX.door(); lock = 1; await fade(1); mode = 'menu'; wm.hide(); $('home').hidden = $('pick').hidden = true; cam.clearViewOffset(); await loadAll(save.me); me.set(save.me, save.look); await newTown(l); $('hud').hidden = false; $('world').hidden = false; $('jump').hidden = false; spawn(); mode = 'town'; inTown = true; showBag(); world(min(TOWNS, l + 1)); await fade(0); lock = 0; startTown.b = 0; cv.focus(); toast(`<b>${L.name}</b>Town ${L.level}`, 3200); }
+async function startTown(l) { if (startTown.b) return; startTown.b = 1; audio(); SFX.door(); lock = 1; await fade(1); mode = 'menu'; wm.hide(); $('home').hidden = $('pick').hidden = true; cam.clearViewOffset(); await loadAll(save.me); sheetsOf(save.me).forEach(t => rend.initTexture(t)); me.set(save.me, save.look); await newTown(l); $('hud').hidden = false; $('world').hidden = false; $('jump').hidden = false; spawn(); mode = 'town'; inTown = true; showBag(); world(min(TOWNS, l + 1)); await fade(0); lock = 0; startTown.b = 0; cv.focus(); toast(`<b>${L.name}</b>Town ${L.level}`, 3200); }
 boot().catch(e => { console.error(e); $('load').innerHTML = '<p>The town could not load. Please refresh the page.</p>'; });
 window.__town = { P, spots: SPOTS, get L() { return L; }, get W() { return W; }, get stage() { return stage; }, get mode() { return mode; }, get act() { return act; }, get room() { return room; }, get relic() { return relic; }, get lock() { return lock; }, dial, get ride() { return ride; }, get path() { return path; }, save, useCandy, showBag, get trail() { return trail; }, newTown, jumpIn, startTown, screen, enter, walkTo, tap, me: () => me, roads: () => { opened = true; roads(); }, setYaw: v => { yaw = v; snap = 1; }, get yaw() { return yaw; }, step, cam, rend, set shot(v) { shot = v; } };

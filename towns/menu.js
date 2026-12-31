@@ -1,6 +1,8 @@
 // Start screens: title, character creator (same colours and looks as Squizy Sweet Run) and the world map of 30 towns.
-import { IDS, PARTS, OC, PAL, SPX, face } from './hero.js?v=4238aa9e';
-import { THEMES, themeOf } from './themes.js?v=4238aa9e';
+import { IDS, PARTS, OC, PAL, SPX, face } from './hero.js?v=dba96c17';
+import { THEMES, themeOf } from './themes.js?v=dba96c17';
+import { isOwner } from './owner.js?v=dba96c17';
+const boss = isOwner();
 const $ = id => document.getElementById(id), { sin, cos, PI, min, max, hypot, floor } = Math, clamp = (v, a, b) => min(b, max(a, v));
 export const N = 30, townName = l => themeOf(l).town + (l > THEMES.length ? ' ' + (1 + ((l - 1) / THEMES.length | 0)) : '');
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -66,14 +68,14 @@ export function worldMap({ save, tx, go, sfx }) {
     const path = m => { g.beginPath(); g.moveTo(X(P[0]), Y(P[0])); for (let i = 0; i < m; i++) { const a = P[max(0, i - 1)], b = P[i], d = P[i + 1], e = P[min(N - 1, i + 2)]; g.bezierCurveTo((b.x + (d.x - a.x) / 6) * S + ox, (b.y + (d.y - a.y) / 6) * S + oy, (d.x - (e.x - b.x) / 6) * S + ox, (d.y - (e.y - b.y) / 6) * S + oy, X(d), Y(d)); } };
     if (save.level > 1) { path(min(save.level, N) - 1); g.strokeStyle = '#fff'; g.lineWidth = 21 * S; g.stroke(); g.strokeStyle = '#e02b84'; g.lineWidth = 14 * S; g.stroke(); g.strokeStyle = '#ffb4d6'; g.lineWidth = 4 * S; g.setLineDash([2 * S, 22 * S]); g.lineDashOffset = -T * 40 * S; g.stroke(); g.setLineDash([]); }
     const s = D * clamp(z * 1.05, .74, 1.3);
-    P.forEach((p, i) => { const l = i + 1, lock = l > save.level, cur = l === min(save.level, N), px = X(p), py = Y(p); if (px < -90 || px > cv.width + 90 || py < -90 || py > cv.height + 120) return; if (cur) { const k = T * .8 % 1; g.fillStyle = `rgba(224,43,132,${.35 * (1 - k)})`; g.beginPath(); g.arc(px, py, (12 + k * 62) * s, 0, 7); g.fill(); }
+    P.forEach((p, i) => { const l = i + 1, lock = l > save.level && !boss, cur = l === min(save.level, N), px = X(p), py = Y(p); if (px < -90 || px > cv.width + 90 || py < -90 || py > cv.height + 120) return; if (cur) { const k = T * .8 % 1; g.fillStyle = `rgba(224,43,132,${.35 * (1 - k)})`; g.beginPath(); g.arc(px, py, (12 + k * 62) * s, 0, 7); g.fill(); }
       pin(px, py, s * (sel === l ? 1.35 : 1), lock ? '#b3a6bd' : cur ? '#e02b84' : '#7a35c0', String(l), lock, cur ? Math.abs(sin(T * 3)) * 9 : 0);
       if (z > .42 || cur || sel === l) { g.font = `800 ${17 * s}px ${NAME}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineWidth = 5 * s; g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.strokeText(townName(l), px, py + 23 * s); g.fillStyle = lock ? '#85778e' : '#5a1f57'; g.fillText(townName(l), px, py + 23 * s); } });
     requestAnimationFrame(draw);
   }
   const zoomTo = (k, cx = W / 2, cy = H / 2) => { const wx = x + (cx - W / 2) / z, wy = y + (cy - H / 2) / z; z = clamp(z * k, zmin(), 2.6); x = wx - (cx - W / 2) / z; y = wy - (cy - H / 2) / z; fix(); };
   const flyTo = (l, zz = max(z, .95)) => { const p = townAt(l); fly = { t: performance.now(), x0: x, y0: y, z0: z, x: p.x, y: p.y + (H > W ? 95 : H < 500 ? 22 : 60) / zz, z: zz }; };
-  function pick(l) { sel = l; const h = themeOf(l), lock = l > save.level; $('wc').hidden = false; $('wcb').style.backgroundImage = `url(a/${h.bg}.webp)`; $('wcn').textContent = townName(l); $('wct').textContent = lock ? `Town ${l}. Finish town ${l - 1} to open it.` : `Town ${l}${l < save.level ? ', finished' : ', you are here'}`; $('wgo').hidden = lock; $('wgo').textContent = l < save.level ? 'Visit again' : 'Go to town'; flyTo(l); sfx.hop(); }
+  function pick(l) { sel = l; const h = themeOf(l), lock = l > save.level && !boss; $('wc').hidden = false; $('wcb').style.backgroundImage = `url(a/${h.bg}.webp)`; $('wcn').textContent = townName(l); $('wct').textContent = lock ? `Town ${l}. Finish town ${l - 1} to open it.` : `Town ${l}${l < save.level ? ', finished' : ', you are here'}`; $('wgo').hidden = lock; $('wgo').textContent = l < save.level ? 'Visit again' : 'Go to town'; flyTo(l); sfx.hop(); }
   cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) moved = 0; fly = null; const q = [...ptr.values()]; if (q.length === 2) pinch = hypot(q[0][0] - q[1][0], q[0][1] - q[1][1]); };
   cv.onpointermove = e => { const o = ptr.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY]; if (ptr.size === 1) { x -= (n[0] - o[0]) / z; y -= (n[1] - o[1]) / z; moved += hypot(n[0] - o[0], n[1] - o[1]); fix(); } ptr.set(e.pointerId, n); if (ptr.size === 2) { const q = [...ptr.values()], d = hypot(q[0][0] - q[1][0], q[0][1] - q[1][1]); moved = 99; if (pinch) zoomTo(d / pinch, (q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2); pinch = d; } };
   cv.onpointerup = cv.onpointercancel = e => { ptr.delete(e.pointerId); pinch = 0; if (moved < 9 && e.type === 'pointerup') { let b = 0, bd = 44; for (let l = 1; l <= N; l++) { const p = townAt(l), d = hypot((p.x - x) * z + W / 2 - e.clientX, (p.y - x * 0 - y) * z + H / 2 - 26 - e.clientY); if (d < bd) { bd = d; b = l; } } if (b) pick(b); else { sel = 0; $('wc').hidden = true; } } };

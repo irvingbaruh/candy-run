@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { AT } from './data.js?v=4238aa9e';
-import { THEMES, themeOf } from './themes.js?v=4238aa9e';
+import { AT, FT } from './data.js?v=dba96c17';
+import { THEMES, themeOf } from './themes.js?v=dba96c17';
 
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const { sin, cos, PI, abs, min, max, hypot, atan2 } = Math, TAU = PI * 2;
@@ -156,7 +156,9 @@ export class Batch {
     if (!g.index) { const ix = new Uint32Array(n); for (let i = 0; i < n; i++) ix[i] = i; g.setIndex(new THREE.BufferAttribute(ix, 1)); }
     (this.p[mat] ||= []).push(g);
   }
-  build(parent) { for (const k in this.p) { const m = new THREE.Mesh(mergeGeometries(this.p[k]), M[k]); m.castShadow = k !== 'glow' && k !== 'num' && k !== 'glass'; m.receiveShadow = k !== 'glow'; m.userData.own = true; parent.add(m); this.p[k].forEach(g => g.dispose()); } this.p = {}; }
+  /* cell > 0 cuts the town into blocks, so everything outside the picture is skipped */
+  build(parent, cell = 0) { if (cell) { const p = {}; for (const k in this.p) for (const g of this.p[k]) { g.computeBoundingSphere(); const c = g.boundingSphere.center, r = c.y > 16 || Math.hypot(c.x, c.z) - g.boundingSphere.radius * .5 > cell * 0 + 62 || g.boundingSphere.radius > 7 ? 'o' + Math.floor((Math.atan2(c.x, c.z) + PI) / 1.05) : Math.round(c.x / cell) + ',' + Math.round(c.z / cell); (p[k + '|' + r] ||= []).push(g); } this.p = p; }
+    for (const key in this.p) { const k = key.split('|')[0], m = new THREE.Mesh(mergeGeometries(this.p[key]), M[k]); m.castShadow = k !== 'glow' && k !== 'num' && k !== 'glass' && !key.includes('|o'); m.receiveShadow = k !== 'glow'; m.userData.own = true; parent.add(m); this.p[key].forEach(g => g.dispose()); } this.p = {}; }
 }
 const cache = {}, G = (k, f) => cache[k] ||= f();
 const box = (w, h, d, r = .12) => G(`b${w.toFixed(2)},${h.toFixed(2)},${d.toFixed(2)},${r}`, () => new RoundedBoxGeometry(w, h, d, min(w, h, d) > .3 && r > .13 ? 2 : 1, min(r, w / 2.01, h / 2.01, d / 2.01)));
@@ -248,10 +250,23 @@ function shop(B, s, R, group) {
 export class Boards {
   constructor(parent) { this.k = {}; this.parent = parent; this.sets = []; }
   add(key, x, y, z, h, lean = 0) { (this.k[key] ||= []).push([x, y, z, h, lean]); }
-  build() { for (const k in this.k) { const A = AT[k], g = atlasPlane(k), m = new THREE.InstancedMesh(g, boardMat(A[4]), this.k[k].length); m.frustumCulled = false; m.userData.own = true; this.parent.add(m); this.sets.push([m, this.k[k], A[2] / A[3]]); } }
-  update(yaw) { const s = sin(yaw), c = cos(yaw); for (const [m, L, r] of this.sets) { const a = m.instanceMatrix.array; for (let i = 0; i < L.length; i++) { const [x, y, z, h] = L[i], w = h * r, o = i * 16; a[o] = c * w; a[o + 1] = 0; a[o + 2] = -s * w; a[o + 3] = 0; a[o + 4] = 0; a[o + 5] = h; a[o + 6] = a[o + 7] = 0; a[o + 8] = s; a[o + 9] = 0; a[o + 10] = c; a[o + 11] = 0; a[o + 12] = x; a[o + 13] = y; a[o + 14] = z; a[o + 15] = 1; } m.instanceMatrix.needsUpdate = true; } }
+  build() { for (const k in this.k) { const A = AT[k], g = atlasPlane(k), m = new THREE.InstancedMesh(g, boardMat(A[4]), this.k[k].length); m.frustumCulled = false; m.userData.own = true; this.parent.add(m); this.sets.push([m, this.k[k], A[2] / A[3], k]); } }
+  /* a soft patch under each thing and the long shadow the sun throws; both lie still on the ground */
+  ground() {
+    const sx = .735, sz = -.678, K = .74, put = (mat, order) => { const pos = [], uv = [], ix = []; return { q(a, b, c, d, u) { const n = pos.length / 3; pos.push(...a, ...b, ...c, ...d); uv.push(...u); ix.push(n, n + 1, n + 2, n, n + 2, n + 3); }, end: () => { if (!ix.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const m = new THREE.Mesh(g, mat); m.userData.own = true; m.renderOrder = order; this.parent.add(m); } }; };
+    const S = [0, 1].map(two => put(castMat(two), -2)), P = put(patchMat(), -1);
+    for (const k in this.k) { const A = AT[k], f = FT[k] || [0, 0, .5], H = A[4] ? 2816 : 2720, u0 = (A[0] + 1) / 2048, u1 = (A[0] + A[2] - 1) / 2048, v1 = 1 - (A[1] + 1) / H, v0 = 1 - (A[1] + A[3] * (1 - f[0])) / H; for (const [x, , z, h] of this.k[k]) { const W = h * A[2] / A[3], w = W / 2, L = h * K * (1 - f[0]), px = -sz, pz = sx, c = f[1] * W, a = [x + (-w - c) * px, z + (-w - c) * pz], b = [x + (w - c) * px, z + (w - c) * pz], y = .03, e = max(.3, f[2] * W * .62) + .12;
+      S[A[4] ? 1 : 0].q([a[0], y, a[1]], [b[0], y, b[1]], [b[0] + sx * L, y, b[1] + sz * L], [a[0] + sx * L, y, a[1] + sz * L], [u0, v0, u1, v0, u1, v1, u0, v1]);
+      P.q([x - e, .035, z + e], [x + e, .035, z + e], [x + e, .035, z - e], [x - e, .035, z - e], [0, 0, 1, 0, 1, 1, 0, 1]); } }
+    S.forEach(s => s.end()); P.end();
+  }
+  /* turn to the camera around the middle of the foot; the picture itself shows the front edge, so it stands half a foot closer */
+  update(yaw) { if (abs(yaw - this.y) < .0015) return; this.y = yaw; const s = sin(yaw), c = cos(yaw); for (const [m, L, r, k] of this.sets) { const a = m.instanceMatrix.array, f = FT[k] || [0, 0, 0]; for (let i = 0; i < L.length; i++) { const [x, y, z, h] = L[i], w = h * r, o = i * 16, e = -f[1] * w, q = f[2] * w * .2; a[o] = c * w; a[o + 1] = 0; a[o + 2] = -s * w; a[o + 3] = 0; a[o + 4] = 0; a[o + 5] = h; a[o + 6] = a[o + 7] = 0; a[o + 8] = s; a[o + 9] = 0; a[o + 10] = c; a[o + 11] = 0; a[o + 12] = x + c * e + s * q; a[o + 13] = y - (f[0] + .012) * h; a[o + 14] = z - s * e + c * q; a[o + 15] = 1; } m.instanceMatrix.needsUpdate = true; } }
 }
 export const atlasPlane = k => { const [x, y, w, h, two] = AT[k], H = two ? 2816 : 2720, g = new THREE.PlaneGeometry(1, 1); g.translate(0, .5, 0); const u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, (x + 1 + u.getX(i) * (w - 2)) / 2048, 1 - (y + 1 + (1 - u.getY(i)) * (h - 2)) / H); return g; };
+const gm2 = {}, flatOn = { transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 };
+const castMat = two => gm2['c' + two] ||= new THREE.ShaderMaterial({ ...flatOn, uniforms: { X: { value: two ? tex.atlas2 : tex.atlas } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D X;varying vec2 u;void main(){float a=0.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)a+=texture2D(X,u+vec2(float(i),float(j))*.0016).a;gl_FragColor=vec4(.23,.05,.17,smoothstep(.15,.9,a/9.)*.36);}' });
+const patchMat = () => gm2.p ||= new THREE.ShaderMaterial({ ...flatOn, polygonOffsetFactor: -4, polygonOffsetUnits: -4, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;void main(){float r=length(u);gl_FragColor=vec4(.2,.03,.14,.55*smoothstep(1.,.25,r));}' });
 const bm = {}; export const boardMat = two => bm[two ? 1 : 0] ||= new THREE.MeshBasicMaterial({ map: two ? tex.atlas2 : tex.atlas, transparent: true, alphaTest: .35, side: THREE.DoubleSide });
 
 /* ---------- town scene ---------- */
@@ -298,12 +313,12 @@ export function buildTown(L, zem) {
   for (let i = 0; i < 13; i++) { const t = i * TAU / 13 + R() * .25, r = L.edge + 34 + R() * 34, q = 9 + R() * 9; frost(sin(t) * r, cos(t) * r, q, q * (1.35 + R() * .7), HB[i % 4], HT[i % 3], R() * 6); }
   // clouds
   for (let i = 0; i < 15; i++) { const t = R() * TAU, r = 50 + R() * 90, y = 34 + R() * 30, s = 3 + R() * 3; for (let j = 0; j < 7; j++) B.add('soft', sph(14, 10), TH.clouds[j % 2], sin(t) * r + (j - 3) * s * .85, y + (R() - .3) * s * .7, cos(t) * r + (R() - .5) * s, 0, 0, 0, s * (1.15 - abs(j - 3) * .22)); }
-  L.props.forEach(p => boards.add(p.key, p.x, 0, p.z, p.h)); boards.build();
+  L.props.forEach(p => boards.add(p.key, p.x, 0, p.z, p.h)); boards.build(); boards.ground();
   // bouncy pads
   const pads = L.pads.map(p => { const m = p.kind === 'jelly' ? new THREE.Mesh(gumPad(), new THREE.MeshStandardMaterial({ color: ['#7bdc6b', '#ff9a4a', '#ff6fa5'][p.x * 7 & 1 ? 1 : 0], roughness: .08, transparent: true, opacity: .85, envMapIntensity: .5 })) : new THREE.Mesh(box(2.5, .95, 2.5, .42), new THREE.MeshStandardMaterial({ color: '#ffe6ec', roughness: .85, envMapIntensity: .12 })); m.position.set(p.x, p.kind === 'jelly' ? 0 : .48, p.z); m.castShadow = m.receiveShadow = true; g.add(m); p.y0 = m.position.y; p.top = p.kind === 'jelly' ? .85 : .95; p.m = m; p.sq = 0; if (p.kind !== 'jelly') { const s = new THREE.Mesh(tor(.72, .1), new THREE.MeshStandardMaterial({ color: '#ff8fb8', roughness: .4 })); s.rotation.x = PI / 2; s.position.y = .47; m.add(s); } return p; });
   // street signs at both ends of every street
   const byName = {}; for (const s of L.streets) { const T = byName[s.name] ||= new THREE.MeshStandardMaterial({ envMapIntensity: .08, map: signTex(s.name, '#8f5bd6', '#fff'), roughness: .5 }); for (const e of [0, 1]) { const t = e ? s.b - 3.4 / s.r : s.a + 3.4 / s.r, r = L.ringR(L.rings[s.ring], t) + 3.2, x = sin(t) * r, z = cos(t) * r; if (hit(L, x, z, .2)) continue; B.at(x, 0, z, t + PI); B.add('stripe', caneGeo(2.6), '#fff', 0, 1.3, 0); B.add('soft', box(3, .72, .34, .14), '#fff3f7', 0, 2.55, 0); B.pop(); for (const f of [0, PI]) { const m = new THREE.Mesh(G('sgp', () => new THREE.PlaneGeometry(2.8, .53)), T); m.position.set(x + sin(t + PI + f) * .19, 2.55, z + cos(t + PI + f) * .19); m.rotation.y = t + PI + f; g.add(m); } } }
-  B.build(g);
+  B.build(g, 21);
   // the door that only shows once someone holds the key
   const h = L.doorless, door = new THREE.Group(), DB = new Batch(), leaf = new THREE.Group(), LB = new Batch();
   DB.add('gloss', box(1.75, 2.5, .24, .2), '#ffd24a', 0, 1.22, 0); LB.add('soft', box(1.36, 2.2, .18, .16), '#b57bf0', .68, 1.12, .08); LB.add('gloss', heartStar(5, .34, .16), '#ffd24a', .68, 1.5, .1, 0, 0, 0, 1, 1, .5); LB.add('gloss', sph(10, 8), '#ffd24a', 1.12, 1, .24, 0, 0, 0, .11);
@@ -334,7 +349,7 @@ function questThings(L, g) {
 }
 export const hit = (L, x, z, r) => { for (const b of L.boxes) { const l = toLocal(b, x, z); if (abs(l.x) < b.hw + r && abs(l.z) < b.hd + r + (b.shop ? 2.3 : 0)) return true; } return false; };
 export function groundY(L, x, z) { const r = hypot(x, z), k = clamp((r - L.edge - 1.5) / 40, 0, 1); return k * k * (3 - 2 * k) * (6 + 5 * sin(x * .06 + 1) * cos(z * .05) + 3 * sin(x * .13 + z * .1)); }
-const domeR = u => Math.pow(Math.sin(min(1, u) * PI / 2), .8), domeY = u => Math.cos(u * PI / 2) ** .95;
+const domeR = u => Math.pow(Math.sin(min(1, u) * PI / 2), .8), domeY = u => max(0, Math.cos(u * PI / 2)) ** .95;
 const dome = cap => G('dome' + (cap || 0), () => { const g = new THREE.SphereGeometry(1, 72, 36, 0, TAU, 0, PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const j = i / 73 | 0, a = (i % 73) / 72 * TAU, u = j / 36; let r = domeR(u), y = domeY(u); if (cap) { const lim = .46 + .11 * sin(a * 6) + .04 * sin(a * 10 + 1), k = u < lim ? 1.045 : max(.9, 1.045 - (u - lim) * 3); r *= k; y *= u < lim ? 1.04 : 1.01; } p.setXYZ(i, sin(a) * r, y, cos(a) * r); } g.computeVertexNormals(); return g; });
 const gumPad = () => G('gp', () => new THREE.LatheGeometry([[0, 0], [1.3, 0], [1.38, .12], [1.2, .55], [.95, .8], [.8, .86], [0, .86]].map(p => new THREE.Vector2(...p)), 28));
 

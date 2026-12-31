@@ -36,14 +36,14 @@ function paintData(){
   const r=ls('squizy_race')||{};progress('racing',`Track ${Math.min(30,(r.lv|0)+1)} of 30`,(r.lv|0)/30);
   const tw=ls('squizy-towns')||{},lv=Math.max(1,tw.level|0);progress('towns',`Town ${Math.min(30,lv)} of 30`,(lv-1)/30);
   $('p_lava').textContent='Jump the candy islands';$('b_lava').parentNode.style.visibility='hidden';
-  const nm=ls('bb_name');if(typeof nm==='string'&&nm.trim()){$('meName').firstChild.textContent=nm.trim().slice(0,16)}
+  $('meName').firstChild.textContent=SQW.accName()||'Sign in';$('meName').querySelector('small').textContent=SQW.accName()?'My account':'Save your coins';
 }
 
 // ---- giriş yapılmışsa: ad ve birlikte oynananlar (yalnızca okur; oturumu yenilemez)
 async function friends(){
   const s=ls('bb_s');if(!s||!s.at||s.exp<Date.now()+5000)return;
   const rpc=n=>fetch(URL_+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+s.at,'Content-Type':'application/json'},body:'{}'}).then(r=>r.json());
-  try{const st=await rpc('sq_state');if(st&&st.ok&&st.me){if(st.me.name)$('meName').firstChild.textContent=st.me.name;if(st.me.coin!=null)count(st.me.coin|0)}}catch(e){}
+  try{const st=await rpc('sq_state');if(st&&st.ok&&st.me){if(st.me.name){ls('sq_nm',st.me.name);$('meName').firstChild.textContent=st.me.name}if(st.me.coin!=null)count(st.me.coin|0)}}catch(e){}
   try{const j=await rpc('sq_met');if(j&&j.ok&&j.met&&j.met.length){const fl=$('fl');fl.textContent='';
     for(const q of j.met.slice(0,4)){const d=document.createElement('div'),i=document.createElement('i'),img=document.createElement('img');img.src=`a/${CN[q.l&&q.l.c|0]||'boy'}_h.webp`;img.alt='';i.appendChild(img);d.appendChild(i);d.appendChild(document.createTextNode(String(q.n||'Player')));fl.appendChild(d)}
     $('friends').hidden=false}}catch(e){}
@@ -57,6 +57,10 @@ Object.entries(SQW.GAMES).filter(([id])=>id!=='world'&&!grid.querySelector(`[dat
   c.innerHTML='<span class="tag">NEW</span><span class="pic"></span><span class="name"></span><span class="info"><span class="big">Play</span></span>';
   c.querySelector('.pic').style.backgroundImage=`url(/${id}/cover.jpg),linear-gradient(160deg,${g.c[0]},${g.c[1]})`;
   c.querySelector('.name').textContent=g.name;grid.appendChild(c)});
+
+// ---- hesap
+const chip=document.querySelector('.me');chip.setAttribute('role','button');chip.tabIndex=0;chip.style.cursor='pointer';
+chip.onclick=()=>{beep(520);SQW.account()};chip.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();SQW.account()}};
 
 // ---- oyuna giriş
 let busy=false;

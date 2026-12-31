@@ -58,6 +58,14 @@ const css=`
 #sqtip>div{max-width:340px;background:#fff6ee;border:4px solid #ffd84a;border-radius:26px;padding:18px 20px;animation:sqpop .4s cubic-bezier(.3,1.6,.5,1)}
 #sqtip img{width:72px;height:72px;border-radius:18px;display:block;margin:0 auto 10px}#sqtip p{margin:10px 0 14px;font-size:14px}#sqtip em{font-style:normal;color:#d41f79}
 #sqtip button{border:0;border-radius:20px;padding:9px 34px;background:#ff4f93;color:#fff;font:800 16px SQB,system-ui,sans-serif;cursor:pointer}
+#sqme{position:fixed;left:calc(max(10px,env(safe-area-inset-left)) + var(--l,0px));top:max(10px,env(safe-area-inset-top));z-index:9999;display:none;max-width:104px;height:44px;padding:0 13px;border:3px solid #ffd84a;border-radius:30px;background:#fff;box-shadow:0 4px 10px rgba(60,10,90,.3);font:800 14px SQB,system-ui,sans-serif;color:#5a2f86;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sqacc{position:fixed;inset:0;z-index:99998;display:flex;overflow:auto;padding:16px;background:rgba(40,5,70,.6);font:800 15px/1.35 SQB,system-ui,sans-serif;color:#5a2f86;text-align:center;touch-action:pan-y}
+#sqacc>div{position:relative;margin:auto;width:100%;max-width:320px;background:#fff6ee;border:4px solid #ffd84a;border-radius:26px;padding:18px 20px;animation:sqpop .4s cubic-bezier(.3,1.6,.5,1)}
+#sqacc h2{font-size:22px;color:#d41f79;margin:0 26px 6px}#sqacc p{margin:0 0 10px;font-size:13px}#sqacc .g{display:flex;justify-content:center;min-height:44px;margin-bottom:8px}
+#sqacc label{display:block;text-align:left;font-size:12px;margin-bottom:8px}#sqacc input{display:block;width:100%;margin-top:2px;padding:9px 12px;border:2px solid #d9c2f0;border-radius:14px;background:#fff;color:#3d1580;font:16px system-ui,sans-serif;user-select:text;-webkit-user-select:text}
+#sqacc button{border:0;cursor:pointer;font:800 16px SQB,system-ui,sans-serif}#sqacc [type=submit],#sqacc .out{width:100%;padding:11px;border-radius:22px;background:#ff4f93;color:#fff}#sqacc button:disabled{opacity:.6}
+#sqacc .alt{background:none;color:#5a2f86;text-decoration:underline;font-size:13px;margin-top:4px;padding:6px}#sqacc .x{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;background:#e9dbf7;color:#5a2f86;font-size:22px;line-height:1}
+#sqacc .msg{color:#c41d3f;margin:8px 0 0}#sqacc .msg:empty{display:none}#sqacc .fine{font-size:11px;margin:6px 0 0}#sqacc a{color:#d41f79}
 @keyframes sqpop{from{transform:translateY(60px) scale(.8);opacity:0}}
 @font-face{font-family:SQB;font-weight:800;src:url(/a/b800.woff2)}
 @media(prefers-reduced-motion:reduce){#sqv,#sqv *,#sqv:before,#sqhome{animation:none!important;transition:none!important}}`;
@@ -110,10 +118,12 @@ addEventListener('DOMContentLoaded',()=>{
     const b=document.createElement('button');b.id='sqhome';b.type='button';b.innerHTML='&#9664; World';b.setAttribute('aria-label','Back to Squizy World');
     b.onclick=()=>go('world',40,34);document.body.appendChild(b);
     const a2=document.createElement('button');a2.id='sqadd';a2.type='button';a2.setAttribute('aria-label','Add to home screen');a2.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>';a2.onclick=install;document.body.appendChild(a2);
+    const u=document.createElement('button');u.id='sqme';u.type='button';u.textContent=accName()||'Sign in';u.onclick=account;document.body.appendChild(u);
     const anchor=GAMES[me].anchor;
     setInterval(()=>{const a=document.getElementById(anchor);const r=a&&a.getBoundingClientRect();
       const vis=!!r&&r.width>0&&(a.checkVisibility?a.checkVisibility({visibilityProperty:true,opacityProperty:true}):true);
       b.style.display=vis&&!solo()?'flex':'none';
+      u.style.display=vis?'block':'none';u.style.setProperty('--l',solo()?'0px':(b.offsetWidth+8)+'px');
       a2.style.display=vis&&!standalone()&&matchMedia('(pointer:coarse)').matches?'flex':'none'},250);
   }
   hit('visit');
@@ -167,6 +177,59 @@ function wallet(save,field){
   Object.defineProperty(save,field,{configurable:true,enumerable:true,get:()=>PURSE().coin|0,set:v=>{const d=(v|0)-(PURSE().coin|0);if(d)move(d>0?'earn':'spend',Math.abs(d))}});
   paint();flush();
 }
+// ---- hesap: Run'ın oturumuyla aynı kayıt (bb_s). Bir yerde girilince platformda ve bütün oyunlarda girilmiş olur.
+const GOOGLE='544302758035-mdb4rsjistrqivob63vkd2p6ukbiddv1.apps.googleusercontent.com',GHOST='squizy.playablecloud.com';
+const accName=()=>session()?ls('sq_nm')||'My account':'';
+const call=async(n,b,at)=>{const r=await post('/rest/v1/rpc/'+n,b||{},at);const j=await r.json().catch(()=>({}));if(!r.ok||j.ok===false)throw new Error(j.err||j.message||'Something went wrong. Try again.');return j};
+const ERR={invalid_credentials:'Wrong email or password.',user_already_exists:'An account with this email already exists. Try signing in.',weak_password:'Use a longer password with letters and numbers.',email_address_invalid:'Check your email address.',validation_failed:'Check your email address.',email_not_confirmed:'First confirm your account with the link in your email.'};
+async function auth(path,body){
+  const r=await post(path,body);const j=await r.json().catch(()=>({}));
+  if(r.ok&&!j.access_token)throw new Error('Tap the link we emailed you, then sign in.');
+  if(!r.ok)throw new Error(ERR[j.error_code||j.code]||(r.status===429?'Too many tries. Wait a few minutes.':'Something went wrong. Try again.'));
+  const s={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};
+  let me=(await call('sq_state',{},s.at)).me;
+  if(me.fresh){ // yeni hesap: misafirken kazanılanlar taşınır (Run'ın yaptığıyla aynı olay)
+    const p=PURSE(),d=ls('bb_day')||{};
+    me=(await call('sq_sync',{ev:[{id:'import-'+Date.now().toString(36),t:'import',coin:p.coin,inv:p.inv||{glove:1,skate:1,vest:1},best:p.best||{},stars:ls('bb_lv')||{},
+      meta:{eb:d.eb,eb2:d.eb2,eb3:d.eb3,gd:d.gd,gn:d.gn,own:d.own,tr:d.tr||[],dd:d.d,db:d.best,wk:d.wk||0,wp:d.wp||0}}]},s.at)).me;
+  }
+  ls('bb_s',s);ls('sq_nm',me.name);setCoin(me.coin);location.reload();
+}
+async function signOut(){
+  try{await flush();const at=await token();if(at){const q=ls('bb_q')||[];if(q.length)await call('sq_sync',{ev:q.slice(0,100)},at);await post('/auth/v1/logout?scope=local',{},at)}}catch(e){}
+  // Run'ın çıkışta yaptığı gibi: hesaba ait kayıtlar cihazda kalmaz
+  for(const k of ['bb_s','bb_q','bb_wq','bb_purse','bb_lv','bb_day','sq_nm'])try{localStorage.removeItem(k)}catch(e){}
+  location.reload();
+}
+function account(){
+  document.getElementById('sqacc')?.remove();
+  const d=document.createElement('div');d.id='sqacc';
+  // oyunların tuş ve dokunma dinleyicileri panele yazılanı yakalamasın
+  for(const t of ['keydown','keyup','keypress','pointerdown','pointerup','touchstart','touchend','click'])d.addEventListener(t,e=>e.stopPropagation());
+  const F=(n,l,t,x)=>`<label>${l}<input name="${n}" type="${t}" required ${x}></label>`;
+  const view=v=>{
+    const up=v==='up',g=location.hostname===GHOST;
+    d.innerHTML=session()?`<div><button type="button" class="x" aria-label="Close">&times;</button><h2></h2><p>You are signed in on Squizy World and in every Squizy game.</p><button type="button" class="out">Sign out</button></div>`
+    :`<div><button type="button" class="x" aria-label="Close">&times;</button><h2>${up?'Create account':'Sign in'}</h2><p>One account for every Squizy game. Your coins stay with you.</p>${g?'<div class="g"></div><p class="or">or with email</p>':''}<form>${up?F('player','Player name','text','minlength="2" maxlength="16" autocomplete="nickname"'):''}${F('email','Email','email','maxlength="190" autocomplete="email"')}${F('pass',up?'Password (8+ characters)':'Password','password',`minlength="8" maxlength="72" autocomplete="${up?'new':'current'}-password"`)}<button type="submit">${up?'Create account':'Sign in'}</button></form><p class="msg" role="alert"></p><button type="button" class="alt">${up?'I already have an account':'No account? Create one'}</button>${up?'<p class="fine">By creating an account you accept the <a href="/privacy.html" target="_blank" rel="noopener">privacy notice</a>.</p>':''}</div>`;
+    d.querySelector('.x').onclick=()=>d.remove();
+    if(session()){d.querySelector('h2').textContent=accName();d.querySelector('.out').onclick=e=>{e.target.disabled=true;signOut()};return}
+    const msg=t=>{const m=d.querySelector('.msg');if(m)m.textContent=t};
+    d.querySelector('.alt').onclick=()=>view(up?'in':'up');
+    d.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target)),btn=e.target.querySelector('[type=submit]'),mail=b.email.trim().toLowerCase();btn.disabled=true;msg('');
+      try{await auth(up?'/auth/v1/signup':'/auth/v1/token?grant_type=password',up?{email:mail,password:b.pass,data:{player:b.player.trim()}}:{email:mail,password:b.pass})}catch(x){msg(x.message);btn.disabled=false}};
+    if(g)google(d.querySelector('.g'),msg);
+  };
+  view('in');document.body.appendChild(d);
+}
+async function google(box,msg){
+  const hex=a=>[...a].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const nonce=hex(crypto.getRandomValues(new Uint8Array(24))),hashed=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(nonce))));
+  const show=()=>{if(!box.isConnected)return;google_().initialize({client_id:GOOGLE,nonce:hashed,callback:async r=>{msg('Signing in…');try{await auth('/auth/v1/token?grant_type=id_token',{provider:'google',id_token:r.credential,nonce})}catch(x){msg(x.message)}}});
+    google_().renderButton(box,{theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:'en',width:260})};
+  const google_=()=>window.google.accounts.id;
+  if(window.google?.accounts)return show();
+  const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=show;s.onerror=()=>msg('Could not load Google sign-in.');document.head.appendChild(s);
+}
 addEventListener('pagehide',()=>{flush()});addEventListener('pageshow',()=>{paint()});
-window.SQW={wallet,go,hit,install,standalone,GAMES,CN,FRAME,myChar,URL_,KEY,ls,me};
+window.SQW={account,accName,wallet,go,hit,install,standalone,GAMES,CN,FRAME,myChar,URL_,KEY,ls,me};
 })();

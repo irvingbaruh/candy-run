@@ -1,16 +1,52 @@
 #!/usr/bin/env python3
 """Bir oyunun dosyaları yenilendikten sonra Squizy World satırlarını geri ekler ve denetler.
-Kullanım: python3 tools/world.py [racing|towns|lava]   (boşsa hepsi). İki kez çalıştırmak zarar vermez."""
-import os, re, sys
+Kullanım: python3 tools/world.py [klasör ...]   (boşsa hepsi). İki kez çalıştırmak zarar vermez.
+Yeni oyun (önce dosyaları <klasör>/index.html olarak koy):
+  python3 tools/world.py --yeni parkour "Squizy Parkour" --renk "#2fbf5f" "#14793a" --baslat play [--ikon ikon.png] [--kapak kapak.jpg]"""
+import argparse, json, os, re, shutil, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GAMES = {  # klasör: (ana ekran adı, renk, coin bağlantısı: (hangi satırdan önce/sonra, eklenecek satır, sonra mı))
-    'racing': ('Squizy Racing', '#8b46ea', (r"if \(!IDS\.includes\(save\.me\)\)", "window.SQW?.wallet(save, 'coins'); ", False)),
-    'towns': ('Mystery Towns', '#ff9a1f', (r"save\.pts \|= 0;", " window.SQW?.wallet(save, 'pts');", True)),
-    'lava': ('Lava Jump', '#1590d0', None),
+SQ = os.path.join(ROOT, 'world', 'sq.js')
+# ortak coin yalnızca veritabanı o oyunu tanıyorsa bağlanır: (aranan satır, eklenecek satır, sonra mı)
+COIN = {
+    'racing': (r"if \(!IDS\.includes\(save\.me\)\)", "window.SQW?.wallet(save, 'coins'); ", False),
+    'towns': (r"save\.pts \|= 0;", " window.SQW?.wallet(save, 'pts');", True),
 }
+def registry(): return json.loads(open(SQ, encoding='utf-8').read().split('/*GAMES*/')[1].split('/*END*/')[0])
+def add_game(a):
+    ap = argparse.ArgumentParser(); ap.add_argument('id'); ap.add_argument('ad')
+    ap.add_argument('--renk', nargs=2, default=['#ff5fa8', '#d81e74']); ap.add_argument('--baslat', required=True)
+    ap.add_argument('--ikon'); ap.add_argument('--kapak'); o = ap.parse_args(a)
+    if not re.fullmatch(r'[a-z][a-z0-9-]{1,19}', o.id) or o.id in ('world', 'run', 'tools', 'sunucu', 'a'): sys.exit('HATA: geçersiz klasör adı')
+    d = os.path.join(ROOT, o.id)
+    if not os.path.exists(os.path.join(d, 'index.html')): sys.exit(f'HATA: önce {o.id}/index.html dosyasını koy')
+    if not re.search(r'id="%s"' % re.escape(o.baslat), open(os.path.join(d, 'index.html'), encoding='utf-8').read()):
+        print('UYARI: başlangıç düğmesi index.html içinde bulunamadı:', o.baslat)
+    G = registry(); world = G.pop('world')
+    G[o.id] = {'name': o.ad, 'url': f'/{o.id}/', 'c': o.renk, 'anchor': o.baslat, 'plays': [o.baslat]}; G['world'] = world
+    body = '{\n' + ',\n'.join(f'{json.dumps(k)}:{json.dumps(v, ensure_ascii=False, separators=(",", ":"))}' for k, v in G.items()) + '\n}'
+    t = open(SQ, encoding='utf-8').read(); x, rest = t.split('/*GAMES*/'); _, y = rest.split('/*END*/')
+    open(SQ, 'w', encoding='utf-8').write(x + '/*GAMES*/' + body + '/*END*/' + y)
+    for n in (180, 192, 512):
+        out = os.path.join(d, f'icon-{n}.png')
+        if o.ikon:
+            from PIL import Image
+            Image.open(o.ikon).convert('RGB').resize((n, n)).save(out)
+        elif not os.path.exists(out): shutil.copy(os.path.join(ROOT, 'world', f'icon-{n}.png'), out)
+    if o.kapak:
+        from PIL import Image
+        im = Image.open(o.kapak).convert('RGB'); im.thumbnail((720, 720)); im.save(os.path.join(d, 'cover.jpg'), quality=82)
+    m = {'name': o.ad, 'short_name': o.ad.replace('Squizy ', ''), 'start_url': f'/{o.id}/?app=1', 'scope': f'/{o.id}/',
+         'display': 'fullscreen', 'background_color': o.renk[1], 'theme_color': o.renk[0],
+         'icons': [{'src': f'icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)]}
+    json.dump(m, open(os.path.join(d, 'manifest.webmanifest'), 'w', encoding='utf-8'), ensure_ascii=False)
+    return o.id
+args = sys.argv[1:]
+if args[:1] == ['--yeni']: args = [add_game(args[1:])]
+GAMES = registry()
 bad = 0
-for g in sys.argv[1:] or GAMES:
-    name, color, coin = GAMES[g]
+for g in args or [k for k in GAMES if k not in ('run', 'world')]:
+    name, color, coin = GAMES[g]['name'], GAMES[g]['c'][0], COIN.get(g)
+    if name in ('Racing',): name = 'Squizy Racing'
     p = os.path.join(ROOT, g, 'index.html'); t = open(p, encoding='utf-8').read()
     lines = [('rel="manifest"', '<link rel="manifest" href="manifest.webmanifest">'),
              ('rel="apple-touch-icon"', '<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">'),

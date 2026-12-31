@@ -49,6 +49,15 @@ async function friends(){
     $('friends').hidden=false}}catch(e){}
 }
 
+// ---- listede olup sayfada kartı olmayan (yeni eklenen) oyunlar
+const grid=document.querySelector('.grid');
+Object.entries(SQW.GAMES).filter(([id])=>id!=='world'&&!grid.querySelector(`[data-g="${id}"]`)).forEach(([id,g])=>{
+  const c=document.createElement('button');c.type='button';c.className='card';c.dataset.g=id;
+  c.style.cssText=`--a:${g.c[0]};--d:${g.c[1]};--i:${grid.children.length}`;
+  c.innerHTML='<span class="tag">NEW</span><span class="pic"></span><span class="name"></span><span class="info"><span class="big">Play</span></span>';
+  c.querySelector('.pic').style.backgroundImage=`url(/${id}/cover.jpg),linear-gradient(160deg,${g.c[0]},${g.c[1]})`;
+  c.querySelector('.name').textContent=g.name;grid.appendChild(c)});
+
 // ---- oyuna giriş
 let busy=false;
 for(const c of document.querySelectorAll('.card'))c.onclick=e=>{if(busy)return;busy=true;const r=c.getBoundingClientRect();

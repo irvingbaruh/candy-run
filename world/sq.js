@@ -5,9 +5,15 @@ if(window.SQW)return;
 const URL_='https://vgqpsieqwmgbedgmxemu.supabase.co',KEY='sb_publishable_D5miVXNF2B3gzxZFRCepfw_x95FFlSw';
 const CN=['boy','man','girl','c4','c5','c6'];
 const FRAME={boy:501,man:570,girl:549,c4:390,c5:474,c6:464};
-const GAMES={run:{name:'Run',url:'/',c:['#ff5fa8','#d81e74']},racing:{name:'Racing',url:'/racing/',c:['#9a5cff','#4f1fa8']},
-  towns:{name:'Mystery Towns',url:'/towns/',c:['#ffab2e','#d0620a']},lava:{name:'Lava Jump',url:'/lava/',c:['#2fb7ee','#0d6cae']},
-  world:{name:'Squizy World',url:'/world/',c:['#ff7ac0','#7b2fc4']}};
+// Oyun listesi (tek yer). Yeni oyun: python3 tools/world.py --yeni ... (elle yazmaya gerek yok). Arası düz JSON'dur.
+// anchor: başlangıç düğmesinin id'si, plays: oyunu başlatan düğmeler, pts: coin yazan öğeler
+const GAMES=/*GAMES*/{
+"run":{"name":"Run","url":"/","c":["#ff5fa8","#d81e74"]},
+"racing":{"name":"Racing","url":"/racing/","c":["#9a5cff","#4f1fa8"],"anchor":"play","plays":["go","cGo","restart"],"pts":".purse.all"},
+"towns":{"name":"Mystery Towns","url":"/towns/","c":["#ffab2e","#d0620a"],"anchor":"play","plays":["wgo"],"pts":"#pts,#spc"},
+"lava":{"name":"Lava Jump","url":"/lava/","c":["#2fb7ee","#0d6cae"],"anchor":"go","plays":["go","again"]},
+"world":{"name":"Squizy World","url":"/world/","c":["#ff7ac0","#7b2fc4"]}
+}/*END*/;
 const seg=location.pathname.split('/').filter(Boolean)[0]||'',me=GAMES[seg]?seg:'world';
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){return null}};
@@ -104,7 +110,7 @@ addEventListener('DOMContentLoaded',()=>{
     const b=document.createElement('button');b.id='sqhome';b.type='button';b.innerHTML='&#9664; World';b.setAttribute('aria-label','Back to Squizy World');
     b.onclick=()=>go('world',40,34);document.body.appendChild(b);
     const a2=document.createElement('button');a2.id='sqadd';a2.type='button';a2.setAttribute('aria-label','Add to home screen');a2.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>';a2.onclick=install;document.body.appendChild(a2);
-    const anchor={racing:'play',towns:'play',lava:'go'}[me];
+    const anchor=GAMES[me].anchor;
     setInterval(()=>{const a=document.getElementById(anchor);const r=a&&a.getBoundingClientRect();
       const vis=!!r&&r.width>0&&(a.checkVisibility?a.checkVisibility({visibilityProperty:true,opacityProperty:true}):true);
       b.style.display=vis&&!solo()?'flex':'none';
@@ -116,7 +122,7 @@ addEventListener('DOMContentLoaded',()=>{
   if(arrived&&arrived.from==='world'&&me!=='world')hit('lobby');
   const day=new Date().toISOString().slice(0,10),seen=ls('sq_seen_'+me);
   if(!seen)hit('new');if(seen!==day){hit('uniq');ls('sq_seen_'+me,day)}
-  const plays={racing:['go','cGo','restart'],towns:['wgo'],lava:['go','again']}[me]||[];
+  const plays=GAMES[me].plays||[];
   addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(t&&plays.includes(t.id))hit('play')},true);
   let sec=0;setInterval(()=>{if(document.hidden)return;sec+=5;if(sec>=60){sec=0;hit('min')}},5000);
 });
@@ -133,7 +139,7 @@ async function token(){
   return s.at;
 }
 const queue=()=>ls('bb_wq')||[];
-const paint=()=>{const v=String(PURSE().coin|0),sel={racing:'.purse.all',towns:'#pts,#spc'}[me];if(sel)document.querySelectorAll(sel).forEach(e=>e.textContent=v)};
+const paint=()=>{const v=String(PURSE().coin|0),sel=GAMES[me].pts;if(sel)document.querySelectorAll(sel).forEach(e=>e.textContent=v)};
 const setCoin=n=>{const p=PURSE();p.coin=Math.max(0,n|0);ls('bb_purse',p)};
 let busy=false;
 async function flush(){

@@ -11,5 +11,10 @@ artifact'ı yayınlamak yetmez. Aynı turda siteyi de güncelle:
 3. Oyunu yerelde tarayıcıda aç, hata olmadığını gör.
 4. `main` dalına commit edip push et, sonra kullanıcıya neyin canlıya gittiğini söyle.
 
+**Yeni oyun eklemek:** dosyaları `<klasör>/` içine koy, sonra
+`python3 tools/world.py --yeni <klasör> "Ad" --renk "#açık" "#koyu" --baslat <başlangıç düğmesi id> [--ikon i.png] [--kapak k.jpg]`.
+Lobi kartı, admin bölümü, World düğmesi, ana ekrana ekleme ve manifest bundan gelir; test edip push et.
+Yeni oyunun ortak coin'i ve sayacı veritabanı o oyunu tanıyana kadar çalışmaz (Irving'in onayı gerekir); coin'i ondan önce bağlama.
+
 Run (depo kökü) ve `world/` doğrudan buradan geliştirilir. `sunucu/*.sql` dosyalarını canlı veritabanında
 kullanıcı onayı olmadan çalıştırma. Depo herkese açık: şifre, anahtar veya e-posta ekleme.

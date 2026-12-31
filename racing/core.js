@@ -1,6 +1,6 @@
 // Shared Squizy toolkit: random numbers, candy atlas boards (billboards), particles, characters. Nothing here knows about racing.
 import * as THREE from 'three';
-import { AT, CHARS } from './data.js?v=ec93adff';
+import { AT, CHARS } from './data.js?v=3b046a76';
 for (const n in CHARS) CHARS[n].e = { ...CHARS[n].t, H: CHARS[n].t.ch }; // e = cheering, seen from the front, 8 pictures
 export const { sin, cos, PI, abs, min, max, hypot, floor, sign, exp, random } = Math, TAU = PI * 2;
 export const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, sst = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
@@ -47,8 +47,12 @@ export class Sparks {
 export const IDS = ['boy', 'man', 'girl', 'c4', 'c5', 'c6'], FRONT = { boy: 0, man: 0, girl: 0, c4: 7, c5: 7, c6: 7 };
 export const sheets = {}; const want = {};
 export const sheet = (n, k) => want[n + k] ||= load(n + (k && '_' + k) + '.webp').then(t => sheets[n + k] = t);
-export class Rider { // a character sitting in something: only the upper part of the picture is drawn
-  constructor(n, tall = 2.05, cut = .37) { this.n = n; this.tall = tall; this.cut = cut; this.g = new THREE.PlaneGeometry(1, 1); this.g.translate(0, .5, 0); this.m = new THREE.Mesh(this.g, new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .35, toneMapped: false })); this.m.renderOrder = 1; }
+const LEG = {}; // colours of the trousers and of the leg below the knee, read from the character's own picture
+export function legColours(n) { if (LEG[n]) return LEG[n]; const t = sheets[n + 't']; if (!t) return ['#888', '#888']; const s = CHARS[n].t, i = FRONT[n], c = document.createElement('canvas'); c.width = s.cw; c.height = s.ch; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(t.image, i % s.cols * s.cw, floor(i / s.cols) * s.ch, s.cw, s.ch, 0, 0, s.cw, s.ch); const at = h => { const w = s.cw, H = max(3, s.sh * .05 | 0), d = g.getImageData(0, Math.round(s.ch - s.base - h * s.sh), w, H).data, L = []; for (let j = 0; j < d.length; j += 4) { const x = abs(j / 4 % w - w / 2) / s.sh; if (d[j + 3] > 245 && x > .035 && x < .085) L.push([d[j], d[j + 1], d[j + 2]]); } if (!L.length) return '#888'; L.sort((p, q) => p[0] + p[1] + p[2] - q[0] - q[1] - q[2]); return `rgb(${L[L.length * .6 | 0]})`; }; return LEG[n] = [at(.33), at(.20)]; }
+export class Rider { // a character sitting in something: the picture is drawn from the hips up, the bent legs are 3D and belong to the seat
+  constructor(n, tall = 2.05, cut = .34) { this.n = n; this.c0 = cut; this.tall = tall; this.cut = cut; this.g = new THREE.PlaneGeometry(1, 1); this.g.translate(0, .5, 0); this.m = new THREE.Mesh(this.g, new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .35, toneMapped: false })); this.m.renderOrder = 1; }
+  // up = height above the seat while jumping in: the legs disappear into the car bit by bit. Gives the height of the picture's lower edge
+  sink(up) { const c = Math.round(max(0, this.c0 - max(0, up) / this.tall) * 50) / 50, w = up > 0 ? c : this.c0; if (w !== this.cut) { this.cut = w; this.k = ''; } return up > 0 ? up - (this.c0 - w) * this.tall : 0; }
   // a = angle between the nose of the car and the viewer (+ when the viewer is on the driver's left). now = jump there at once
   turn(a, dt, now) { const kid = FRONT[this.n] > 0, d = abs(a) * 180 / PI, f0 = FRONT[this.n]; let q = kid ? f0 + min(9, d / 75 * 9) : d < 12 ? 0 : 9 + clamp((d - 24) / 56, 0, 1) * 14; const sd = a > 0; this.cur ??= f0; if (sd !== this.sd) { if (now || abs(this.cur - f0) < 1) this.sd = sd; else q = f0; }
     this.cur = now ? q : this.cur + clamp(q - this.cur, -34 * dt, 34 * dt); this.frame('t', Math.round(this.cur), this.sd); }

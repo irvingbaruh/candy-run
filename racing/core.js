@@ -1,6 +1,6 @@
 // Shared Squizy toolkit: random numbers, candy atlas boards (billboards), particles, characters. Nothing here knows about racing.
 import * as THREE from 'three';
-import { AT, CHARS } from './data.js?v=f8dd6051';
+import { AT, CHARS } from './data.js?v=ec93adff';
 for (const n in CHARS) CHARS[n].e = { ...CHARS[n].t, H: CHARS[n].t.ch }; // e = cheering, seen from the front, 8 pictures
 export const { sin, cos, PI, abs, min, max, hypot, floor, sign, exp, random } = Math, TAU = PI * 2;
 export const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, sst = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };

@@ -8,6 +8,7 @@ const CN=['boy','man','girl','c4','c5','c6'],PARTS=['h','t','b','s'],
  AC={boy:{cw:256,ch:432,base:10.98},man:{cw:256,ch:477,base:11.32},girl:{cw:256,ch:468,base:11.46},c4:{cw:256,ch:355,base:10.67},c5:{cw:256,ch:380,base:11.2},c6:{cw:256,ch:365,base:10.95}},
  FT={boy:{cw:220,ch:462,sh:431.1,base:9.5},man:{cw:220,ch:475,sh:444.7,base:9.5},girl:{cw:220,ch:471,sh:440.6,base:9.5},c4:{cw:292,ch:497,sh:469.6,base:12},c5:{cw:292,ch:492,sh:467.8,base:12},c6:{cw:292,ch:492,sh:466.1,base:12}},
  JF=[1,3,4,5,6,6,7,7,8,9,10],
+ FW={boy:{cw:230,ch:333,sh:310.4,base:6.8},man:{cw:230,ch:342,sh:320.2,base:6.8},girl:{cw:230,ch:339,sh:317.2,base:6.8},c4:{cw:282,ch:358,sh:338.1,base:8.6},c5:{cw:282,ch:354,sh:336.8,base:8.6},c6:{cw:282,ch:354,sh:335.6,base:8.6}},
  // dönüş sayfasında [önden, yandan] kare numarası (c4-c6 sayfaları 17 karelik)
  TURN={boy:[0,22],man:[0,22],girl:[0,22],c4:[8,16],c5:[8,16],c6:[8,16]};
 const rgb=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));
@@ -27,7 +28,7 @@ function sheet(n,suf,look){const base=IM[n+suf];if(!base)return null;const L=loo
  for(let p=0;p<D.length;p+=4){if(!D[p+3])continue;const mr=B[p],mg=B[p+1],mb=B[p+2];if(mr+mb+mg<6)continue;const s=Math.min(mr,mb),l=(D[p]*.299+D[p+1]*.587+D[p+2]*.114)/255;
   for(let j=0;j<4;j++){const q=T[j];if(!q)continue;const z=(j==0?mr-s:j==1?mg:j==2?mb-s:s)/255;if(z<.01)continue;const r=Math.min(3,l/md[j]),dk=md[j]<.22,g=Math.min(1.3,dk?.55+.45*r:r),hi=Math.max(0,Math.min(1.2,r-1.3))*(dk?.22:.5);for(let e=0;e<3;e++){let v=q[e]*g;v+=(255-v)*hi;D[p+e]+=(v-D[p+e])*z}}}
  ga.putImageData(A,0,0);return dyed[key]=a}
-const loadChar=n=>Promise.all(['','_a','_t','_e'].flatMap(s=>[pic(n+s),pic(n+s+'_m')]));
+const loadChar=n=>Promise.all(['','_a','_t','_e','_w'].flatMap(s=>[pic(n+s),pic(n+s+'_m')]));
 
 // ================= karakter seçimi
 let LOOK=ls('sl_look')||{c:0},tab='h',mode='home';
@@ -116,7 +117,7 @@ function safeIsle(i){i.kind='';i.fly=null;i.deco=null;i.down=0;i.t=0;i.r=Math.ma
 function respawn(p){let q;if(world==0||!cp)q=isle(0,0);else q=safeIsle(cp);
  Object.assign(p,{x:q.x,s:q.s,y:surf,target:null,fx:0,fs:1,run:0,edge:0,vx:0,vs:0,vy:0,air:false,on:q,dead:0,fast:0,swim:0,big:0,size:1,sticky:0})}
 function camReset(){cam.a=yawT=0;place(P.x,P.s,PZ,0);window_(cam.x,cam.s,true)}
-function start(){endTut();build();falls=0;playT=0;world=0;worldT=0;fall=null;cp=null;P=mkP(CN[LOOK.c],0,0,lookOf());ME.n=P.n;respawn(P);camReset();fx=[];bird=null;egg=null;shell=null;coins=[];got=0;birdT=5;
+function start(){endTut();fbT=0;$('fcard').hidden=true;build();falls=0;playT=0;world=0;worldT=0;fall=null;cp=null;P=mkP(CN[LOOK.c],0,0,lookOf());ME.n=P.n;respawn(P);camReset();fx=[];bird=null;egg=null;shell=null;coins=[];got=0;birdT=5;
  bots=CN.filter(n=>n!=P.n).slice(0,4).map((n,k)=>{const b=mkP(n,0,0,null);b.name=['Luna','Max','Zoe','Leo'][k];const q=isles.filter(i=>Math.abs(i.s-(2.5*(1+k%2)))<1.5&&Math.abs(i.x)<5);const i=q[(k*3+1)%q.length]||isle(0,0);Object.assign(b,{x:i.x,s:i.s,on:i});loadChar(n).catch(()=>{});return b});
 
  show('play');say('Catch the golden eggs!',2.6)}
@@ -153,9 +154,10 @@ function land(p){const i=isleAt(p.x,p.s,p==P?1.2:1.05);p.air=false;p.target=null
 function puff(p){for(let k=0;k<5;k++)fx.push({x:p.x+rnd(-.3,.3),s:p.s,y:surf,vx:rnd(-.8,.8),vs:0,vy:rnd(.3,1),l:.6,col:'#fff',r:rnd(.04,.09)})}
 const FRY=2.15,FRUIT={apple:[600,1800,200,181],straw:[792,1096,175,200],mango:[975,1096,198,200]};
 function eat(p,f){const me=p==P;
- if(f=='apple'){p.fast=8;if(me)say('Apple: you run faster!',2.6)}
- if(f=='straw'){p.swim=7;if(me)say('Strawberry: lava can\'t burn you, swim!',2.6)}
- if(f=='mango'){p.big=9;if(me)say('Mango: BIG! Push others off',2.6)}
+ if(f=='apple')p.fast=8;
+ if(f=='straw')p.swim=7;
+ if(f=='mango')p.big=9;
+ if(me){fruitCard(f);$('say').textContent=''}
  if(me){SFX.pop(true);SFX.boost();SFX.vox('y',{gp:0,at:.15})}}
 
 // ================= kontrol
@@ -265,7 +267,8 @@ function update(dt){T+=dt;ambience(dt);
  sayT-=dt;if(sayT<0)$('say').textContent='';shake=Math.max(0,shake-dt);
  if(got>0||!tut)$('coins').textContent=got;$('wname').textContent=w.name+(falls?` · ${falls} splash${falls>1?'es':''}`:'');
  $('bar').firstChild.style.width=clamp(worldT/w.dur,0,1)*100+'%';
- const pw=[P.fast>0&&`🍏 Fast ${Math.ceil(P.fast)}`,P.swim>0&&`🍓 Swim ${Math.ceil(P.swim)}`,P.big>0&&`🥭 Big ${Math.ceil(P.big)}`].filter(Boolean).join('   ');$('pow').hidden=!pw||!!tut;$('pow').textContent=pw}
+ if(fbT>0){fbT-=dt;if(fbT<=0)$('fcard').hidden=true}
+ const pw=[['apple',P.fast],['straw',P.swim],['mango',P.big]].filter(a=>a[1]>0).map(([f,t])=>`<span style="background:${FINFO[f].col}">${FINFO[f].icon} ${FINFO[f].name} ${Math.ceil(t)}s<i style="width:${100*t/FINFO[f].t}%"></i></span>`).join('');$('pow').hidden=!pw||!!tut;if($('pow').innerHTML!=pw)$('pow').innerHTML=pw}
 // ================= öğretici: adalar kaymaz, her adımda bir hareket denenir
 const KEYS=matchMedia('(pointer:fine)').matches;
 const TUT=[
@@ -299,9 +302,14 @@ function drawGuide(){const q=TUT[tut.step];let i=q.to!=null?isles[q.to]:q.at!=nu
  g.strokeStyle=`rgba(255,255,255,${.65+.35*u})`;g.lineWidth=Math.max(3,.09*k);ell(X,Y,rx,ry);g.stroke();
  if(q.to!=null){const y=Y-(1.9+u*.3)*k;g.fillStyle='#ffe95c';g.strokeStyle='#7a2f86';g.lineWidth=3;g.lineJoin='round';g.beginPath();g.moveTo(X,y+.55*k);g.lineTo(X-.42*k,y);g.lineTo(X-.16*k,y);g.lineTo(X-.16*k,y-.45*k);g.lineTo(X+.16*k,y-.45*k);g.lineTo(X+.16*k,y);g.lineTo(X+.42*k,y);g.closePath();g.fill();g.stroke()}}
 $('tutskip').onclick=$('tutgo').onclick=()=>{SFX.start();ls('squizy_lava_tut',1);endTut();start()};
-function drawFruit(i){const q=i.fly,bob=Math.sin(T*3+i.ph)*.1,[X,Y,k,z]=proj(q.x,q.s,topY(i)-surf+FRY+bob),[SX,SY,sk]=proj(q.x,q.s,surf+dropAt(q.x,q.s)),A=FRUIT[q.f],h=.54*k,w=h*A[2]/A[3];
- g.fillStyle='rgba(40,10,30,.25)';ell(SX,SY,.26*sk,.09*sk);g.fill();glow(X,Y,.6*k,.8);
- g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=Math.max(1.5,.035*k);ell(X,Y,.37*k,.37*k);g.stroke();if(IM.atlas)g.drawImage(IM.atlas,...A,X-w/2,Y-h/2,w,h)}
+const FINFO={apple:{tag:'SPEED',col:'#3f9b23',icon:'🍏',name:'Super speed',text:'Run faster to reach the middle in time',t:8},
+ straw:{tag:'SWIM',col:'#e0245e',icon:'🍓',name:'Lava swim',text:"Fall in? You won't burn. Swim to an island!",t:7},
+ mango:{tag:'BIG',col:'#e07b00',icon:'🥭',name:'Giant power',text:'Bump other players off the islands',t:9}};
+function drawFruit(i){const q=i.fly,bob=Math.sin(T*3+i.ph)*.1,[X,Y,k,z]=proj(q.x,q.s,topY(i)-surf+FRY+bob),[SX,SY,sk]=proj(q.x,q.s,surf+dropAt(q.x,q.s)),A=FRUIT[q.f],F_=FINFO[q.f],h=.66*k,w=h*A[2]/A[3];
+ g.fillStyle='rgba(40,10,30,.25)';ell(SX,SY,.26*sk,.09*sk);g.fill();if(IM.atlas)g.drawImage(IM.atlas,...A,X-w/2,Y-h/2,w,h);
+ if(z<20){const fs=clamp(k*.17,10,18),ty=Y+h/2+fs*.95;g.font=`800 ${fs}px B,sans-serif`;g.textAlign='center';g.textBaseline='middle';const tw=g.measureText(F_.tag).width+fs*1.1;
+  g.fillStyle=F_.col;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(X-tw/2,ty-fs*.72,tw,fs*1.44,fs*.72):g.rect(X-tw/2,ty-fs*.72,tw,fs*1.44);g.fill();g.stroke();g.fillStyle='#fff';g.fillText(F_.tag,X,ty+1);g.textBaseline='alphabetic'}}
+let fbT=0;function fruitCard(f){const F_=FINFO[f],el=$('fcard');el.style.borderColor=F_.col;$('fci').textContent=F_.icon;$('fcn').textContent=F_.name;$('fcn').style.color=F_.col;$('fct').textContent=F_.text;el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');fbT=3}
 function coinSound(){SFX.coin()}
 // ---- şelale: süre dolunca ileride kenar belirir, yaklaşır, altından geçince yeni dünya
 function waterfall(dt){if(tut||P.dead)return;worldT+=dt;
@@ -412,17 +420,22 @@ function drawChar(p){const n=p.n,hgtW=(n=='boy'?1.5:n=='man'?1.5:1.42)*p.size;
  // iniş yeri göstergesi
  const gi=isleAt(p.x,p.s),gy=gi?topY(gi):wave(p.x,p.s)+dropAt(p.x,p.s);const[SX,SY,sk]=proj(p.x,p.s,gy);g.fillStyle='rgba(40,10,30,.35)';ell(SX,SY,.3*sk*p.size,.11*sk*p.size);g.fill();
 
+ if(p==P){const on=[['apple',p.fast],['straw',p.swim],['mango',p.big]].filter(a=>a[1]>0);on.forEach(([f,t],n_)=>{g.strokeStyle=FINFO[f].col;g.lineWidth=Math.max(3,.07*sk);const R_=(.48+n_*.16)*sk*p.size;g.beginPath();g.ellipse(SX,SY,R_,R_*.36,0,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,t/FINFO[f].t));g.stroke()})}
  const h=hgtW*k;g.save();if(inLava){g.beginPath();g.rect(0,0,W,Y+2);g.clip()}
  const Yd=inLava?Y+h*.48+Math.sin(T*9)*h*.03:Y;
  const lean=p.air?clamp(rel(p.vx,p.vs)[0]*.055,-.3,.3):p.on?-tilt(p.on.x,p.on.s)*.45+(p==P?(input.sx||0)*.14:0):0;g.translate(X,Yd);g.rotate(lean);g.translate(-X,-Yd);
  const[rx,rs]=rel(p.fx,p.fs),turned=p==P&&rs<.55;
- if(turned){const im=sheet(n,'_t',p.look),M=FT[n];if(im){const a=Math.abs(Math.atan2(rx,-rs)),[f0,f1]=TURN[n],f=Math.round(lerp(f0,f1,clamp(a/(Math.PI/2),0,1))),K=h*1.04/M.sh;
+ const walking=turned&&!p.air&&Math.hypot(input.x,input.s)>.25&&!inLava&&sheet(n,'_w',p.look);
+ if(walking){const M=FW[n],a=Math.abs(Math.atan2(rx,-rs)),row=a<.38?2:a<.98?1:0,f=row*12+Math.floor((p.ph*1.35%1)*12),K=h*1.04/M.sh;
+  g.translate(X,Yd);if(rx<0)g.scale(-1,1);g.drawImage(walking,(f%12)*M.cw+1,Math.floor(f/12)*M.ch+1,M.cw-2,M.ch-2,-M.cw*K/2,-(M.ch-M.base)*K,M.cw*K,M.ch*K)}
+ else if(turned){const im=sheet(n,'_t',p.look),M=FT[n];if(im){const a=Math.abs(Math.atan2(rx,-rs)),[f0,f1]=TURN[n],f=Math.round(lerp(f0,f1,clamp(a/(Math.PI/2),0,1))),K=h*1.04/M.sh;
    const moving=!p.air&&Math.hypot(input.x,input.s)>.25,st=moving?Math.abs(Math.sin(p.ph*9)):0,u=p.air?p.at/p.dur:0,sq=p.air?Math.sin(u*Math.PI)*.09:0;
    g.translate(X,Yd-st*h*.07);if(rx<-.15)g.scale(-1,1);g.rotate((moving?Math.sin(p.ph*9)*.07+.08:0)+(p.air?.2-u*.3:0));g.scale(1-sq,1+sq-st*.02);
    g.drawImage(im,(f%8)*M.cw+1,Math.floor(f/8)*M.ch+1,M.cw-2,M.ch-2,-M.cw*K/2,-(M.ch-M.base)*K,M.cw*K,M.ch*K)}}
  else if(p.air){const im=sheet(n,'_a',p.look),C=AC[n];if(im){const f=JF[Math.min(10,Math.floor(p.at/p.dur*11))],K=h/(C.ch*.86);g.drawImage(im,(f%8)*C.cw+1,Math.floor(f/8)*C.ch+1,C.cw-2,C.ch-2,X-C.cw*K/2,Yd-(C.ch-C.base)*K,C.cw*K,C.ch*K)}}
  else{const im=sheet(n,'',p.look),c=RUN[n];if(im){const still=p==P&&Math.hypot(input.x,input.s)<=.25&&!inLava||p!=P;const f=still?3:Math.floor((p.ph%1)*19),wd=h*c[0]/c[1];g.drawImage(im,(f%10)*c[0]+1,Math.floor(f/10)*c[1]+1,c[0]-2,c[1]-2,X-wd/2,Yd-h*.99,wd,h)}}
  g.restore();
+ if(p.swim>0&&inLava){const ry_=Y,a_=.3*k*p.size;for(let q=0;q<8;q++){g.strokeStyle=q%2?'#fff':'#ff3f7f';g.lineWidth=.13*k*p.size;g.beginPath();g.ellipse(X,ry_,a_,a_*.34,0,q*Math.PI/8,(q+1)*Math.PI/8);g.stroke()}}
  if(inLava){g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=3;ell(X,Y,.42*k,.14*k);g.stroke()}
  const nm=p==P?(LOOK.name||'You'):p.name,fs=Math.max(10,Math.min(15,k*.14));g.font=`800 ${fs}px B,sans-serif`;g.textAlign='center';g.lineWidth=4;g.strokeStyle=p==P?'#d41f79':'#5a2f86';g.lineJoin='round';g.strokeText(nm,X,Yd-h-4);g.fillStyle='#fff';g.fillText(nm,X,Yd-h-4)}
 // tarih öncesi kuş: iki eklemli kanatlar gerçekten çırpılır

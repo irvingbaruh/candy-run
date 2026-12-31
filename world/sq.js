@@ -128,6 +128,7 @@ addEventListener('DOMContentLoaded',()=>{
   }
   hit('visit');
   hit(matchMedia('(pointer:coarse)').matches?'mobile':'desktop');
+  if(me!=='world'){ls('sq_last',me);const p=ls('sq_played')||[];if(!p.includes(me))ls('sq_played',[...p,me])}
   if(standalone())hit('app');
   if(arrived&&arrived.from==='world'&&me!=='world')hit('lobby');
   const day=new Date().toISOString().slice(0,10),seen=ls('sq_seen_'+me);

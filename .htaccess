@@ -1,6 +1,6 @@
 Options -Indexes
 RedirectMatch 404 /\.git
-RedirectMatch 404 ^/(sunucu|README\.md)
+RedirectMatch 404 ^/(sunucu|tools|README\.md|CLAUDE\.md)
 AddType application/manifest+json .webmanifest
 <FilesMatch "\.(html|webmanifest)$">
   <IfModule mod_headers.c>

@@ -1,0 +1,15 @@
+# Squizy World deposu: oyun geliştiren her sohbet için kural
+
+Bu depodaki `main` dalı canlı sitedir: GoDaddy 5 dakikada bir çeker (squizy.playablecloud.com).
+
+Racing (`racing/`), Mystery Towns (`towns/`) veya Lava Jump (`lava/`) üzerinde bir değişiklik bitince,
+artifact'ı yayınlamak yetmez. Aynı turda siteyi de güncelle:
+
+1. Değişen oyun dosyalarını ilgili klasöre koy (`icon-*.png` ve `manifest.webmanifest` dosyalarını silme).
+2. `python3 tools/world.py <klasör>` çalıştır: World satırlarını ve ortak coin bağlantısını geri ekler.
+   HATA yazarsa yayınlama, önce düzelt.
+3. Oyunu yerelde tarayıcıda aç, hata olmadığını gör.
+4. `main` dalına commit edip push et, sonra kullanıcıya neyin canlıya gittiğini söyle.
+
+Run (depo kökü) ve `world/` doğrudan buradan geliştirilir. `sunucu/*.sql` dosyalarını canlı veritabanında
+kullanıcı onayı olmadan çalıştırma. Depo herkese açık: şifre, anahtar veya e-posta ekleme.

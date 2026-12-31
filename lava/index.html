@@ -4,8 +4,7 @@
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lava Jump"><meta name="theme-color" content="#1590d0">
-<script src="/world/sq.js"></script>
-<title>Squizy Lava Jump</title><meta name="claude:search" content="A candy-world floor-is-lava jumping game. Pick a runner and hop across floating donut, marshmallow and cookie islands over flowing chocolate and caramel, collect fruit powers and reach the finish. Works with touch or keyboard.">
+<script src="/world/sq.js"></script><title>Squizy Lava Jump</title><meta name="claude:search" content="A candy-world floor-is-lava jumping game. Pick a runner and hop across floating candy islands over flowing chocolate and caramel, collect fruit powers and reach the finish. Works with touch or keyboard.">
 <style>
 @font-face{font-family:B;font-weight:800;src:url(a/b800.woff2)}
 @font-face{font-family:B;font-weight:800;src:url(a/b800x.woff2);unicode-range:U+100-2AF}
@@ -47,6 +46,8 @@ button{font:inherit;border:0;cursor:pointer;color:#fff;background:none}
 #snd[aria-pressed=false]{opacity:.5}
 #back{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px))}
 #pow{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:#ffe95c;border-radius:18px;padding:4px 16px;border:3px solid #fff;white-space:nowrap}
+#purse{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(72px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:7px;background:#fffffff0;border:3px solid #7a3aa6;border-radius:20px;padding:2px 14px 2px 5px}
+#purse i{width:26px;height:26px;background:url(a/atlas.webp) -240.6px -186.5px/285.8px 379.6px}
 #say{position:absolute;left:0;right:0;top:24%;text-align:center;font-size:clamp(24px,6vmin,40px);color:#fff;-webkit-text-stroke:6px #7a2f86;paint-order:stroke fill;padding:0 16px}
 #joy{position:absolute;left:calc(26px + env(safe-area-inset-left,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px));width:118px;height:118px;border-radius:50%;background:#ffffff40;border:4px solid #fff;pointer-events:auto;touch-action:none}
 #joy i{position:absolute;left:32px;top:32px;width:46px;height:46px;border-radius:50%;background:url(a/ui_yuvar.webp) center/100% 100%}
@@ -66,7 +67,7 @@ button{font:inherit;border:0;cursor:pointer;color:#fff;background:none}
  <div id="hud" hidden>
   <button id="back" class="rnd" aria-label="Back to menu">‹</button>
   <div id="top"><span id="wname"></span><div id="bar"><i></i></div></div>
-  <div id="pow" hidden></div><div id="say"></div>
+  <div id="pow" hidden></div><div id="purse"><i></i><b id="coins">0</b></div><div id="say"></div>
   <div id="joy" aria-label="Move"><i></i></div>
   <button id="jmp" class="rnd">JUMP</button>
  </div>
@@ -77,9 +78,9 @@ button{font:inherit;border:0;cursor:pointer;color:#fff;background:none}
  </section>
  <section id="help" class="scr" hidden style="justify-content:center"><div class="panel" style="padding:8px 6px;line-height:1.45">
   <p>Jump from island to island. Don't fall into the lava!</p>
-  <p style="margin-top:8px">Phone: joystick + JUMP, or tap an island.<br>Keyboard: arrows / WASD + Space.</p>
+  <p style="margin-top:8px">Every jump is the same length: stand in the middle of your island, point the joystick, press JUMP.<br>In the air: pull back to slow down, release and push forward again to fly farther.<br>Keyboard: arrows / WASD + Space.</p>
   <p style="margin-top:8px">🍏 Apple: run faster<br>🍓 Strawberry: swim for a while<br>🥭 Mango: grow big and push others</p>
-  <p style="margin-top:8px">Cookies crack, chocolate islands sink, marshmallows bounce. Watch the red circles!</p>
+  <p style="margin-top:8px">Cookies crack, chocolate islands sink, marshmallows bounce. Golden eggs are full of coins.</p>
   <button id="ok" class="big" style="margin-top:12px">Got it</button></div></section>
  <section id="pick" class="scr" hidden>
   <canvas id="pod"></canvas>

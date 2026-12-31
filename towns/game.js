@@ -12,7 +12,7 @@ const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * 
 const wrap = a => { a = (a + PI) % (2 * PI); return (a < 0 ? a + 2 * PI : a) - PI; };
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const save = (() => { try { return JSON.parse(localStorage.getItem('squizy-towns')) || {}; } catch { return {}; } })(), store = () => { try { localStorage.setItem('squizy-towns', JSON.stringify(save)); } catch { } };
-save.me = IDS.includes(save.me) ? save.me : 'boy'; save.level = max(1, save.level | 0 || 1); save.pts |= 0;
+save.me = IDS.includes(save.me) ? save.me : 'boy'; save.level = max(1, save.level | 0 || 1); save.pts |= 0; window.SQW?.wallet(save, 'pts');
 
 /* ---------- renderer ---------- */
 const rend = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' });

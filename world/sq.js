@@ -1,4 +1,4 @@
-/* Squizy World ortak dosyası: geçiş animasyonu, dünyaya dönüş düğmesi, ortak avatar, anonim sayaç.
+/* Squizy World ortak dosyası: geçiş animasyonu, dünyaya dönüş düğmesi, ortak avatar, ortak coin, anonim sayaç.
    Oyunlar bu dosya olmadan da çalışır. Bir oyunu ayırmak istersen index.html'deki tek <script> satırını sil. */
 (()=>{
 if(window.SQW)return;
@@ -120,5 +120,47 @@ addEventListener('DOMContentLoaded',()=>{
   addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(t&&plays.includes(t.id))hit('play')},true);
   let sec=0;setInterval(()=>{if(document.hidden)return;sec+=5;if(sec>=60){sec=0;hit('min')}},5000);
 });
-window.SQW={go,hit,install,standalone,GAMES,CN,FRAME,myChar,URL_,KEY,ls,me};
+// ---- ortak coin cüzdanı
+// Misafirde cüzdan Run'ınkidir (bb_purse). Google ile girişli oyuncuda sunucu geçerlidir; kazanç ve harcamalar kuyrukla gönderilir.
+const PURSE=()=>{const p=ls('bb_purse');return p&&typeof p==='object'?p:{coin:100}};
+const session=()=>{const s=ls('bb_s');return s&&s.at?s:null};
+const uid=()=>{try{return JSON.parse(atob(session().at.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub}catch(e){return null}};
+const post=(path,body,at)=>fetch(URL_+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',...(at?{Authorization:'Bearer '+at}:{})},body:JSON.stringify(body),keepalive:true});
+async function token(){
+  let s=session();if(!s)return null;
+  if(s.exp<Date.now()+30000){const r=await post('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.rt});if(!r.ok)return null;
+    const j=await r.json();s={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};ls('bb_s',s)}
+  return s.at;
+}
+const queue=()=>ls('bb_wq')||[];
+const paint=()=>{const v=String(PURSE().coin|0),sel={racing:'.purse.all',towns:'#pts,#spc'}[me];if(sel)document.querySelectorAll(sel).forEach(e=>e.textContent=v)};
+const setCoin=n=>{const p=PURSE();p.coin=Math.max(0,n|0);ls('bb_purse',p)};
+let busy=false;
+async function flush(){
+  if(busy||local||!session())return;busy=true;
+  try{
+    const u=uid(),at=await token();if(!at||!u)return;
+    const batch=queue().filter(e=>e.u===u).slice(0,50);
+    const r=batch.length?await post('/rest/v1/rpc/sq_coin',{ev:batch.map(e=>({id:e.id,g:e.g,t:e.t,n:e.n}))},at):await post('/rest/v1/rpc/sq_state',{},at);
+    if(!r.ok)return;const j=await r.json();if(!j.ok)return;
+    const sent=new Set(batch.map(e=>e.id)),rest=queue().filter(e=>!sent.has(e.id));if(batch.length)ls('bb_wq',rest);
+    const coin=batch.length?j.coin:j.me&&j.me.coin;
+    if(coin!=null){setCoin(coin+rest.filter(e=>e.u===u).reduce((a,e)=>a+(e.t==='spend'?-e.n:e.n),0));paint()}
+  }catch(e){}finally{busy=false}
+}
+function move(t,n){
+  n=Math.round(n);if(!(n>0)||me==='world')return;
+  setCoin((PURSE().coin|0)+(t==='spend'?-n:n));
+  const u=session()&&uid();
+  if(u){ls('bb_wq',queue().concat({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),u,g:me,t,n}).slice(-200));clearTimeout(move.tm);move.tm=setTimeout(flush,800)}
+}
+// oyunun kendi coin alanını ortak cüzdana bağlar; eski bakiye bir kez cüzdana eklenir
+function wallet(save,field){
+  const old=save[field]|0;
+  if(!ls('sq_imp_'+me)){ls('sq_imp_'+me,1);if(old>0)move('import',Math.min(old,2000))}
+  Object.defineProperty(save,field,{configurable:true,enumerable:true,get:()=>PURSE().coin|0,set:v=>{const d=(v|0)-(PURSE().coin|0);if(d)move(d>0?'earn':'spend',Math.abs(d))}});
+  paint();flush();
+}
+addEventListener('pagehide',()=>{flush()});addEventListener('pageshow',()=>{paint()});
+window.SQW={wallet,go,hit,install,standalone,GAMES,CN,FRAME,myChar,URL_,KEY,ls,me};
 })();

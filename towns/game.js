@@ -1,11 +1,11 @@
 // Squizy Sweet Towns: player, camera, quest, rooms, tube ride.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { AT } from './data.js';
-import { Hero, IDS, loadSheet, loadAll, onLoad, heroTime } from './hero.js';
-import { creator, worldMap, N as TOWNS } from './menu.js';
-import { themeOf } from './themes.js';
-import { makeLayout, buildTown, buildRoom, initMaterials, toWorld, toLocal, streetAt, groundY, atlasPlane, boardMat, Batch, Boards, donut, eggMesh, M, SHOPS, SPOTS, rng } from './world.js';
+import { AT } from './data.js?v=4238aa9e';
+import { Hero, IDS, loadSheet, loadAll, onLoad, heroTime } from './hero.js?v=4238aa9e';
+import { creator, worldMap, N as TOWNS } from './menu.js?v=4238aa9e';
+import { themeOf } from './themes.js?v=4238aa9e';
+import { makeLayout, buildTown, buildRoom, initMaterials, toWorld, toLocal, streetAt, groundY, atlasPlane, boardMat, Batch, Boards, donut, eggMesh, M, SHOPS, SPOTS, rng } from './world.js?v=4238aa9e';
 
 const $ = id => document.getElementById(id), { sin, cos, PI, abs, min, max, hypot, atan2, floor, exp } = Math;
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, wait = ms => new Promise(r => setTimeout(r, ms));

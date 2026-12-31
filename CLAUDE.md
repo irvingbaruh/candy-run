@@ -8,6 +8,8 @@ artifact'ı yayınlamak yetmez. Aynı turda siteyi de güncelle:
 1. Değişen oyun dosyalarını ilgili klasöre koy (`icon-*.png` ve `manifest.webmanifest` dosyalarını silme).
 2. `python3 tools/world.py <klasör>` çalıştır: World satırlarını ve ortak coin bağlantısını geri ekler.
    HATA yazarsa yayınlama, önce düzelt.
+   Aynı komut js adreslerine `?v=` sürümü de basar (Cloudflare js'i 4 saat saklıyor); her js değişikliğinde,
+   `world/` içindekiler dahil, commit'ten önce çalıştır. Aynı adla değişen görseller 4 saate kadar eski kalabilir: yeni ad ver.
 3. Oyunu yerelde tarayıcıda aç, hata olmadığını gör.
 4. `main` dalına commit edip push et, sonra kullanıcıya neyin canlıya gittiğini söyle.
 

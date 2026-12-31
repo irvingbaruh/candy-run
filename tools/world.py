@@ -3,7 +3,7 @@
 Kullanım: python3 tools/world.py [klasör ...]   (boşsa hepsi). İki kez çalıştırmak zarar vermez.
 Yeni oyun (önce dosyaları <klasör>/index.html olarak koy):
   python3 tools/world.py --yeni parkour "Squizy Parkour" --renk "#2fbf5f" "#14793a" --baslat play [--ikon ikon.png] [--kapak kapak.jpg]"""
-import argparse, json, os, re, shutil, sys
+import argparse, glob, hashlib, json, os, re, shutil, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SQ = os.path.join(ROOT, 'world', 'sq.js')
 # ortak coin yalnızca veritabanı o oyunu tanıyorsa bağlanır: (aranan satır, eklenecek satır, sonra mı)
@@ -40,6 +40,27 @@ def add_game(a):
          'icons': [{'src': f'icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)]}
     json.dump(m, open(os.path.join(d, 'manifest.webmanifest'), 'w', encoding='utf-8'), ensure_ascii=False)
     return o.id
+# Sitenin önündeki Cloudflare .js dosyalarını 4 saat saklıyor (.htaccess'i dinlemiyor).
+# index.html saklanmıyor; bu yüzden her js adresine içeriğinden üretilen ?v= eklenir ve yeni sürüm hemen gelir.
+def read(p): return open(p, encoding='utf-8').read()
+def write(p, t):
+    if t != read(p): open(p, 'w', encoding='utf-8').write(t)
+def digest(files): return hashlib.sha256(''.join(re.sub(r'\?v=[0-9a-f]+', '', read(f)) for f in sorted(files)).encode()).hexdigest()[:8]
+def stamp():
+    sq = digest([SQ])
+    for g in [k for k in registry() if k != 'run']:
+        d = os.path.join(ROOT, g); js = glob.glob(os.path.join(d, '*.js'))
+        if g == 'world': js = [f for f in js if f != SQ]
+        v = digest(js) if js else sq
+        for f in js:   # modüller birbirini de sürümlü çağırmalı, yoksa aynı modül iki kez yüklenir
+            write(f, re.sub(r"""((?:from|import)\s*\(?\s*['"]\./[^'"?]+\.js)(?:\?v=[0-9a-f]+)?(['"])""", lambda m: f'{m[1]}?v={v}{m[2]}', read(f)))
+        for f in glob.glob(os.path.join(d, 'index.html')) + glob.glob(os.path.join(d, '*', 'index.html')):
+            def ver(m):
+                src = m[2]
+                if src.startswith(('http', '//')): return m[0]
+                return f'{m[1]}{src}?v={sq if src == "/world/sq.js" else digest([os.path.join(os.path.dirname(f), src)])}{m[3]}' \
+                    if os.path.dirname(f) != d else f'{m[1]}{src}?v={sq if src == "/world/sq.js" else v}{m[3]}'
+            write(f, re.sub(r'(<script[^>]*?\ssrc=")([^"?]+\.js)(?:\?v=[0-9a-f]+)?(")', ver, read(f)))
 args = sys.argv[1:]
 if args[:1] == ['--yeni']: args = [add_game(args[1:])]
 GAMES = registry()
@@ -69,4 +90,5 @@ for g in args or [k for k in GAMES if k not in ('run', 'world')]:
     for f in ('manifest.webmanifest', 'icon-180.png', 'icon-192.png'):
         if not os.path.exists(os.path.join(ROOT, g, f)): print(g, 'HATA: eksik dosya', f); bad = 1
     print(g, 'tamam' if not bad else 'sorunlu')
+if not bad: stamp()
 sys.exit(bad)

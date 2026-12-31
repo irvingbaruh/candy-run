@@ -40,7 +40,7 @@ function paint(j,days){
 let days=30,list_=[];
 // oyun listesi sq.js'ten okunur (sq.js burada çalıştırılmaz; admin kendi ziyaretini saydırmaz)
 async function games(){
-  const t=await(await fetch('/world/sq.js',{cache:'no-cache'})).text();
+  const t=await(await fetch('/world/sq.js?t='+Date.now())).text();
   const G=JSON.parse(t.split('/*GAMES*/')[1].split('/*END*/')[0]);
   list_=Object.entries(G).filter(([g])=>g!=='run').map(([g,o])=>[g,g==='world'?'World (lobi)':o.name,o.c[0]]);
 }

@@ -1,13 +1,13 @@
 // Squizy Racing: screens, race flow, camera, items. Uses the shared Squizy toolkit (core.js, data.js, sound.js).
 import * as THREE from 'three';
-import { sin, cos, PI, abs, min, max, floor, sign, exp, random, TAU, clamp, lerp, sst, hypot, load, Boards, Sparks, Rider, IDS, FRONT, sheet, sheets, portrait, uvOf, aspect, icon, fogU } from './core.js';
-import { AT, CHARS } from './data.js';
-import { TRACKS, WORLDS, NL, HW, ROLL, makeTrack, buildWorld } from './track.js';
-import { CARS, PAINT, SPECIAL, cssOf, plain, tickPaint, Car, bigDonut } from './cars.js';
-import { VMAX, newCar, step, bump, drive } from './drive.js';
-import { paintMap } from './map.js';
-import { isOwner } from './owner.js';
-import { SFX, who } from './sound.js';
+import { sin, cos, PI, abs, min, max, floor, sign, exp, random, TAU, clamp, lerp, sst, hypot, load, Boards, Sparks, Rider, IDS, FRONT, sheet, sheets, portrait, uvOf, aspect, icon, fogU } from './core.js?v=f8dd6051';
+import { AT, CHARS } from './data.js?v=f8dd6051';
+import { TRACKS, WORLDS, NL, HW, ROLL, makeTrack, buildWorld } from './track.js?v=f8dd6051';
+import { CARS, PAINT, SPECIAL, cssOf, plain, tickPaint, Car, bigDonut } from './cars.js?v=f8dd6051';
+import { VMAX, newCar, step, bump, drive } from './drive.js?v=f8dd6051';
+import { paintMap } from './map.js?v=f8dd6051';
+import { isOwner } from './owner.js?v=f8dd6051';
+import { SFX, who } from './sound.js?v=f8dd6051';
 const $ = i => document.getElementById(i), cv = $('c'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
 const view = v => { const b = document.body; b.classList.remove('load', 'home', 'menu', 'race', 'over'); b.classList.add(v); };
 const KEY = 'squizy_race', save = (() => { const d = { me: 'boy', car: 0, body: null, trim: null, lv: 0, coins: 0, best: {}, place: {}, own: {}, all: 0, v: 1 }; try { return { ...d, ...JSON.parse(localStorage[KEY] || '{}') }; } catch (e) { return d; } })(), store = () => { try { localStorage[KEY] = JSON.stringify(save); } catch (e) { } };

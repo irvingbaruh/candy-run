@@ -1,0 +1,30 @@
+{
+ "id": "/racing/",
+ "name": "Squizy Racing",
+ "short_name": "Racing",
+ "lang": "en",
+ "start_url": "/racing/?app=1",
+ "scope": "/racing/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#9a5cff",
+ "theme_color": "#4f1fa8",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

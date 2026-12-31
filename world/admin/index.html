@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Squizy World Admin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<style>
+@font-face{font-family:B;font-weight:800;src:url(/a/b800.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.4 system-ui,sans-serif;background:#fff6ee;color:#3d1f55;padding:16px;max-width:960px;margin:0 auto}
+h1,h2,.n,button{font-family:B,system-ui,sans-serif}h1{font-size:24px;color:#d41f79;margin-bottom:10px}h2{font-size:18px;margin-bottom:8px}
+.days{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}button{border:2px solid #7b2fc4;background:#fff;color:#7b2fc4;border-radius:20px;padding:6px 16px;cursor:pointer}button[aria-pressed=true]{background:#7b2fc4;color:#fff}
+section{background:#fff;border-radius:18px;padding:14px;margin-bottom:14px;border-top:8px solid var(--c);box-shadow:0 3px 10px #7b2fc422}
+.k{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.k div{background:#f7f0ff;border-radius:12px;padding:8px 10px}.n{font-size:24px;display:block}.k small{font-size:12px;color:#6d5a80}
+.ch{display:flex;align-items:flex-end;gap:2px;height:70px;margin-top:12px}.ch i{flex:1;background:var(--c);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+.cap{font-size:12px;color:#6d5a80;margin-top:4px}
+#msg{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px}#msg a{color:#d41f79}[hidden]{display:none}
+</style></head><body>
+<h1>Squizy World — istatistikler</h1>
+<div class="days" id="days"><button data-d="1">Bugün</button><button data-d="7">7 gün</button><button data-d="30" aria-pressed="true">30 gün</button><button data-d="365">1 yıl</button></div>
+<p id="msg">Yükleniyor…</p><div id="out"></div>
+<script src="admin.js"></script>
+</body></html>

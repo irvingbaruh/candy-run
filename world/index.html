@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Squizy World</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Squizy World: candy games in one place. Run, race, explore mystery towns and jump over lava.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Squizy World"><meta name="theme-color" content="#ff9fca">
+<style>
+@font-face{font-family:B;font-weight:800;src:url(/a/b800.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;min-height:100%;overflow-x:hidden}
+body{font:800 16px B,sans-serif;color:#fff;background:url(/a/back.webp) center top/auto 62vh no-repeat fixed,#ff9fca;position:relative}
+body::after{content:"";position:fixed;inset:40% 0 0;background:linear-gradient(#ffb7d800,#ff9fca 30%,#ff86bd);z-index:-1}
+body{z-index:0}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 14px 0}
+.me{display:flex;align-items:center;gap:8px;background:#fff;border-radius:40px;padding:3px 16px 3px 3px;box-shadow:0 0 0 3px #ffd23f,0 5px 8px #5a2f8655;color:#5a2f86;font-size:17px;line-height:1.05}
+.me i{width:46px;height:46px;border-radius:50%;background:radial-gradient(#fff,#ffc3e4) ;overflow:hidden;display:block;position:relative}.me i img{position:absolute;left:0;width:100%;top:3px}
+.me small{display:block;font-size:12px;color:#d41f79}
+.r{display:flex;gap:10px;align-items:center}
+.coin{display:flex;align-items:center;gap:7px;background:#fff;border-radius:30px;padding:5px 14px 3px 6px;box-shadow:0 0 0 3px #ffd23f,0 5px 8px #5a2f8655;color:#5a2f86;font-size:20px}
+.c{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#ffe36b 55%,#f5ad18 58%,#ffd33d 75%,#e8980c);display:grid;place-items:center;color:#fff;font-size:17px;text-shadow:0 1px 2px #a86400;font-style:normal}
+.snd{width:46px;height:46px;background:url(/a/ui/yuvar.webp) center/100% 100%;display:grid;place-items:center;filter:drop-shadow(0 3px 3px #7a1f5a66)}
+.hero{text-align:center;position:relative;margin-top:0}.hero .l{width:240px;display:block;margin:28px auto 0}.hero .m{position:absolute;width:44px;left:calc(50% + 4px);top:-4px}
+.rib{display:inline-block;margin-top:-8px;position:relative;background:linear-gradient(#8d46e0,#5f25b8);border:3px solid #ffe14a;border-radius:30px;padding:5px 34px 2px;font-size:24px;box-shadow:0 5px 8px #5a2f8655;letter-spacing:.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px 14px;padding:13px 16px 0}
+.card{position:relative;border-radius:26px;padding:8px;background:repeating-linear-gradient(45deg,var(--a) 0 9px,#fff 9px 17px);box-shadow:0 0 0 4px #fff,0 8px 14px #5a2f8660}
+.pic{height:100px;border-radius:19px;background:center/cover;position:relative;overflow:hidden}
+.name{position:relative;margin:-15px auto 0;width:max-content;max-width:100%;background:var(--d);border:3px solid #fff;border-radius:20px;padding:4px 14px 1px;font-size:17px;box-shadow:0 3px 6px #5a2f8655}
+.info{background:#fff;border-radius:16px;margin-top:5px;padding:5px 8px 7px;text-align:center;color:#5a2f86;font-size:13px}
+.bar{height:8px;border-radius:5px;background:#e9dbf7;margin:3px 4px 7px;overflow:hidden}.bar b{display:block;height:100%;background:#ffc93d;border-radius:5px}
+.big{border:0 solid #0000;border-image:url(/a/ui/pembe.webp) 0 71 fill/0 1.25em/0 stretch;filter:drop-shadow(0 4px 3px #7a1f5a66);text-shadow:0 1px 3px #8d0f4f;font-size:21px;height:42px;display:grid;place-items:center;padding-top:2px;color:#fff}
+.soon .big{border-image-source:url(/a/ui/beyaz.webp);color:#5a2f86;text-shadow:none;border-image-slice:0 76 fill;font-size:18px}
+.lava{background:linear-gradient(#ffb04d00 30%,#ff6a3d99 60%,#ff3d7f),url(/a/d/arka1.webp) 40% 0/cover}
+.isle{position:absolute;width:70px;height:22px;border-radius:50%;background:#ffd9a0;box-shadow:0 8px 0 #c9703a,inset 0 0 0 6px #ff8fc4}
+.lava img{position:absolute;height:88px;left:50%;top:12px;transform:translateX(-50%) rotate(-7deg)}
+.tag{position:absolute;right:-9px;top:-10px;background:#2fbf5f;border:3px solid #fff;border-radius:16px;padding:3px 10px 0;font-size:13px;transform:rotate(7deg);z-index:2;box-shadow:0 3px 6px #5a2f8655}
+.frame{margin:11px 10px 0;border:0 solid #0000;border-width:25px 27px;border-image:url(/a/ui/cerceve.webp) 118 140 134 124/31px 36px 34px 32px/0 round;background:url(/a/ui/dolgu.webp) center/cover padding-box,linear-gradient(#fad9e4,#fad9e4) center/calc(100% - 28px) calc(100% - 28px) no-repeat border-box;color:#5a2f86;text-align:center}
+.frame h3{font-size:18px;color:#d41f79;line-height:1;margin:0 0 8px}
+.chs{display:flex;justify-content:center;gap:9px}.chs i{width:44px;height:44px;border-radius:15px;background:radial-gradient(#fff,#ffc3e4);overflow:hidden;box-shadow:0 0 0 2.5px #fff,0 4px 8px #5a2f8640;position:relative}.chs i img{position:absolute;left:0;width:100%;top:4px}.chs i.on{box-shadow:0 0 0 4px #e02b84}
+.friends{display:none}
+@media(min-width:900px){
+ body{background-size:cover}
+ .top{padding:22px 30px 0}
+ .hero{margin-top:-52px}.hero .l{width:330px}.hero .m{width:56px;top:-10px}
+ .grid{grid-template-columns:repeat(4,250px);justify-content:center;gap:28px;padding-top:30px}
+ .pic{height:200px}.name{font-size:20px}.info{font-size:15px}
+ .low{display:flex;justify-content:center;align-items:stretch;gap:30px;margin-top:14px}.frame{width:520px}.chs i{width:56px;height:56px}
+ .friends{display:block}.fl{display:flex;justify-content:center;gap:18px}.fl div{font-size:13px}.fl i{display:block;width:56px;height:56px;border-radius:50%;background:radial-gradient(#fff,#cdb6f5);overflow:hidden;box-shadow:0 0 0 3px #ffd23f;position:relative;margin:0 auto 4px}.fl i img{position:absolute;left:0;width:100%;top:4px}
+}
+
+/* etkileşim ve canlılık */
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+body{padding-bottom:24px}
+.snd{border:0;background:url(/a/ui/yuvar.webp) center/100% 100%}
+.snd.off{filter:grayscale(1) opacity(.7)}
+.card{display:block;width:100%;text-align:left;color:#fff;transition:transform .18s cubic-bezier(.3,1.8,.5,1);animation:pop .7s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:calc(var(--i)*90ms + 150ms)}
+.card:hover{transform:translateY(-6px) rotate(-1deg)}.card:active{transform:scale(.94)}
+.card:focus-visible,.chs button:focus-visible,.snd:focus-visible{outline:4px solid #fff;outline-offset:4px}
+.card>*{display:block}.card .name{display:block}.card .big{display:grid}
+.card .pic{transition:transform .5s}.card:hover .pic{transform:scale(1.04)}
+.big{animation:beat 2.2s ease-in-out infinite;animation-delay:calc(var(--i)*.3s)}
+@keyframes beat{0%,80%,100%{transform:scale(1)}90%{transform:scale(1.07)}}
+@keyframes pop{from{transform:translateY(60px) scale(.6);opacity:0}}
+.hero .l{animation:float 3s ease-in-out infinite alternate}.hero .m{animation:hop 1.6s ease-in-out infinite}
+@keyframes float{to{transform:translateY(-8px)}}
+@keyframes hop{0%,60%,100%{transform:translateY(0)}72%{transform:translateY(-20px) rotate(9deg)}86%{transform:translateY(0) scale(1.08,.9)}}
+.hero .rib{animation:pop .6s .1s backwards cubic-bezier(.3,1.6,.5,1)}
+.tag{animation:wig 1.8s ease-in-out infinite}@keyframes wig{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-7deg) scale(1.08)}}
+.lava .isle{animation:float 2s ease-in-out infinite alternate}.lava .isle+.isle{animation-delay:.7s}
+.lava img{animation:jump 1.5s cubic-bezier(.4,0,.6,1) infinite alternate}
+@keyframes jump{from{transform:translateX(-50%) translateY(10px) rotate(-7deg)}to{transform:translateX(-50%) translateY(-8px) rotate(5deg)}}
+.run .pic,.racing .pic{animation:pan 7s ease-in-out infinite alternate}
+@keyframes pan{from{background-position:40% center}to{background-position:60% center}}
+.chs{flex-wrap:wrap}.chs button{width:44px;height:44px;border-radius:15px;background:radial-gradient(#fff,#ffc3e4);overflow:hidden;box-shadow:0 0 0 2.5px #fff,0 4px 8px #5a2f8640;position:relative;padding:0;transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
+.chs button img{position:absolute;left:0;width:100%;top:3px}
+.chs button[aria-pressed=true]{box-shadow:0 0 0 4px #ffb31f,0 5px 10px #5a2f8655;transform:scale(1.14) translateY(-3px)}
+@media(min-width:900px){.chs button{width:56px;height:56px}}
+.walk{position:fixed;bottom:-4px;left:0;width:64px;pointer-events:none;background-repeat:no-repeat;background-size:640px auto;z-index:5;filter:drop-shadow(0 6px 4px #5a2f8655)}
+.bit{position:fixed;width:12px;height:5px;border-radius:3px;top:-10px;pointer-events:none;z-index:-1;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(30px,110vh,0) rotate(540deg)}}
+.note{margin:14px 16px 0;text-align:center;font-size:13px;text-shadow:0 1px 3px #8d0f4f}
+.note button{text-decoration:underline;font-size:13px}
+.coin{transition:transform .2s}.coin.up{transform:scale(1.18)}
+[hidden]{display:none!important}
+@media(min-width:900px){.friends:not([hidden]){display:block}}
+@media(max-width:899px){.friends:not([hidden]){display:block;margin-top:14px}.fl{gap:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.walk,.bit{display:none}}
+.hero .m{z-index:2;top:-12px;left:calc(50% + 2px)}
+body{padding-bottom:84px}.walk{width:48px;bottom:0;background-size:480px auto}
+@media(min-width:900px){.hero .m{top:-6px}}
+@media(max-width:899px){body{padding-bottom:8px}.walk{position:relative;display:block;margin-top:6px}}
+@media(max-width:899px) and (prefers-reduced-motion:reduce){.walk{display:none}}
+@media(max-width:899px){.lane{overflow:hidden}}
+</style>
+<script src="/world/sq.js"></script>
+</head><body>
+<header class="top"><div class="me"><i><img id="meImg" src="a/boy_h.webp" alt=""></i><span id="meName">Player<small>My avatar</small></span></div><div class="r"><div class="coin" id="coinBox" title="Your coins"><em class="c">★</em><span id="coin">0</span></div><button type="button" class="snd" id="snd" aria-label="Sound" aria-pressed="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5a9 9 0 0 1 0 14" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div></header>
+<main>
+<div class="hero"><img class="m" src="/a/maskot.webp" alt=""><img class="l" src="/a/logo.webp" alt="Squizy"><span class="rib">World</span></div>
+<div class="grid"><button type="button" class="card run" data-g="run" style="--a:#ff4fa3;--d:#c41d75;--i:0"><span class="pic" style="background-image:url(a/run.jpg)"></span><span class="name">Run</span><span class="info"><span id="p_run"></span><span class="bar"><b id="b_run" style="width:0"></b></span><span class="big">Play</span></span></button><button type="button" class="card racing" data-g="racing" style="--a:#8b46ea;--d:#5520a8;--i:1"><span class="pic" style="background-image:url(a/race.jpg)"></span><span class="name">Racing</span><span class="info"><span id="p_racing"></span><span class="bar"><b id="b_racing" style="width:0"></b></span><span class="big">Play</span></span></button><button type="button" class="card towns" data-g="towns" style="--a:#ff9a1f;--d:#c8620a;--i:2"><span class="pic" style="background-image:url(a/town.jpg)"></span><span class="name">Mystery Towns</span><span class="info"><span id="p_towns"></span><span class="bar"><b id="b_towns" style="width:0"></b></span><span class="big">Play</span></span></button><button type="button" class="card lava" data-g="lava" style="--a:#22a6e8;--d:#0f6fae;--i:3"><span class="tag">New!</span><span class="pic lava"><span class="isle" style="left:8px;bottom:14px"></span><span class="isle" style="right:6px;bottom:30px"></span><img id="lavaKid" src="a/girl_y.webp" alt=""></span><span class="name">Lava Jump</span><span class="info"><span id="p_lava"></span><span class="bar"><b id="b_lava" style="width:0"></b></span><span class="big">Play</span></span></button></div>
+<div class="low">
+<section class="frame"><h3>Choose your avatar</h3><div class="chs" id="chs"><button type="button" data-c="boy" aria-label="Avatar 1" aria-pressed="false"><img src="a/boy_h.webp" alt=""></button><button type="button" data-c="girl" aria-label="Avatar 2" aria-pressed="false"><img src="a/girl_h.webp" alt=""></button><button type="button" data-c="man" aria-label="Avatar 3" aria-pressed="false"><img src="a/man_h.webp" alt=""></button><button type="button" data-c="c4" aria-label="Avatar 4" aria-pressed="false"><img src="a/c4_h.webp" alt=""></button><button type="button" data-c="c5" aria-label="Avatar 5" aria-pressed="false"><img src="a/c5_h.webp" alt=""></button><button type="button" data-c="c6" aria-label="Avatar 6" aria-pressed="false"><img src="a/c6_h.webp" alt=""></button></div></section>
+<section class="frame friends" id="friends" hidden><h3>You played together</h3><div class="fl" id="fl"></div></section>
+</div>
+<p class="note"><button type="button" id="add">Add Squizy World to your home screen</button></p>
+</main>
+
+<div class="lane"><div class="walk" id="walk" aria-hidden="true"></div></div>
+<script src="lobby.js"></script>
+</body></html>

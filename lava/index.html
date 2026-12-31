@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lava Jump"><meta name="theme-color" content="#1590d0">
+<script src="/world/sq.js"></script>
+<title>Squizy Lava Jump</title><meta name="claude:search" content="A candy-world floor-is-lava jumping game. Pick a runner and hop across floating donut, marshmallow and cookie islands over flowing chocolate and caramel, collect fruit powers and reach the finish. Works with touch or keyboard.">
+<style>
+@font-face{font-family:B;font-weight:800;src:url(a/b800.woff2)}
+@font-face{font-family:B;font-weight:800;src:url(a/b800x.woff2);unicode-range:U+100-2AF}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#3d1580;font:800 16px B,system-ui,sans-serif;color:#5a2f86}
+#stage{position:fixed;inset:0;touch-action:none}
+canvas#bg,canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;border:0;cursor:pointer;color:#fff;background:none}
+[hidden]{display:none!important}
+.big{min-height:60px;padding:4px 46px 8px;font-size:24px;border:0 solid #0000;border-image:url(a/ui_pembe.webp) 0 71 fill/0 1.25em/0 stretch;filter:drop-shadow(0 5px 4px #7a1f5a66);text-shadow:0 1px 3px #8d0f4f99}
+.big:active,.sub:active,.rnd:active{transform:translateY(3px)}
+.sub{min-height:48px;padding:2px 24px 6px;font-size:17px;color:#5a2f86;border:0 solid #0000;border-image:url(a/ui_beyaz.webp) 0 76 fill/0 1.4em/0 stretch;filter:drop-shadow(0 4px 3px #7a1f5a55)}
+.rnd{width:52px;height:52px;background:url(a/ui_yuvar.webp) center/100% 100%;font-size:22px;filter:drop-shadow(0 3px 3px #7a1f5a66);text-shadow:0 1px 2px #8d0f4f}
+.scr{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:18px 18px calc(28px + env(safe-area-inset-bottom,0px))}
+#home{justify-content:space-between}
+#home img{width:min(78vw,420px,60vh);margin-top:3vh;filter:drop-shadow(0 6px 8px #0005)}
+#home h1{font-size:clamp(34px,9vmin,64px);color:#fff;-webkit-text-stroke:8px #e02b84;paint-order:stroke fill;letter-spacing:.02em;margin-top:-6px;text-align:center}
+.panel{width:100%;max-width:460px;border:0 solid #0000;border-width:25px 28px 28px;border-image:url(a/ui_cerceve.webp) 118 140 134 124/30px 36px 34px 32px/0 round;background:url(a/ui_dolgu.webp) center/cover padding-box;text-align:center}
+#pod{flex:1;min-height:0;width:100%}
+#chs{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-bottom:8px}
+#chs button{aspect-ratio:1;border-radius:16px;background:radial-gradient(#fff,#ffc3e4);box-shadow:0 0 0 2px #fff,0 3px 6px #5a2f8640;overflow:hidden}
+#chs canvas{width:100%;height:100%;display:block}
+#chs [aria-pressed=true]{box-shadow:0 0 0 3px #d41f79}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#tabs button{min-height:36px;border-radius:14px;background:#ffffffc4;color:#5a2f86}
+#tabs [aria-pressed=true]{background:#ffe95c}
+#pick .panel{flex:none}
+#sws{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:10px 0}
+#sws button{aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 2.5px #fff,inset 0 -6px 8px #0003}
+#sws [aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff,0 0 0 3px #d41f79}
+#nm{width:100%;max-width:260px;height:38px;border-radius:19px;border:2px solid #fff;text-align:center;font:inherit;color:#5a2f86;background:#ffffffd0;user-select:text;-webkit-user-select:text}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:3}
+#hud button{pointer-events:auto}
+#top{position:absolute;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(56vw,360px);text-align:center}
+#wname{display:inline-block;background:#fffffff0;border:3px solid #7a3aa6;border-radius:20px;padding:4px 18px;font-size:16px;white-space:nowrap}
+#bar{height:14px;margin-top:6px;border-radius:9px;background:#4b2a8c;border:2px solid #fff;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(#ff7ac7,#e02b84)}
+#snd{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px))}
+#snd[aria-pressed=false]{opacity:.5}
+#back{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px))}
+#pow{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:#ffe95c;border-radius:18px;padding:4px 16px;border:3px solid #fff;white-space:nowrap}
+#say{position:absolute;left:0;right:0;top:24%;text-align:center;font-size:clamp(24px,6vmin,40px);color:#fff;-webkit-text-stroke:6px #7a2f86;paint-order:stroke fill;padding:0 16px}
+#joy{position:absolute;left:calc(26px + env(safe-area-inset-left,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px));width:118px;height:118px;border-radius:50%;background:#ffffff40;border:4px solid #fff;pointer-events:auto;touch-action:none}
+#joy i{position:absolute;left:32px;top:32px;width:46px;height:46px;border-radius:50%;background:url(a/ui_yuvar.webp) center/100% 100%}
+#jmp{position:absolute;right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(36px + env(safe-area-inset-bottom,0px));width:104px;height:104px;font-size:21px}
+@media (min-width:700px) and (min-height:700px){#joy{width:160px;height:160px}#joy i{left:49px;top:49px;width:54px;height:54px}#jmp{width:138px;height:138px;font-size:28px}#wname{font-size:20px}#top{width:min(46vw,480px)}.rnd#back,.rnd#snd{width:64px;height:64px}.panel{max-width:560px}.big{font-size:30px;min-height:70px}.sub{font-size:20px}}
+@media (orientation:landscape) and (max-height:560px){
+ #joy{width:104px;height:104px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}#joy i{left:25px;top:25px}#jmp{width:88px;height:88px;bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+ #pow{top:calc(64px + env(safe-area-inset-top,0px))}
+ #home{justify-content:center;gap:6px}#home img{width:min(40vw,300px);margin:0}#home h1{font-size:34px}
+ #pick{display:grid;grid-template-columns:1fr minmax(0,440px);grid-template-rows:1fr auto;gap:8px;padding:8px max(14px,env(safe-area-inset-right,0px)) 10px}
+ #pod{grid-column:1;grid-row:1/3;height:100%}#pick .panel{grid-column:2;align-self:end;border-width:16px 18px 18px}#sel{grid-column:2;justify-self:center;min-height:46px;font-size:20px}
+ #chs{gap:5px;margin-bottom:5px}#tabs button{min-height:30px}#sws{margin:6px 0;gap:5px}#nm{height:30px}
+ #help{padding:8px}#help .panel{font-size:13px;max-width:560px}#end{gap:4px;padding:8px}#etl{font-size:26px!important}}
+</style></head><body>
+<div id="stage">
+ <canvas id="bg"></canvas><canvas id="c" aria-label="Lava jump game"></canvas>
+ <div id="hud" hidden>
+  <button id="back" class="rnd" aria-label="Back to menu">‹</button>
+  <div id="top"><span id="wname"></span><div id="bar"><i></i></div></div>
+  <div id="pow" hidden></div><div id="say"></div>
+  <div id="joy" aria-label="Move"><i></i></div>
+  <button id="jmp" class="rnd">JUMP</button>
+ </div>
+ <button id="snd" class="rnd" aria-label="Sound" aria-pressed="true">♪</button>
+ <section id="home" class="scr">
+  <div style="text-align:center"><img src="a/logo.webp" alt="Squizy"><h1>LAVA JUMP</h1></div>
+  <div style="display:grid;gap:12px;justify-items:center"><button id="go" class="big">Play</button><button id="how" class="sub">How to play</button></div>
+ </section>
+ <section id="help" class="scr" hidden style="justify-content:center"><div class="panel" style="padding:8px 6px;line-height:1.45">
+  <p>Jump from island to island. Don't fall into the lava!</p>
+  <p style="margin-top:8px">Phone: joystick + JUMP, or tap an island.<br>Keyboard: arrows / WASD + Space.</p>
+  <p style="margin-top:8px">🍏 Apple: run faster<br>🍓 Strawberry: swim for a while<br>🥭 Mango: grow big and push others</p>
+  <p style="margin-top:8px">Cookies crack, chocolate islands sink, marshmallows bounce. Watch the red circles!</p>
+  <button id="ok" class="big" style="margin-top:12px">Got it</button></div></section>
+ <section id="pick" class="scr" hidden>
+  <canvas id="pod"></canvas>
+  <div class="panel"><div id="chs"></div><div id="tabs"><button data-k="h">Hair</button><button data-k="t">Top</button><button data-k="b">Bottom</button><button data-k="s">Shoes</button></div><div id="sws"></div><input id="nm" maxlength="12" placeholder="Your name" aria-label="Your name"></div>
+  <button id="sel" class="big">Ready</button>
+ </section>
+ <section id="end" class="scr" hidden><h1 style="color:#fff;-webkit-text-stroke:7px #e02b84;paint-order:stroke fill;font-size:38px;text-align:center" id="etl"></h1><canvas id="epod" style="flex:1;min-height:0;width:100%"></canvas><p id="etx" class="panel"></p><button id="again" class="big">Play again</button></section>
+</div>
+<script>const $=id=>document.getElementById(id);const ME={n:"boy"};</script>
+<script src="sfx.js"></script>
+<script src="game.js"></script>
+</body></html>

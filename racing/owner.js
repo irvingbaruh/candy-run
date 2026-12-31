@@ -1,0 +1,5 @@
+// The owner of the games sees every level open, in every Squizy game. Works from the session that Squizy Run saves on the same address (key bb_s),
+// with the same hashed list, so no e-mail address is written in the code. This only opens levels: anything worth money must be checked by the server.
+const LIST = [8950923941098904, 6751573150171176, 6742154375131839];
+export const hash53 = (s, d = 7) => { let a = 0xdeadbeef ^ d, b = 0x41c6ce57 ^ d; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return 4294967296 * (2097151 & b) + (a >>> 0); };
+export const isOwner = () => { try { const o = JSON.parse(localStorage.getItem('bb_s') || 'null'); return !!o && LIST.includes(hash53(String(JSON.parse(atob(o.at.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || '').toLowerCase())); } catch (e) { return false; } };

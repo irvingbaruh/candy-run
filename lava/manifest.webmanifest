@@ -1,0 +1,30 @@
+{
+ "id": "/lava/",
+ "name": "Lava Jump",
+ "short_name": "Lava Jump",
+ "lang": "en",
+ "start_url": "/lava/?app=1",
+ "scope": "/lava/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#2fb7ee",
+ "theme_color": "#0d6cae",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

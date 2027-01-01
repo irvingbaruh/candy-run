@@ -2,12 +2,13 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { AT, FT } from './data.js?v=120ca74b';
-import { THEMES, themeOf } from './themes.js?v=120ca74b';
-import { plan } from './case.js?v=120ca74b';
-import { planTime } from './time.js?v=120ca74b';
-import { planFollow } from './follow.js?v=120ca74b';
-import { planKey } from './keys.js?v=120ca74b';
+import { AT, FT } from './data.js?v=4779bf0e';
+import { THEMES, themeOf } from './themes.js?v=4779bf0e';
+import { plan } from './case.js?v=4779bf0e';
+import { planTime } from './time.js?v=4779bf0e';
+import { planFollow } from './follow.js?v=4779bf0e';
+import { planLie } from './liar.js?v=4779bf0e';
+import { planKey } from './keys.js?v=4779bf0e';
 
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const { sin, cos, PI, abs, min, max, hypot, atan2 } = Math, TAU = PI * 2;
@@ -76,7 +77,7 @@ export function makeLayout(level) {
   // the quest: who holds the map, who hides the key, which house has no door
   const roles = level === 1 ? { map: 'post', key: 'bakery', spot: 'table' } : (() => { const k = Object.keys(SHOPS).sort(() => R() - .5); return { map: k[0], key: k[1], spot: pick(['table', 'cooler', 'restroom']) }; })();
   const doorless = pick(houses.filter(h => h.street && h.street.ring === nRings - 1 && h.no > 2 && h.no % 2 === 0)); doorless.doorless = true;
-  const type = ['map', 'bear', 'cake', 'time', 'follow', 'map', 'bear', 'cake', 'time', 'follow'][(level - 1) % 10], quest = { type };
+  const type = ['map', 'bear', 'cake', 'time', 'follow', 'lie', 'bear', 'cake', 'time', 'follow'][(level - 1) % 10], quest = { type };
   const free = (x, z, r) => { if (hypot(x, z) > edge - 1) return false; for (const b of boxes) { const l = toLocal(b, x, z); if (abs(l.x) < b.hw + r && abs(l.z) < b.hd + r + (b.shop ? 2.2 : 0)) return false; } return true; };
   const spot = (r0, r1, far, R0 = 1.5, lo = 1.25) => { for (let i = 0; i < 6000; i++) { const t = rr(0, TAU), r = rr(r0, r1), x = sin(t) * r, z = cos(t) * r, d = sdf(x, z); if (d > lo && d < lo + 1.35 && free(x, z, R0) && (!far || hypot(x - far.x, z - far.z) > 30)) { let a = 0, bd = 9; for (let k = 0; k < 24; k++) { const q = k / 24 * TAU, e = sdf(x + sin(q) * 2.2, z + cos(q) * 2.2); if (e < bd) { bd = e; a = q; } } return { x, z, rot: a }; } } throw new Error('no quest spot'); };
   if (type === 'bear') { // jelly bear in a side street, caged hen, three purple house numbers
@@ -89,6 +90,9 @@ export function makeLayout(level) {
   if (type === 'follow') { // a stranger who walks from a shop to a hill of jelly
     quest.follow = planFollow(R, level); const s = shops.find(s => s.kind === quest.follow.from); let o = null; for (const [a, b] of [[2.7, 2.5], [2.4, 2.3], [2.2, 2.1]]) { try { o = spot(24, edge - 3.5, s, a, b); break; } catch { } } if (!o) throw new Error('no place for Wobble');
     quest.wob = quest.exit = { ...o, hd: 2 }; boxes.push({ ...quest.wob, hw: 2.2, hd: 1.9, h: 4, q: 1 }); { const p = toWorld(quest.wob, 0, 4); boxes.push({ x: p.x, z: p.z, rot: o.rot, hw: 2.6, hd: 1.2, h: .05, keep: 1 }); }
+  }
+  if (type === 'lie') { // a sad king in the square, and four places where the stories can be checked
+    const c = square(); quest.king = quest.exit = { ...c, hd: 1.5 }; boxes.push({ ...c, hw: 1.75, hd: 1.35, h: 2.2, q: 1, king: 1 }); quest.lie = planLie(R, level, { houses, doorless, boxes, spot, edge, L: { streets, rings, ringR } }); if (quest.lie.hid) quest.key = quest.lie.hid;
   }
   if (type === 'time') { // a stopped clock in the square, its key on a roof, soft earth beside that house
     quest.clock = square(); quest.clock.hd = 1.25; quest.exit = quest.clock; boxes.push({ ...quest.clock, hw: 1.6, hd: 1.4, h: 7, q: 1 }); quest.time = planTime(R, { houses, boxes, pads: [], edge, doorless, free });

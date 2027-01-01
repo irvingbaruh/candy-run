@@ -1,8 +1,8 @@
 // "Who ate the cake?": a town where the shopkeepers are the suspects. Three clues, four suspects, and each clue rules one of them out.
 import * as THREE from 'three';
-import { SHOPS, Batch, toWorld, box, sph, cyl, tor, caneGeo, heartStar, G } from './world.js?v=120ca74b';
-import { hatMesh, pic } from './tools.js?v=120ca74b';
-import { face } from './hero.js?v=120ca74b';
+import { SHOPS, Batch, toWorld, box, sph, cyl, tor, caneGeo, heartStar, G } from './world.js?v=4779bf0e';
+import { hatMesh, pic } from './tools.js?v=4779bf0e';
+import { face } from './hero.js?v=4779bf0e';
 const { sin, cos, PI, min, max, hypot, atan2 } = Math, $ = id => document.getElementById(id);
 export const SUS = ['bakery', 'grocery', 'post', 'restaurant'];
 const WHO = { bakery: 'baker', grocery: 'grocer', post: 'mail keeper', restaurant: 'cook' };
@@ -90,7 +90,7 @@ export function caseKit(X) {
   };
   const clues = () => { const t = X.L.quest.sus[X.L.quest.who]; return [foot(t.sole, CREAM[t.cream]), X.stage > 1 ? pic('h_' + t.hat) : null, swirl(t.cream)]; }, cell = (c, n) => { const d = document.createElement('div'); d.className = 'cq'; if (c) d.append(c); else d.textContent = '?'; if (n) { const s = document.createElement('small'); s.textContent = n; d.append(s); } return d; };
   C.book = (ask, note = '') => {
-    X.hold(); const q = X.L.quest; $('ct').textContent = ask ? 'Who ate the cake?' : 'Your notebook'; $('cm').textContent = note || (ask ? 'Choose the one who fits all 3 clues.' : X.stage < 3 ? 'The cake thief:' : ''); const [a, b, c] = clues(); $('cl').replaceChildren(cell(a, 'Shoes'), cell(b, 'Hat'), cell(c, 'Cream'));
+    X.hold(); $('casev').classList.remove('lie'); const q = X.L.quest; $('ct').textContent = ask ? 'Who ate the cake?' : 'Your notebook'; $('cm').textContent = note || (ask ? 'Choose the one who fits all 3 clues.' : X.stage < 3 ? 'The cake thief:' : ''); const [a, b, c] = clues(); $('cl').replaceChildren(cell(a, 'Shoes'), cell(b, 'Hat'), cell(c, 'Cream'));
     $('cs').replaceChildren(...SUS.map(k => { const t = C.met[k] && q.sus[k], b = document.createElement('button'), f = document.createElement('canvas'), n = document.createElement('b'); f.width = f.height = 120; face(f, X.clerk(k)); n.textContent = 'The ' + WHO[k]; b.className = 'cr'; b.append(f, n, ...(t ? [cell(foot(t.sole, '#c2508c')), cell(pic('h_' + t.hat)), cell(swirl(t.cream))] : [cell(), cell(), cell()])); b.disabled = !ask || !t; b.onclick = () => accuse(k, b); b.setAttribute('aria-label', t ? `The ${WHO[k]}: ${SOLE[t.sole]} shoes, ${HAT[t.hat]}, ${t.cream} cream` : `The ${WHO[k]}: not visited yet`); return b; }));
     $('casev').hidden = false; $('cx').textContent = ask ? 'Not sure yet' : 'Close';
   };
@@ -98,7 +98,7 @@ export function caseKit(X) {
     if (k === X.L.quest.who) { X.shut('casev'); X.stage = 3; X.pts(100); X.SFX.find(); X.vox('y', { at: .2, gp: 0 }); X.toast(`<b>Case solved!</b>It was the ${WHO[k]}.`, 3200); return; }
     X.SFX.odd(); X.vox('o'); b.disabled = true; b.animate?.([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 170, iterations: 2 }); $('cs').querySelectorAll('button').forEach(e => e.disabled = true); $('cm').textContent = `Only 2 of the 3 clues fit the ${WHO[k]}. Look again!`; $('cx').textContent = 'OK';
   }
-  $('cx').onclick = () => X.shut('casev'); $('caseb').onclick = () => { if (!X.lock) C.book(false); };
+  $('cx').onclick = () => X.shut('casev'); $('caseb').onclick = () => { if (!X.lock && C.is()) C.book(false); };
   /* after the talk in a shop */
   C.told = k => { const s = X.stage, q = X.L.quest; if (k === 'sheriff') { if (s === 2) setTimeout(() => X.lock || C.book(true, Object.keys(C.met).length < 4 ? 'You have not visited every shop yet.' : ''), 300); return; } if (s > 0 && !C.met[k]) { C.met[k] = 1; X.refresh(); X.SFX.coin(); X.toast(`<b>${Object.keys(C.met).length} of 4 suspects</b>Written in your notebook.`, 2200); } if (s === 3 && k === q.who) { X.stage = 4; C.out = 1; } };
   C.left = () => { if (C.out) { C.out = 0; rise = 0; } };

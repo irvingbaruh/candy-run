@@ -1,7 +1,7 @@
 // Everything coins and luck bring to the towns: nine tools, hidden chests, the daily parcel and hats.
 import * as THREE from 'three';
-import { AT } from './data.js?v=120ca74b';
-import { Batch, donut, toWorld, toLocal, rng, SPOTS, SHOPS, box, sph, cyl, tor, caneGeo, gumdrop, heartStar, G } from './world.js?v=120ca74b';
+import { AT } from './data.js?v=4779bf0e';
+import { Batch, donut, toWorld, toLocal, rng, SPOTS, SHOPS, box, sph, cyl, tor, caneGeo, gumdrop, heartStar, G } from './world.js?v=4779bf0e';
 const { sin, cos, PI, abs, min, max, hypot, atan2, floor } = Math, $ = id => document.getElementById(id), clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, wrap = a => { a = (a + PI) % (2 * PI); return (a < 0 ? a + 2 * PI : a) - PI; };
 const GUM = ['#ff4d74', '#ffd23f', '#5ccc47', '#29b8dc', '#b061f0', '#ff8a3c'];
 
@@ -53,7 +53,12 @@ export const hatMesh = k => { const g = make(hatM[k]); g.traverse(o => { o.castS
 
 /* ---------- pictures of the models for buttons ---------- */
 let pics = {}; const MODEL = { lens: mLens, rocket: mRocket, skate: mSkate, pad: mPad, balloon: mBalloon, dog: mDog, parcel: mParcel, chest: mChest }, TURN = { skate: [.5, -.9], dog: [.12, .62], pad: [.4, .6], parcel: [.35, .6], chest: [.35, .5], rocket: [.1, .4, -.5], lens: [0, .25], balloon: [0, 0] };
+let lab = null; export function photo(o, r, zoom = 1) { // a picture of any model, standing on grass
+  const { rend, env } = lab, S = new THREE.Scene(), c = new THREE.PerspectiveCamera(22, 1.5, .1, 60), bx = new THREE.Box3(), v = new THREE.Vector3(), s = new THREE.Vector3(), pr = rend.getPixelRatio(), old = rend.getSize(new THREE.Vector2()), W = 300, H = 200; S.environment = env; S.background = new THREE.Color('#cdeffb'); S.add(new THREE.HemisphereLight('#ffffff', '#ffe2c4', 1.1)); const l = new THREE.DirectionalLight('#fff4e0', 2); l.position.set(-3, 6, 5); S.add(l); const g = new THREE.Group(), f = new THREE.Mesh(new THREE.CircleGeometry(30, 40), new THREE.MeshBasicMaterial({ color: '#f6d3a0' })); f.rotation.x = -Math.PI / 2; g.add(o, f); g.rotation.set(r[0], r[1], 0); S.add(g); g.updateMatrixWorld(true); bx.setFromObject(o); bx.getCenter(v); bx.getSize(s); const d = max(s.x / 1.5, s.y) * .56 / Math.tan(11 * PI / 180) * (zoom > 1.5 ? 1 : 1.06) + s.z / 2; c.position.set(v.x, v.y, v.z + d); c.lookAt(v);
+  rend.setPixelRatio(1); rend.setSize(W, H, false); rend.render(S, c); const k = document.createElement('canvas'); k.width = W; k.height = H; k.getContext('2d').drawImage(rend.domElement, 0, 0); rend.setPixelRatio(pr); rend.setSize(old.x, old.y, false); o.traverse(m => m.geometry?.dispose()); f.geometry.dispose(); return k;
+}
 export function drawPics(rend, env, A) {
+  lab = { rend, env };
   const S = new THREE.Scene(), c = new THREE.PerspectiveCamera(22, 1, .1, 50), z = 168, bx = new THREE.Box3(), v = new THREE.Vector3(), s = new THREE.Vector3(), pr = rend.getPixelRatio(), w = innerWidth, h = innerHeight; S.environment = env; S.background = new THREE.Color('#fff'); S.add(new THREE.HemisphereLight('#ffffff', '#ffd9ec', 1)); const l = new THREE.DirectionalLight('#fff4e0', 2); l.position.set(-3, 6, 5); S.add(l); rend.setPixelRatio(1); rend.setSize(z, z, false);
   const shot = (o, r) => { const g = new THREE.Group(); g.add(o); g.rotation.set(r[0], r[1], r[2] || 0, 'ZXY'); S.add(g); g.updateMatrixWorld(true); bx.setFromObject(g); bx.getCenter(v); bx.getSize(s); const d = max(s.x, s.y) * .54 / Math.tan(11 * PI / 180) + s.z / 2; c.position.set(v.x, v.y, v.z + d); c.lookAt(v); rend.render(S, c); const k = document.createElement('canvas'); k.width = k.height = z; k.getContext('2d').drawImage(rend.domElement, 0, 0); S.remove(g); o.traverse(m => m.geometry?.dispose()); return k; };
   for (const k in MODEL) pics[k] = shot(MODEL[k](), TURN[k]); for (const k in HATS) pics['h_' + k] = shot(hatMesh(k), [.25, .45]);

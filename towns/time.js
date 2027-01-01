@@ -1,6 +1,6 @@
 // "Yesterday and today": a magic watch turns the whole town one day back. What you plant yesterday has grown today.
 import * as THREE from 'three';
-import { Batch, toWorld, toLocal, box, sph, cyl, tor, caneGeo, heartStar, G } from './world.js?v=120ca74b';
+import { Batch, toWorld, toLocal, box, sph, cyl, tor, caneGeo, heartStar, G } from './world.js?v=4779bf0e';
 const { sin, cos, PI, min, max, abs, hypot, atan2 } = Math, $ = id => document.getElementById(id), lerp = (a, b, t) => a + (b - a) * t;
 const LEAF = [[1.25, .95], [.05, 1.85], [-1.15, 2.7]]; // where the three leaves stand beside the house and how high
 

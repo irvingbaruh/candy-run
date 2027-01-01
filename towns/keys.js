@@ -1,6 +1,6 @@
 // The key of the map towns is never in the same kind of place: on a shelf, with a shopkeeper who wants something back, or in an empty house.
 import * as THREE from 'three';
-import { Batch, box, sph, cyl, tor, caneGeo, heartStar, windowAt, toWorld, rng, G } from './world.js?v=120ca74b';
+import { Batch, box, sph, cyl, tor, caneGeo, heartStar, windowAt, toWorld, rng, G } from './world.js?v=4779bf0e';
 const { sin, cos, PI } = Math;
 export const THING = { bakery: ['golden spoon', 'I cannot stir my dough without it'], restaurant: ['golden spoon', 'my soup does not taste right without it'], grocery: ['golden bell', 'nobody can call me without it'], post: ['golden bell', 'the letters do not fly without it'], sheriff: ['golden star', 'nobody listens to me without it'] };
 export const addr = h => `No ${h.no}, ${h.street.name}`;

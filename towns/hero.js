@@ -1,6 +1,6 @@
 // The six Squizy characters: original drawings on a plane, seen from every side, with Squizy's own colour system.
 import * as THREE from 'three';
-import { CHARS, HEAD } from './data.js?v=120ca74b';
+import { CHARS, HEAD } from './data.js?v=4779bf0e';
 const { sin, cos, PI, abs, min, max, floor } = Math, clamp = (v, a, b) => min(b, max(a, v));
 export const IDS = ['boy', 'girl', 'man', 'c4', 'c5', 'c6'], KIDS = { c4: 1, c5: 1, c6: 1 }, PARTS = ['h', 't', 'b', 's'];
 export const OC = { boy: ['#17c3a6', '#e8323f', '#31549f', '#e8323f'], man: ['#261c1b', '#ff9a1f', '#2c3f78', '#12848f'], girl: ['#a3262f', '#8a4fe0', '#f4efe8', '#8a4fe0'], c4: ['#36201a', '#d6664c', '#367875', '#d16a45'], c5: ['#242221', '#c5bf47', '#28293c', '#c39b34'], c6: ['#b4592a', '#30895f', '#979092', '#2f784b'] };

@@ -8,7 +8,7 @@ const seeded=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imu
 // Böylece her ada tek çizim çağrısıdır ve telefon daha az yorulur.
 export const LAYERS=['biscuit','dough','cookie','waffle','oreo','sugar','shell','glaze'],LN=512;
 const arr=srgb=>{const t=new THREE.DataArrayTexture(new Uint8Array(4*LAYERS.length).fill(srgb?235:128).map((v,i)=>!srgb&&i%4==2?255:i%4==3?255:v),1,1,LAYERS.length);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
-export const U={tA:{value:arr(true)},tN:{value:arr(false)},uLava:{value:new THREE.Color('#a85a20')},uDeep:{value:new THREE.Color('#4a2010')},uRim:{value:new THREE.Color('#ffd9c0')},uT:{value:0},uCoat:{value:1},uDark:{value:0},uLamp:{value:new THREE.Vector4()}};
+export const U={tA:{value:arr(true)},tN:{value:arr(false)},uLava:{value:new THREE.Color('#a85a20')},uDeep:{value:new THREE.Color('#4a2010')},uRim:{value:new THREE.Color('#ffd9c0')},uT:{value:0},uCoat:{value:1},uDark:{value:0},uLamp:{value:new THREE.Vector4()},uSee:{value:new THREE.Vector3()}};
 // karanlık dünya: oyuncunun feneri ve kulenin ışığı
 export const LAMP='uniform float uDark;uniform vec4 uLamp;float lampAt(vec2 p){return max(smoothstep(8.6,3.4,distance(p,uLamp.xy)),.85*smoothstep(8.,2.5,distance(p,uLamp.zw)));}';
 export const ready=(async()=>{const img=n=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src='a/t_'+n+'.webp'});
@@ -17,14 +17,14 @@ export const ready=(async()=>{const img=n=>new Promise((ok,no)=>{const i=new Ima
   for(let k=0;k<LAYERS.length;k++){const i=await img(LAYERS[k]+suf);g.clearRect(0,0,LN,LN);g.drawImage(i,0,0,LN,LN);all.set(g.getImageData(0,0,LN,LN).data,k*LN*LN*4)}
   const t=new THREE.DataArrayTexture(all,LN,LN,LAYERS.length);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;U[key].value=t}})().catch(()=>{});
 // kind: 'near' yakın ada, 'mid' uzaktaki ada (ince ayrıntı okunmaz), 'hill' ufuktaki tepeler
-export function candyMat(kind,fogC){const hill=kind=='hill',near=kind=='near',m=new THREE.MeshLambertMaterial({vertexColors:true,fog:!hill});
+export function candyMat(kind,fogC){const hill=kind=='hill',near=kind=='near'||kind=='tower',m=new THREE.MeshLambertMaterial({vertexColors:true,fog:!hill});
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);if(hill)sh.uniforms.uFog=fogC;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aK;attribute float aO;varying vec4 vK;varying float vO;varying vec2 vU;varying vec3 vW;')
    .replace('#include <begin_vertex>','#include <begin_vertex>\nvK=vec4(floor(aK.x*255./16.),aK.y,aK.z*2.008,aK.w);vO=aO;vU=uv;vW=(modelMatrix*vec4(transformed,1.)).xyz;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-   uniform sampler2DArray tA,tN;uniform vec3 uLava,uDeep,uRim;uniform float uT,uCoat;${LAMP}${hill?'uniform vec3 uFog;':''}varying vec4 vK;varying float vO;varying vec2 vU;varying vec3 vW;
+   uniform sampler2DArray tA,tN;uniform vec3 uLava,uDeep,uRim;uniform float uT,uCoat;uniform vec3 uSee;${LAMP}${hill?'uniform vec3 uFog;':''}varying vec4 vK;varying float vO;varying vec2 vU;varying vec3 vW;
    mat3 frameOf(vec3 e,vec3 n,vec2 uv){vec3 q0=dFdx(e),q1=dFdy(e);vec2 s0=dFdx(uv),s1=dFdy(uv);vec3 a=cross(q1,n),b=cross(n,q0);vec3 T=a*s0.x+b*s1.x,B=a*s0.y+b*s1.y;float d=max(dot(T,T),dot(B,B));float k=d==0.?0.:inversesqrt(d);return mat3(T*k,B*k,n);}`)
-   .replace('#include <map_fragment>',`float lay=floor(vK.x+.5);vec3 tc=texture(tA,vec3(vU,lay)).rgb;${near?`float fine=smoothstep(15.,10.,length(vViewPosition));if(fine>0.){vec3 td=texture(tA,vec3(vU*3.7+.3,lay)).rgb;tc*=mix(1.,clamp(dot(td,vec3(.333))/max(.05,dot(tc,vec3(.333))),.55,1.5),.38*fine);}`:''}diffuseColor.rgb*=tc;`)
+   .replace('#include <map_fragment>',`${kind=='tower'?'if(uSee.z>.01&&vW.y>.72&&distance(vW.xz,uSee.xy)<1.9&&fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))<uSee.z*.93)discard;':''}float lay=floor(vK.x+.5);vec3 tc=texture(tA,vec3(vU,lay)).rgb;${near?`float fine=smoothstep(15.,10.,length(vViewPosition));if(fine>0.){vec3 td=texture(tA,vec3(vU*3.7+.3,lay)).rgb;tc*=mix(1.,clamp(dot(td,vec3(.333))/max(.05,dot(tc,vec3(.333))),.55,1.5),.38*fine);}`:''}diffuseColor.rgb*=tc;`)
    .replace('#include <normal_fragment_maps>',`vec3 baseN=normal;{vec2 a=texture(tN,vec3(vU,lay)).xy*2.-1.;${near?'if(fine>0.)a+=(texture(tN,vec3(vU*3.7+.3,lay)).xy*2.-1.)*.55*fine;':''}normal=normalize(frameOf(-vViewPosition,normal,vU)*normalize(vec3(a*vK.z,1.)));}`)
    .replace('#include <opaque_fragment>',`vec3 nW=inverseTransformDirection(normal,viewMatrix),eV=normalize(vViewPosition);float nv=saturate(dot(eV,normal));
    // şeker parlaklığı: net ışık, geniş parıltı ve gökyüzünün hafif yansıması
@@ -126,7 +126,7 @@ export const TYPES={
    const gm=G('syr'+r,()=>{const q=new THREE.LatheGeometry([[.001,.05],[.3,.05],[.55,.045],[.68,.03],[.72,0]].map(([a,b])=>new THREE.Vector2(a*r,b)).reverse(),60),v=q.attributes.position;for(let i=0;i<v.count;i++){const a=atan2(v.getZ(i),v.getX(i)),k=1+.16*sin(a*5+1)+.09*sin(a*8);v.setX(i,v.getX(i)*k);v.setZ(i,v.getZ(i)*k)}q.computeVertexNormals();return q});add(g,gm,MAT.syrup,0,y+.01,0);
    for(let k=0;k<5;k++){const a=ph+k*1.256,q=add(g,G('drip',()=>new THREE.CapsuleGeometry(.07,.26,4,10)),MAT.syrup,cos(a)*r*.93,y-.14-R()*.06,sin(a)*r*.93);q.scale.y=.8+R()*.5}
    const b=add(g,G('butter'+r,()=>new THREE.BoxGeometry(r*.36,.15,r*.36)),MAT.butter,0,y+.1,0);b.rotation.y=.5;for(let k=0;k<4;k++){const a=ph+k*1.7+.4;add(g,ball,k%2?MAT.berry:MAT.bean[0],cos(a)*r*.48,y+.11,sin(a)*r*.48,{flat:1}).scale.setScalar(.085)}}},
- plaza:{soft:0,build(g,r){add(g,pill(r*.97,.08,.04),MAT.waffle,0,BASE-.02,0);add(g,torus(r*.7,.05),MAT.cream,0,BASE+.05,0);
+ plaza:{soft:0,build(g,r){add(g,pill(r*.97,.08,.04),MAT.waffle,0,BASE-.02,0);add(g,torus(r*.62,.05),MAT.cream,0,BASE+.05,0);
    for(let k=0;k<16;k++){const a=k*PI/8;add(g,ball,MAT.candy[1+k%5],cos(a)*r*.84,BASE+.06,sin(a)*r*.84).scale.setScalar(.09)}}},
  start:{soft:0,build(g,r,R){TYPES.oreo.build(g,r,R)}}};
 export const NAMES=Object.keys(TYPES).filter(n=>n!='plaza'&&n!='start');
@@ -146,7 +146,7 @@ export function heightAt(pr,lx,lz){const{h,E,cell}=pr.map,fx=(lx+E)/cell,fz=(lz+
  const a=h[j*N+i],b=h[j*N+i+1],c=h[(j+1)*N+i],d=h[(j+1)*N+i+1];if(a<-1||b<-1||c<-1||d<-1)return max(a,b,c,d);const u=fx-i,v=fz-j;return(a*(1-u)+b*u)*(1-v)+(c*(1-u)+d*u)*v}
 // Modeller önceden hazırlanır (bake.py -> a/isles.bin): sıkıştırılmış, sadeleştirilmiş, oyun sırasında hesap yok
 const PRE={},protos={};export const R0=1.18;
-export const models=fetch('a/isles.bin').then(async r=>{if(!r.ok)throw 0;const b=await r.arrayBuffer(),u=new Uint8Array(b);return u[0]==31&&u[1]==139?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b}).then(b=>{const n=new DataView(b).getUint32(0,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o0=4+n+(4-n%4)%4;
+export const models=fetch('a/isles2.bin').then(async r=>{if(!r.ok)throw 0;const b=await r.arrayBuffer(),u=new Uint8Array(b);return u[0]==31&&u[1]==139?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b}).then(b=>{const n=new DataView(b).getUint32(0,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o0=4+n+(4-n%4)%4;
  const geo=q=>{let o=o0+q.o;const n=q.v,a=new THREE.BufferGeometry(),take=(T,k)=>{const r=new T(b.slice(o,o+k*T.BYTES_PER_ELEMENT));o+=k*T.BYTES_PER_ELEMENT;return r};
   const p=take(Int16Array,n*3),uv=take(Int16Array,n*2),ix=take(Uint16Array,q.i),no=take(Int8Array,n*4),c=take(Uint8Array,n),P=new Float32Array(n*3),W=new Float32Array(n*2),C=new Uint8Array(n*4),K=new Uint8Array(n*4),O=new Uint8Array(n),k=q.e/32767;
   for(let i=0;i<n*3;i++)P[i]=p[i]*k;for(let i=0;i<n*2;i++)W[i]=uv[i]*k*q.s;
@@ -159,6 +159,6 @@ export function buildProto(type,r,v,extra){const g=new THREE.Group(),R=seeded(v*
  const deck=add(g,pill(r*1.04,.22,.09),MAT.biscuitTop,0,BASE-.22,0);deck.userData.body=true;
  add(g,torus(r*1.03,.065,10,56),type=='plaza'?MAT.rimStable:MAT.choc,0,BASE-.1,0).userData.body=true;
  TYPES[type].build(g,r,R);extra?.(g,r);g.updateMatrixWorld(true);const map=bake(g,r);return{...merge(g,map),map,soft:TYPES[type].soft}}
-export function proto(type,v,extra){const k=type+v;return protos[k]||(protos[k]=PRE[k]||buildProto(type,type=='plaza'?2.5:R0,v,extra))}
+export function proto(type,v,extra){const k=type+v;return protos[k]||(protos[k]=PRE[k]||buildProto(type,type=='plaza'?2.85:R0,v,extra))}
 export function buildRim(){const g=new THREE.Group();add(g,torus(R0*1.03,.078,10,48),MAT.rimStable,0,BASE-.1,0);return merge(g,null)}
 let rimG;export const rim=()=>rimG||(rimG=(PRE.rim||buildRim()).near);

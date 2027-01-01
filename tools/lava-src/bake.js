@@ -22,7 +22,7 @@ window.bakeAll=async()=>{await S.ready;await En.ready;const pal=[],pk={},m={},bl
   pad();const o=off;push(p);push(uv);push(new Uint16Array(ri));push(no);push(c);return{o,v:cnt,i:ri.length,e,s:uvS,t:ri.length/3}}
  const put=(k,q,e0,e1,uvS)=>{const near=opt(q.near,e0,uvS),far=e1?opt(q.near,e1,uvS,q.far.drawRange.count):null,r=m[k]={near,far};if(q.map){pad();const u=new Uint16Array(q.map.h.length);q.map.h.forEach((v,i)=>u[i]=v<-1?0:Math.round((v+1)*8000));r.h=push(u);r.E=q.map.E;r.soft=q.soft}stat.push(`${k}: ${q.near.attributes.position.count/3} -> ${near.t}/${far?far.t:'-'}`)};
  for(const n of NAMES){const q0=buildProto(n,R0,0),q1=buildProto(n,R0,1),sum=q=>[q.near.attributes.position,q.near.attributes.color].map(t=>t.array.reduce((a,x,i)=>(a*31+Math.round(x*1e4)+i)%1e9,7)).join();put(n+0,q0,.0035,.018,.62);if(sum(q0)==sum(q1))m[n+1]=m[n+0];else put(n+1,q1,.0035,.018,.62)}
- put('plaza9',buildProto('plaza',2.5,9,castle),.005,.03,.62);put('rim',buildRim(),.003,null,.62);
+ put('plaza9',buildProto('plaza',2.85,9,castle),.005,.03,.62);put('rim',buildRim(),.003,null,.62);
  for(const w of WORLDS)put('hill'+w.hill,merge(makeHills(w.hill,w.caps).all,null,.16),.11,null,.16);
  const H=new TextEncoder().encode(JSON.stringify({pal,m})),p=(4-H.length%4)%4,out=new Uint8Array(4+H.length+p+off);new DataView(out.buffer).setUint32(0,H.length,true);out.set(H,4);let o=4+H.length+p;for(const b of blobs){out.set(b,o);o+=b.length}
  let s='';for(let i=0;i<out.length;i+=32768)s+=String.fromCharCode(...out.subarray(i,i+32768));return{b:btoa(s),stat,pal:pal.length}};

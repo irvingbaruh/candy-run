@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {U,BASE,MAT,NAMES,proto,heightAt,candyMat,ready,models,R0,rim,add,pill,torus,ball} from './isles.js';
-import {SOCK,castle} from './castle.js';
+import {SOCK,PLAZA,CORE,castle} from './castle.js';
 import {WORLDS,seeded,canvasTex,HORIZON,sky,lava,hills,vents,moons,wave,applyWorld,tickWorld,flLoaded,bakeSky,setFalls,falls as fallsG,BEND} from './world.js';
 const {sin,cos,PI,abs,min,max,hypot,atan2,sqrt,floor,round,exp}=Math;
 const clamp=(v,a,b)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),angle=a=>atan2(sin(a),cos(a));
@@ -15,7 +15,7 @@ catch(e){ // 3D desteklemeyen cihaz: sessiz kalmak yerine söyle
 const capPR=()=>min(1.75,devicePixelRatio,sqrt(2.2e6/(innerWidth*innerHeight)));let qual=1,pr=capPR();R3.setPixelRatio(pr);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(52,1,.1,300);scene.fog=new THREE.Fog(HORIZON,24,62);
 let env;{const pm=new THREE.PMREMGenerator(R3);env=pm.fromScene(new RoomEnvironment(),.03).texture;pm.dispose()}
-const CANDY=candyMat('near'),CANDYF=candyMat('mid');
+const CANDY=candyMat('near'),CANDYF=candyMat('mid'),CANDYT=candyMat('tower');
 const hemi=new THREE.HemisphereLight('#fff2e0','#7a3a1c',1.15),sun=new THREE.DirectionalLight('#fff0d8',2);scene.add(hemi,sun,sun.target,sky,lava,hills,moons,fallsG);
 R3.shadowMap.enabled=true;R3.shadowMap.autoUpdate=false;R3.shadowMap.type=THREE.PCFShadowMap;R3.toneMapping=THREE.NoToneMapping;
 sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:30});
@@ -29,7 +29,7 @@ const PN=260,parts=[],pMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8
 const splashCol=new THREE.Color(),M4=new THREE.Matrix4(),Q0=new THREE.Quaternion(),v1=new THREE.Vector3(),v2=new THREE.Vector3(),C1=new THREE.Color();
 function emit(x,y,z,vx,vy,vz,l,s,c,g=12){if(parts.length>=PN)parts.shift();parts.push({x,y,z,vx,vy,vz,l,l0:l,s,c:new THREE.Color(c),g})}
 function tickParts(dt){for(let k=parts.length;k--;){const q=parts[k];q.l-=dt;q.vy-=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;if(q.l<0||q.y<-.4)parts.splice(k,1)}
- parts.forEach((q,k)=>{const s=q.s*min(1,q.l/q.l0*2.2);pMesh.setMatrixAt(k,M4.compose(v1.set(q.x,q.y,q.z),Q0,v2.set(s,s*(1+min(.8,abs(q.vy)*.07)),s)));pMesh.setColorAt(k,q.c)});pMesh.count=parts.length;pMesh.instanceMatrix.needsUpdate=pMesh.instanceColor.needsUpdate=true}
+ parts.forEach((q,k)=>{const s=q.s*min(1,q.l/q.l0*2.2)*clamp((hypot(q.x-cam.position.x,q.y-cam.position.y,q.z-cam.position.z)-2.5)/2,0,1);pMesh.setMatrixAt(k,M4.compose(v1.set(q.x,q.y,q.z),Q0,v2.set(s,s*(1+min(.8,abs(q.vy)*.07)),s)));pMesh.setColorAt(k,q.c)});pMesh.count=parts.length;pMesh.instanceMatrix.needsUpdate=pMesh.instanceColor.needsUpdate=true}
 function burst(n,x,y,z,r,c,o={}){for(let k=0;k<n;k++){const a=rnd(0,7),v=rnd(.4,1)*(o.v??1.6);emit(x+cos(a)*r,y,z+sin(a)*r,cos(a)*v,rnd(.5,1)*(o.up??2.4),sin(a)*v,rnd(.5,1)*(o.l??.6),rnd(.5,1)*(o.s??.06),Array.isArray(c)?c[k%c.length]:c,o.g??12)}}
 function splash(x,z,k=1){burst(26*k|0,x,.05,z,.15,splashCol,{v:2.1,up:5.2,l:1,s:.15})}
 // lavdan yükselen ışıltılar
@@ -54,7 +54,7 @@ const eggBeam=beamMat('#ffdf6a',.2),towerBeam=beamMat('#ff9ad8',.16);
 function makeEgg(beam){const e=new THREE.Group,m=new THREE.Mesh(eggGeo,eggMat);m.castShadow=true;e.add(halo('#ffd75a',.75,1.35),m);if(beam){const b=new THREE.Mesh(beamGeo,eggBeam);b.scale.set(.3,2.6,.3);e.add(b)}return e}
 function putEgg(i){if(i.egg||i.tower)return false;i.egg=makeEgg(true);let m=BASE;for(let a=0;a<9;a++)m=max(m,surf(i,a?cos(a*.785)*.18:0,a?sin(a*.785)*.18:0));i.eggY=m+.38;i.egg.position.y=i.eggY;i.top.add(i.egg);return true}
 function makeIsle(key,x,z,r,type,q={}){const R=seeded(key.length*131+round(x*97)^round(z*89)),g=new THREE.Group,top=new THREE.Group;g.add(top);type=type||'plaza';
- const P0=proto(type,q.tower?9:floor(R()*2),q.extra),ks=q.tower?1:r/R0,yaw=q.yaw??floor(R()*12)*PI/6,model=new THREE.Mesh(P0.near,CANDY);model.castShadow=model.receiveShadow=true;model.scale.set(ks,1,ks);model.rotation.y=yaw;top.add(model);
+ const P0=proto(type,q.tower?9:floor(R()*2),q.extra),ks=q.tower?1:r/R0,yaw=q.yaw??floor(R()*12)*PI/6,model=new THREE.Mesh(P0.near,q.tower?CANDYT:CANDY);model.castShadow=model.receiveShadow=true;model.scale.set(ks,1,ks);model.rotation.y=yaw;top.add(model);
  const i={key,x,z,x0:x,z0:z,slide:q.slide||0,r,g,top,model,type,pr:P0,ks,yaw,cy:cos(yaw),sy:sin(yaw),stable:!!q.stable,off:0,bob:0,up:rnd(2.8,4.2)*(1-wn*.09),phase:rnd(0,9),tower:!!q.tower,egg:null,sq:0,sqv:0,rx:0,rz:0,stand:0,near:true};
  if(q.stable&&!q.tower){const e=new THREE.Mesh(rim(),CANDYF);e.scale.set(ks,1,ks);top.add(e)}
  if(q.egg)putEgg(i);
@@ -110,13 +110,17 @@ function timeLeft(i){let s=99,all=1;if(!i.stable){const T2=i.up+WARN+SINK+UNDER+
  if(i==P.on&&!i.tower){const L=LINGER+1.1,h=max(0,L-i.stand);if(h<s){s=h;all=L}}
  return{s,f:min(1,s/all),tone:s>2.1?'go':s>1.1?'soon':'bad'}}
 function setRing(q,i,k){const l=timeLeft(i),d=i.r*2*k;q.visible=true;q.position.set(i.x,max(.14,BASE+i.off+i.bob-.02),i.z);q.scale.set(d,1,d);const u=q.material.uniforms;u.frac.value=l.tone=='bad'?max(l.f,.08):l.f;u.col.value.set(TONE[l.tone]);u.t.value=T;return l}
-const landAt=t=>t.tower?[t.x+sin(t.yaw)*t.r*.5,t.z+cos(t.yaw)*t.r*.5]:t.type=='donut'?[t.x,t.z+t.r*.52]:[t.x,t.z];
+// kulede: geldiğin yöndeki kıyıya inersin
+const rimAt=(t,x,z)=>{const d=hypot(x-t.x,z-t.z)||1;return[t.x+(x-t.x)/d*2.15,t.z+(z-t.z)/d*2.15]};
+const landAt=t=>t.tower?rimAt(t,P.x,P.z):t.type=='donut'?[t.x,t.z+t.r*.52]:[t.x,t.z];
+function bend(x0,z0,x1,z1){const c=P.on;if(!c||!c.tower)return null;const dx=x1-x0,dz=z1-z0,L=dx*dx+dz*dz||1,u=clamp(((c.x-x0)*dx+(c.z-z0)*dz)/L,0,1),px=x0+dx*u-c.x,pz=z0+dz*u-c.z,d=hypot(px,pz);if(d>=1.75||u<=0)return null;
+ const l=sqrt(L),s=(px*-dz+pz*dx)>=0?1:-1,k=(1.85-d)/max(.4,sin(u*PI))*s;return[-dz/l*k,dx/l*k]}
 function guides(){const live=mode=='play'&&!trans&&!P.air&&!P.dead,t=live?aimed():null;
  hereRing.visible=false;if(live&&P.on&&!P.on.tower&&(!P.on.stable||P.on.stand>1.5))setRing(hereRing,P.on,1.3);
  aimRing.visible=arrow.visible=dots.visible=!!t;if(!t)return;
  const l=setRing(aimRing,t,1.32),top=BASE+max(t.off,-.3)+.05,[tx,tz]=landAt(t),far=boing(P.on)&&hypot(tx-P.x,tz-P.z)>5&&!t.tower;
  arrow.material.map=ARROW[l.tone];arrow.position.set(t.x,(t.tower?2.2:top+1.25)+abs(sin(T*5))*.28,t.z);
- for(let d=0;d<12;d++){const u=.12+.88*(d+(T*2.2)%1)/12,s=(.5+u*.8)*sin(min(1,u*1.15)*PI*.9);dots.setMatrixAt(d,M4.compose(v1.set(lerp(P.x,tx,u),lerp(P.y+.25,top+.15,u)+sin(u*PI)*(far?3:1.5),lerp(P.z,tz,u)),Q0,v2.setScalar(max(.01,s))));dots.setColorAt(d,C1.set(far?'#ffe14a':TONE[l.tone]))}
+ const bd=bend(P.x,P.z,tx,tz)||[0,0];for(let d=0;d<12;d++){const u=.12+.88*(d+(T*2.2)%1)/12,s=(.5+u*.8)*sin(min(1,u*1.15)*PI*.9);dots.setMatrixAt(d,M4.compose(v1.set(lerp(P.x,tx,u)+bd[0]*sin(u*PI),lerp(P.y+.25,top+.15,u)+sin(u*PI)*(far?3:1.5),lerp(P.z,tz,u)+bd[1]*sin(u*PI)),Q0,v2.setScalar(max(.01,s))));dots.setColorAt(d,C1.set(far?'#ffe14a':TONE[l.tone]))}
  dots.instanceMatrix.needsUpdate=dots.instanceColor.needsUpdate=true}
 // ---------- harita ----------
 const mm=$('map'),mx=mm.getContext('2d');let mapFull=false,mapN=0;
@@ -153,12 +157,12 @@ function minimap(){if(!P||!tower)return;const W=mm.width,c=W/2,R=c-6,k=W/240,F=m
 
 // ---------- kule: dolan kasası, kremalı katları ----------
 let tower=null;const flagGeo=new THREE.PlaneGeometry(.95,.5,10,1).translate(.475,0,0),flag=new THREE.Mesh(flagGeo,new THREE.MeshStandardMaterial({color:'#ffd23f',side:THREE.DoubleSide,roughness:.6}));
-const vault=SOCK.map(([x,z])=>{const e=makeEgg();e.position.set(x,BASE+.38,z);return e});
-function makeTower(x,z,yaw){const t=makeIsle('tower'+round(x)+','+round(z),x,z,2.5,'plaza',{stable:true,tower:true,extra:castle,yaw});t.model.add(flag);if(!vault[0].parent)t.model.add(...vault);flag.position.set(0,7.05,-1.15);const b=new THREE.Mesh(beamGeo,towerBeam);b.scale.set(1.5,26,1.5);b.position.set(0,1,-1.15);t.model.add(b);showVault();return t}
+const vault=SOCK.map(([x,z])=>{const e=makeEgg();e.position.set(x,BASE+.62,z);return e});
+function makeTower(x,z,yaw){const t=makeIsle('tower'+round(x)+','+round(z),x,z,PLAZA,'plaza',{stable:true,tower:true,extra:castle,yaw});t.model.add(flag);if(!vault[0].parent)t.model.add(...vault);flag.position.set(0,7.05,0);const b=new THREE.Mesh(beamGeo,towerBeam);b.scale.set(1.5,26,1.5);b.position.set(0,1,0);t.model.add(b);showVault();return t}
 function showVault(){vault.forEach((e,k)=>e.visible=k<bank)}
-function newTower(a){leg={x:P.x,z:P.z};a??=camYaw;const x=P.x-sin(a)*34,z=P.z-cos(a)*34;for(const i of[...isles.values()])if(hypot(i.x-x,i.z-z)<4.3&&i!=P.on)drop(i);if(tower&&tower!=P.on)drop(tower);tower=makeTower(x,z,atan2(P.x-x,P.z-z));stream();connect()}
+function newTower(a){leg={x:P.x,z:P.z};a??=camYaw;const x=P.x-sin(a)*34,z=P.z-cos(a)*34;for(const i of[...isles.values()])if(hypot(i.x-x,i.z-z)<4.7&&i!=P.on)drop(i);if(tower&&tower!=P.on)drop(tower);tower=makeTower(x,z,atan2(P.x-x,P.z-z));stream();connect()}
 // kuleye giden yol hiç kopmasın: ulaşılamıyorsa en dar boşluğa ada koy
-function connect(){for(let n=0;n<12;n++){const all=[...isles.values()],seen=new Set([P.on]),q=[P.on];while(q.length){const c=q.shift();for(const i of all)if(!seen.has(i)){const d=hypot(c.x-i.x,c.z-i.z);if(d>=2.2&&d<=(i==tower?7.2:4.6)){seen.add(i);q.push(i)}}}
+function connect(){for(let n=0;n<12;n++){const all=[...isles.values()],seen=new Set([P.on]),q=[P.on];while(q.length){const c=q.shift();for(const i of all)if(!seen.has(i)){const d=hypot(c.x-i.x,c.z-i.z);if(d>=2.2&&d<=(i==tower||c.tower?7.2:4.6)){seen.add(i);q.push(i)}}}
  if(seen.has(tower))return;let best=null,bd=1e9;for(const a of seen)for(const b of all)if(!seen.has(b)){const d=hypot(a.x-b.x,a.z-b.z),k=d+(hypot(b.x-tower.x,b.z-tower.z)-hypot(a.x-tower.x,a.z-tower.z))*.6;if(d>2.2&&k<bd){bd=k;best=[a,b,d]}}
  if(!best)return;const[a,b,d]=best,u=min(.5,3.7/d),x=lerp(a.x,b.x,d<7.4?.5:u),z=lerp(a.z,b.z,d<7.4?.5:u),w=WORLDS[wn];makeIsle('yol'+round(x*10)+','+round(z*10),x,z,1,w.set[abs(round(x*3+z*5))%w.set.length],{stable:true}).road=tower}}
 
@@ -221,12 +225,13 @@ function reset(){setFalls(null);hills.position.y=0;$('hud').classList.remove('ri
 function foothold(i,x,z){const c=ground(i,x,z);let hi=c,sum=c,n=1;for(let a=0;a<6;a++){const h=ground(i,x+cos(a*1.047)*.11,z+sin(a*1.047)*.11);if(h>-1){sum+=h;n++;hi=max(hi,h)}}return(hi+sum/n)/2}
 function die(){if(P.dead)return;UI.task('splash');P.dead=1.5;P.air=false;P.on=P.to=null;splash(P.x,P.z);shake=.5;falls++;SFX.splash();SFX.vox('o',{gp:0});say(P.eggs?`Splash! ${P.eggs} egg${P.eggs>1?'s':''} lost`:'Splash!');P.eggs=0;hud()}
 function respawn(){P.x=spawn.x;P.z=spawn.z;stream();const s=isleAt(spawn.x,spawn.z)||makeIsle('safe'+round(spawn.z),spawn.x,spawn.z,1.45,'waffle',{stable:true});
- s.stable=true;s.stand=0;s.off=0;P=fresh(s.x,s.z,s);[P.x,P.z]=landAt(s);P.y=ground(s,P.x,P.z);trail.length=0;camYaw=yawT=tower&&tower!=s?atan2(s.x-tower.x,s.z-tower.z):0;camP.set(P.x,0,P.z);burst(14,P.x,P.y+.2,P.z,.3,['#fff','#ffd6ee'],{s:.06});hud()}
+ s.stable=true;s.stand=0;s.off=0;P=fresh(s.x,s.z,s);[P.x,P.z]=s.tower&&tower&&tower!=s?rimAt(s,tower.x,tower.z):landAt(s);P.y=ground(s,P.x,P.z);trail.length=0;camYaw=yawT=tower&&tower!=s?atan2(s.x-tower.x,s.z-tower.z):0;camP.set(P.x,0,P.z);burst(14,P.x,P.y+.2,P.z,.3,['#fff','#ffd6ee'],{s:.06});hud()}
 function isleAt(x,z,slack=1.06){let best=null,bd=1e9;for(const i of isles.values()){const d=hypot(x-i.x,z-i.z);if(d<i.r*slack&&d<bd){bd=d;best=i}}return best}
 // hedef: yalnız baktığın yöndeki ada; seçilen hedef, belirgin şekilde başkasına dönene kadar değişmez
 let lockT=null;
-const reachable=i=>{const d=hypot(i.x-P.on.x,i.z-P.on.z);return i!=P.on&&d>=2.2&&d<=(i.tower?7.4:boing(P.on)?SUPER:REACH)&&isles.get(i.key)==i||i==tower&&i!=P.on&&d>=2.2&&d<=7.4};
-const offAngle=i=>{let a=atan2(-(i.x-P.on.x),-(i.z-P.on.z))-yawT;return abs(atan2(sin(a),cos(a)))};
+const reachable=i=>{const d=hypot(i.x-P.on.x,i.z-P.on.z);return i!=P.on&&d>=2.2&&d<=(i.tower||P.on.tower?7.4:boing(P.on)?SUPER:REACH)&&isles.get(i.key)==i||i==tower&&i!=P.on&&d>=2.2&&d<=7.4};
+// bakış yönüne göre açı: + sol, - sağ. Kulede şatonun değil, durduğun yerin açısı geçerli
+const side=i=>{const o=P.on.tower?P:P.on;return angle(atan2(-(i.x-o.x),-(i.z-o.z))-yawT)},offAngle=i=>abs(side(i));
 function aimed(){if(!P.on)return lockT=null;let best=null,bs=1e9;const CONE=40*PI/180;
  for(const i of isles.values()){if(!reachable(i))continue;const a=offAngle(i);if(a>CONE)continue;const dd=hypot(i.x-P.on.x,i.z-P.on.z),sc=a+(boing(P.on)?-min(dd,7.8)*.09:dd*.02)-(i.tower?.15:0)+(i.off<-.5?.3:0);if(sc<bs){bs=sc;best=i}}
  if(lockT&&lockT!=best&&isles.get(lockT.key)==lockT&&reachable(lockT)&&offAngle(lockT)<CONE+.12&&(!best||offAngle(lockT)<offAngle(best)+.2))best=lockT;
@@ -238,10 +243,11 @@ function tapped(px,py){if(!P||!P.on||P.air||P.dead||mode!='play')return null;let
   tapV.set(i.x,BASE,i.z).applyMatrix4(cam.matrixWorldInverse);const rad=i.r/max(1,-tapV.z)*innerHeight/(2*Math.tan(cam.fov*PI/360)),d=hypot(px-x,py-y)/max(34,rad*1.25);if(d<1&&d<bs){bs=d;best=i}}return best}
 function jump(pick){if(mode!='play'||paused||trans||P.air||P.dead)return;const t=pick||aimed();
  P.to=t;if(t){t.sure=timeLeft(t).tone=='go'&&t.off>-.3?1:0;const[a,b]=landAt(t);P.fx=a-P.x;P.fz=b-P.z}else{P.fx=-sin(camYaw)*JUMP;P.fz=-cos(camYaw)*JUMP}
- const d=hypot(P.fx,P.fz)||1;P.gx=P.x+P.fx;P.gz=P.z+P.fz;P.fx/=d;P.fz/=d;const far=boing(P.on)&&d>5&&!(t&&t.tower);P.dur=far?1.15:.82;P.high=far?3.4:1.7;if(boing(P.on))SFX.boing();if(far)SFX.boost();P.vx=P.vz=0;P.air=true;P.at=0;P.x0=P.x;P.z0=P.z;P.y0=P.y;press(P.on,-4);burst(5,P.x,P.y,P.z,.12,'#fff3dc',{s:.04,up:1.2});P.on=null;
+ const d=hypot(P.fx,P.fz)||1;P.gx=P.x+P.fx;P.gz=P.z+P.fz;P.fx/=d;P.fz/=d;const far=boing(P.on)&&d>5&&!(t&&t.tower);P.bend=bend(P.x,P.z,P.gx,P.gz);P.dur=far?1.15:P.on.tower?clamp(.82*d/5,.82,1.2):.82;P.high=far?3.4:P.dur>.9?2.2:1.7;if(boing(P.on))SFX.boing();if(far)SFX.boost();P.vx=P.vz=0;P.air=true;P.at=0;P.x0=P.x;P.z0=P.z;P.y0=P.y;press(P.on,-4);burst(5,P.x,P.y,P.z,.12,'#fff3dc',{s:.04,up:1.2});P.on=null;
  yawT+=angle(atan2(-P.fx,-P.fz)-yawT);SFX.jump();UI.task('jump');if(pick)UI.task('air');SFX.vox('j',{p:.55,gp:1.6})}
 function land(){const i=P.to||isleAt(P.x,P.z,1.12);P.to=null;P.air=false;if(!i||!i.sure&&ground(i,P.x,P.z)<.04)return die();
- P.on=i;i.sure=0;const d=hypot(P.x-i.x,P.z-i.z);if(d>i.r*.92){P.x=i.x+(P.x-i.x)/d*i.r*.92;P.z=i.z+(P.z-i.z)/d*i.r*.92}
+ P.on=i;i.sure=0;if(i.tower)i.turn=atan2(P.x-i.x,P.z-i.z); // şato kapısını sana döner
+ const d=hypot(P.x-i.x,P.z-i.z);if(d>i.r*.92){P.x=i.x+(P.x-i.x)/d*i.r*.92;P.z=i.z+(P.z-i.z)/d*i.r*.92}
  P.y=ground(i,P.x,P.z);P.vy=0;P.sq=-.16;press(i,boing(i)?12:7);if(boing(i))SFX.boing();shake=max(shake,.05);burst(10,P.x,P.y+.03,P.z,.2,'#fff3dc',{s:.045,v:1.4,up:1.5,l:.4});SFX.land();
  for(let a=0;a<8;a++)emit(i.x+cos(a*.785)*i.r*1.05,.1,i.z+sin(a*.785)*i.r*1.05,cos(a*.785)*.7,1.5,sin(a*.785)*.7,.5,.07,splashCol)}
 
@@ -249,17 +255,18 @@ function update(dt){if(paused||mapFull&&mode=='play')return;T+=dt;tickWorld(T);t
  if(trans){waterfall(dt);if(trans){tickIsles(dt);tickChain(dt);P.sq*=Math.pow(.0004,dt);if(sayT>0&&(sayT-=dt)<=0)$('say').textContent='';return}}
  J.x=clamp((keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0)+stick.x,-1,1);J.y=clamp((keys.ArrowUp||keys.KeyW?1:0)-(keys.ArrowDown||keys.KeyS?1:0)+stick.y,-1,1);
  // sağ/sol döndürür, yukarı yürütür, aşağı geri döndürür
- if(!P.dead&&!P.air){const ax=abs(J.x)>.18?(J.x-Math.sign(J.x)*.18)/.82:0;if(J.y>-.6){yawT-=ax*(.35+.65*abs(ax))*2.6*dt;turned=false;
-  if(!ax&&P.on&&lockT&&lockT!=P.on&&offAngle(lockT)<.7)yawT+=angle(atan2(-(lockT.x-P.on.x),-(lockT.z-P.on.z))-yawT)*min(1,dt*5)}else if(!turned){yawT+=PI;turned=true}}
+ if(!P.dead&&!P.air){const X=J.y>.3&&abs(J.x)<J.y*.38?0:J.x,q=clamp((abs(X)-.14)/.86,0,1)*Math.sign(X),back=J.y<-.72&&abs(J.x)<.5;
+  if(!back){const near=lockT&&lockT!=P.on&&isles.get(lockT.key)==lockT?offAngle(lockT):9,grip=q?lerp(.5,1,clamp((near-.05)/.2,0,1)):1,want=q*(.9+1.4*q*q)*grip;turnV+=(want-turnV)*damp(want?16:30,dt);yawT-=turnV*dt;turned=false;
+   if(!q&&!drag?.far&&P.on&&lockT&&lockT!=P.on&&offAngle(lockT)<.7)yawT+=side(lockT)*min(1,dt*6)}else if(!turned){yawT+=PI;turned=true;turnV=0}}
  const m=max(0,J.y);tickIsles(dt);
  if(P.dead){if((P.dead-=dt)<=0)respawn()}
- else if(P.air){P.at+=dt;const u=min(1,P.at/P.dur);if(!P.to&&hypot(J.x,J.y)>.25){const[a,b]=world(J.x,J.y);P.vx+=a*5*dt;P.vz+=b*5*dt;P.gx+=P.vx*dt;P.gz+=P.vz*dt}else if(P.to&&P.to.slide)[P.gx,P.gz]=landAt(P.to);P.x=lerp(P.x0,P.gx,u);P.z=lerp(P.z0,P.gz,u);
+ else if(P.air){P.at+=dt;const u=min(1,P.at/P.dur);if(!P.to&&hypot(J.x,J.y)>.25){const[a,b]=world(J.x,J.y);P.vx+=a*5*dt;P.vz+=b*5*dt;P.gx+=P.vx*dt;P.gz+=P.vz*dt}else if(P.to&&P.to.slide)[P.gx,P.gz]=landAt(P.to);P.x=lerp(P.x0,P.gx,u);P.z=lerp(P.z0,P.gz,u);if(P.bend){P.x+=P.bend[0]*sin(u*PI);P.z+=P.bend[1]*sin(u*PI)}
   const t=P.to||isleAt(P.x,P.z,1.12),gy=t?max(0,ground(t,P.x,P.z)):0;P.y=lerp(P.y0,gy,u)+sin(u*PI)*P.high;if(u>=1)land()}
  else{const i=P.on;
   if(m>.25){const[a,b]=world(0,1),ah=ground(i,P.x+a*.22,P.z+b*.22),rise=ah>-1?ah-ground(i,P.x,P.z):0,v=2.2*min(1,m)*clamp(1-max(0,rise)*1.6,.5,1.1);
    if(rise>.15&&P.hop<=0){P.hop=.24;press(i,1.2)}P.fx=a;P.fz=b;P.x+=a*v*dt;P.z+=b*v*dt;P.walk+=dt*1.3;
    const d=hypot(P.x-i.x,P.z-i.z),mx=i.r*.93;if(d>mx){P.x=i.x+(P.x-i.x)/d*mx;P.z=i.z+(P.z-i.z)/d*mx}
-   if(i.tower){const cx=i.x-sin(i.yaw)*1.15,cz=i.z-cos(i.yaw)*1.15,e=hypot(P.x-cx,P.z-cz);if(e<1.5){P.x=cx+(P.x-cx)/e*1.5;P.z=cz+(P.z-cz)/e*1.5}}}
+   if(i.tower){const e=hypot(P.x-i.x,P.z-i.z)||1;if(e<CORE){P.x=i.x+(P.x-i.x)/e*CORE;P.z=i.z+(P.z-i.z)/e*CORE}}}
   else{P.fx=-sin(camYaw);P.fz=-cos(camYaw)}
   const foot=foothold(i,P.x,P.z),gy=ground(i,P.x,P.z);
   if(foot>=P.y-.06){P.y+=(foot-P.y)*min(1,dt*(P.hop>0?16:22));P.vy=0}else{P.vy-=14*dt;P.y+=P.vy*dt;if(P.y<=foot){P.y=foot;if(P.vy<-1.6){P.sq=-.09;press(i,2.5)}P.vy=0}}
@@ -283,6 +290,7 @@ const clock=s=>`${floor(s/60)}:${String(floor(s%60)).padStart(2,'0')}`;
 function tickIsles(dt){let fn=0;const tt=T-t0;
  for(const i of isles.values()){let[off,warn]=cycle(i,tt);const held=P&&i==P.on&&!i.tower&&mode=='play';i.stand=held?i.stand+dt:max(0,i.stand-dt*1.6);
   if(i.stand>LINGER){warn=true;const q=max(0,i.stand-LINGER-1.1);off=min(off,-.05-1.9*min(1,q/.7)**2)}
+  if(i.turn!=null){const a=angle(i.turn-i.yaw);i.yaw+=a*min(1,dt*4);i.cy=cos(i.yaw);i.sy=sin(i.yaw);i.model.rotation.y=i.yaw;if(abs(a)<.01)i.turn=null}
   i.off=off;if(i.slide&&!(trans&&!trans.swapped)){const nx=i.x0+sin(tt*.95+i.phase)*i.slide;if(P&&i==P.on&&mode=='play')P.x+=nx-i.x;i.x=nx;i.g.position.x=nx}
   if(WORLDS[wn].boing&&BOUNCY[i.type]&&!(P&&i==P.on))i.sqv+=sin(T*5+i.phase)*dt*9;
   // lav dalgasıyla birlikte yüzer ve eğilir
@@ -298,7 +306,7 @@ function tickIsles(dt){let fn=0;const tt=T-t0;
 const NEAR=4.3,DROPT=2,ARRIVE=1.25; // kenarın gelişi, düşüş, iniş (sn)
 function startFalls(i){letGo();mapOpen(false);$('hud').classList.add('ride');$('fall').style.setProperty('--c',WORLDS[wn+1].sky[2]);
  // akış kulenin yanından geçer: kamera o yöne döner, kule de kadrajda düşer
- const a=i.yaw+PI/2,b=i.yaw-PI/2,y=abs(angle(a-yawT))<abs(angle(b-yawT))?a:b;yawT=camYaw+angle(y-camYaw);
+ const o=atan2(P.x-i.x,P.z-i.z),a=o+PI/2,b=o-PI/2,y=abs(angle(a-yawT))<abs(angle(b-yawT))?a:b;yawT=camYaw+angle(y-camYaw);
  trans={t:0,swapped:false,x:P.x,z:P.z,y:P.y,dx:-sin(y),dz:-cos(y),lip:70,flow:0,k:0,home:i,tau:0,said:0,px:0,py:0,cam:0};say('Vault full!',1.1);SFX.party()}
 function waterfall(dt){const r=trans,t=r.t+=dt,f=$('fall');
  if(!r.swapped){const u=clamp((t-.5)/(NEAR-.5),0,1);r.k=clamp((t-.3)/1,0,1);r.lip=lerp(62,-.4,u**1.55);r.flow+=dt*lerp(.4,15,u);
@@ -315,7 +323,7 @@ function waterfall(dt){const r=trans,t=r.t+=dt,f=$('fall');
   if(T1>DROPT){r.swapped=true;r.t=0;setFalls(null);hills.position.y=0;$('fall').style.setProperty('--c',WORLDS[wn+1].sky[2]);enter(wn+1);P.air=true;P.at=.4;r.h=13;camY=12}}
  else{const u=min(1,t/ARRIVE);f.style.opacity=clamp(1-t/.55,0,1);r.h=13*(1-u*u);P.y=ground(P.on,P.x,P.z)+r.h;
   if(u>=1){trans=null;P.air=false;P.y=ground(P.on,P.x,P.z);P.sq=-.24;press(P.on,12);shake=.6;f.style.opacity=0;$('hud').classList.remove('ride');SFX.splash();SFX.land();SFX.party();burst(40,P.x,.1,P.z,1.5,splashCol,{v:3.4,up:6.5,l:1.1,s:.17});say(WORLDS[wn].twist,3.6)}}}
-let sx_=0,lastCell=null;
+let turnV=0,sx_=0,lastCell=null;
 function draw(dt=1/60){if(!P)return;U.uLamp.value.set(P.x,P.z,tower?tower.x:999,tower?tower.z:999);if(trans&&!trans.swapped&&U.uDark.value>0)U.uDark.value=max(0,U.uDark.value-dt*.7);
  if(mode=='play'){const d=angle(yawT-camYaw);camYaw+=d*damp(9,dt);sx_+=(clamp(d,-.5,.5)*.05-sx_)*damp(6,dt)}else sx_*=.9;
  const lead=P.air?.5:0;if(!P.dead&&!(trans&&trans.tau>0&&!trans.swapped)){const a=damp(5.6,dt);camP.x+=(P.x-sin(camYaw)*lead-camP.x)*a;camP.z+=(P.z-cos(camYaw)*lead-camP.z)*a;camY+=((trans?(trans.swapped?trans.h*.95:0):P.air?max(0,P.y-BASE)*.3:0)-camY)*damp(trans?9:5,dt)}
@@ -324,6 +332,9 @@ function draw(dt=1/60){if(!P)return;U.uLamp.value.set(P.x,P.z,tower?tower.x:999,
  cam.position.set(camP.x+sin(camYaw)*back+qx,up+qy,camP.z+cos(camYaw)*back);cam.lookAt(camP.x-sin(camYaw)*3.4+qx,ty+camY*.6,camP.z-cos(camYaw)*3.4);cam.rotateZ(sx_);
  if(trans&&trans.tau>0&&!trans.swapped){ // düşerken kamera şelalenin önüne geçer ve aşağı bakar
   const r=trans,k=clamp(r.tau/.75,0,1),e=k*k*(3-2*k);v1.set(r.x+r.dx*(r.px-1.4)+qx,P.y+7.2+qy,r.z+r.dz*(r.px-1.4));cam.position.lerp(v1,e);const q0=cam.quaternion.clone();cam.up.set(0,1,0);cam.lookAt(r.x+r.dx*(r.px+.7),P.y-1.5,r.z+r.dz*(r.px+.7));cam.quaternion.copy(q0.slerp(cam.quaternion,e))}
+ {let t=null,bd=6;for(const i of isles.values())if(i.tower){const d=hypot(i.x-P.x,i.z-P.z);if(d<bd){bd=d;t=i}}let on=0;
+  if(t&&mode=='play'&&!trans){const dx=P.x-cam.position.x,dz=P.z-cam.position.z,L=dx*dx+dz*dz||1,u=((t.x-cam.position.x)*dx+(t.z-cam.position.z)*dz)/L;if(u>0&&u<.97&&hypot(cam.position.x+dx*u-t.x,cam.position.z+dz*u-t.z)<1.5)on=1}
+  const q=U.uSee.value;if(t){q.x=t.x;q.y=t.z}q.z+=(on-q.z)*damp(9,dt);if(vault[0].parent){const hide=q.z>.4&&t&&vault[0].parent==t.model;vault.forEach((e,k)=>e.visible=k<bank&&!hide)}}
  sky.position.copy(cam.position);lava.position.set(camP.x,0,camP.z);hills.position.set(camP.x,hills.position.y,camP.z);moons.position.set(camP.x,0,camP.z);moons.rotation.y=camYaw;
  frame();const show=mode=='play'&&!P.dead;hero.visible=show;shadow.visible=show&&!(trans&&P.air);const hop=P.hop>0?sin(P.hop/.24*PI)*.12:0;hero.position.set(P.x+sin(camYaw)*.1,P.y+.015+hop,P.z+cos(camYaw)*.1);
  const st=P.air?sin(min(1,P.at/P.dur)*PI)*.07:0;hero.scale.set(384*H/400*(1-P.sq*.6-st*.5),440*H/400*(1+P.sq+st),1);
@@ -333,24 +344,34 @@ function draw(dt=1/60){if(!P)return;U.uLamp.value.set(P.x,P.z,tower?tower.x:999,
  // gölge kamerası tam piksele oturur: kenarlar titremez
  const q=18/1024,gx_=round(camP.x/q)*q,gz_=round(camP.z/q)*q;sun.position.set(gx_-5,10,gz_+2);sun.target.position.set(gx_,0,gz_-2);
  guides();++mapN;if(mode=='play'&&(mapN%5==0||mapFull))minimap();R3.shadowMap.needsUpdate=(mapN&1)==0;
- for(const i of isles.values()){const d=(i.x-camP.x)**2+(i.z-camP.z)**2,near=d<110;if(near!==i.near){i.near=near;i.model.castShadow=i.model.receiveShadow=near;i.model.geometry=near?i.pr.near:i.pr.far;i.model.material=near?CANDY:CANDYF}}
+ for(const i of isles.values()){const d=(i.x-camP.x)**2+(i.z-camP.z)**2,near=d<110;if(near!==i.near){i.near=near;i.model.castShadow=i.model.receiveShadow=near;i.model.geometry=near?i.pr.near:i.pr.far;i.model.material=i.tower&&near?CANDYT:near?CANDY:CANDYF}}
  looks();R3.render(scene,cam)}
 
 // ---------- giriş ----------
-const stick={x:0,y:0};let pid=null;const joy=$('joy'),knob=joy.firstChild;
-const mv=e=>{const r=joy.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width*.36),y=-(e.clientY-r.top-r.height/2)/(r.height*.36);const d=hypot(x,y);if(d>1){x/=d;y/=d}stick.x=x;stick.y=y;knob.style.transform=`translate(${x*34}px,${-y*34}px)`};
-const release=()=>{pid=null;stick.x=stick.y=0;knob.style.transform=''};
-joy.onpointerdown=e=>{pid=e.pointerId;joy.setPointerCapture(pid);mv(e)};joy.onpointermove=e=>{if(e.pointerId==pid){if(e.buttons)mv(e);else release()}};
-joy.onpointerup=joy.onpointercancel=joy.onlostpointercapture=release;
+// Joystick: sol alt bölgenin neresine dokunursan orada belirir, parmağın uzaklaşırsa peşinden gelir.
+const stick={x:0,y:0};let pid=null,down0=0,yaw0=0,jc=[0,0],jm=0;const joy=$('joy'),zone=$('joyz'),knob=joy.firstChild,JR=46;
+const mv=e=>{let x=e.clientX-jc[0],y=e.clientY-jc[1];const d=hypot(x,y);if(d>JR){const k=(d-JR)/d;jc[0]+=x*k;jc[1]+=y*k;x*=JR/d;y*=JR/d;place()}stick.x=x/JR;stick.y=-y/JR;jm=max(jm,d/JR);knob.style.transform=`translate(${x*.8}px,${y*.8}px)`};
+const place=()=>{const r=zone.getBoundingClientRect();joy.style.cssText=`left:${jc[0]-r.left-66}px;top:${jc[1]-r.top-66}px;bottom:auto;opacity:1`};
+const release=()=>{const x=stick.x,quick=pid!=null&&performance.now()-down0<230&&abs(x)>.35&&abs(stick.y)<abs(x);pid=null;stick.x=stick.y=0;knob.style.transform='';joy.style.cssText='';if(quick)step(x>0?-1:1)};
+zone.onpointerdown=e=>{if(mode!='play'||paused)return;pid=e.pointerId;zone.setPointerCapture(pid);jc=[e.clientX,e.clientY];jm=0;down0=performance.now();yaw0=yawT;place();mv(e)};zone.onpointermove=e=>{if(e.pointerId==pid){if(e.buttons)mv(e);else release()}};
+zone.onpointerup=zone.onpointercancel=zone.onlostpointercapture=e=>{if(e.pointerId==pid)release()};
+// yandaki adaya dön: kısa itiş ya da ok tuşuna kısa basış. d=1 sol, -1 sağ
+function step(d){if(!P||!P.on||P.air||P.dead||trans)return;yawT=yaw0;let best=null,ba=9;for(const i of isles.values())if(reachable(i)){const a=side(i)*d;if(a>.13&&a<ba){ba=a;best=i}}if(best){yawT+=ba*d;lockT=best;SFX.tick()}}
+// Boş yere dokun: kısa dokunuş adaya atlar, sürükleyince çevreye bakarsın
+let drag=null;
 // bırakma olayı kaybolursa (odak başka yere geçti) karakter dönmeye devam etmesin
-const letGo=()=>{release();for(const k in keys)keys[k]=0};
-addEventListener('pointerup',e=>e.pointerId==pid&&release());addEventListener('blur',letGo);document.addEventListener('visibilitychange',letGo);
+const letGo=()=>{drag=null;if(pid!=null){down0=0;release()}for(const k in keys)keys[k]=0};
+addEventListener('pointerup',e=>{if(e.pointerId==pid)release();if(drag&&drag.id==e.pointerId){const g=drag;drag=null;if(!g.far&&performance.now()-g.t<300&&mode=='play'&&!paused){const t=tapped(e.clientX,e.clientY);if(t){lockT=t;jump(t)}}}});addEventListener('pointercancel',e=>{if(drag&&drag.id==e.pointerId)drag=null});
+addEventListener('pointermove',e=>{if(!drag||drag.id!=e.pointerId)return;if(!e.buttons){drag=null;return}const dx=e.clientX-drag.x;if(!drag.far&&hypot(e.clientX-drag.x0,e.clientY-drag.y0)<12)return;drag.far=1;drag.x=e.clientX;if(mode=='play'&&!paused&&!trans&&P&&!P.dead)yawT-=dx*2.7/min(innerWidth,560);if(!UI.save.swiped){UI.save.swiped=1;UI.store()}});
+addEventListener('blur',letGo);document.addEventListener('visibilitychange',letGo);
 $('jmp').onpointerdown=e=>{e.preventDefault();jump()};
-addEventListener('pointerdown',e=>{if(mode!='play'||paused||mapFull||e.target.closest('button,#joy,#map,.ov'))return;const t=tapped(e.clientX,e.clientY);if(t){lockT=t;jump(t)}});
-addEventListener('keydown',e=>{if(mode!='play')return;if(e.repeat&&!keys[e.code])return;keys[e.code]=1;if(e.code=='Space'){e.preventDefault();if(!e.repeat){jump()}}if(e.code=='Escape'||e.code=='KeyP')pause(!paused)});addEventListener('keyup',e=>keys[e.code]=0);
+addEventListener('pointerdown',e=>{if(drag||mode!='play'||paused||mapFull||e.target.closest('button,#joyz,#map,.ov'))return;drag={id:e.pointerId,x:e.clientX,x0:e.clientX,y0:e.clientY,t:performance.now(),far:0}});
+const TURN={ArrowLeft:1,KeyA:1,ArrowRight:-1,KeyD:-1};let keyT=0;
+addEventListener('keydown',e=>{if(mode!='play')return;if(e.repeat&&!keys[e.code])return;if(!e.repeat&&TURN[e.code]){keyT=performance.now();yaw0=yawT}keys[e.code]=1;if(e.code=='Space'){e.preventDefault();if(!e.repeat)jump()}if(e.code=='Escape'||e.code=='KeyP')pause(!paused)});
+addEventListener('keyup',e=>{const was=keys[e.code];keys[e.code]=0;if(was&&TURN[e.code]&&mode=='play'&&!paused&&performance.now()-keyT<190)step(TURN[e.code])});
 function pause(v){if(mode!='play'||trans)return;paused=v;letGo();if(v)mapOpen(false);$('pause').hidden=!v}
 document.addEventListener('visibilitychange',()=>document.hidden&&pause(true));
-async function play(){if(!booted)await models;SFX.start();SFX.ambient(.45);mode='play';lastKey='';UI.show('play');reset();say('Grab eggs. Take them to the tower!',3)}
+async function play(){if(!booted)await models;SFX.start();SFX.ambient(.45);mode='play';lastKey='';UI.show('play');reset();say('Grab eggs. Take them to the tower!',3);if(!UI.save.swiped)setTimeout(()=>{if(mode=='play'&&!paused&&!trans)say('Swipe to look around. Tap a white island to jump!',3.6)},3200)}
 UI.init({play,stop(){if(trans)reset();mode='start';paused=false;$('fall').style.opacity=0;letGo();mapOpen(false)},pause,restart(){play()},note:s=>say(s,2.4)});
 let last=performance.now(),fsum=0,fn=0;
 // yavaş cihazda çözünürlük küçük adımlarla iner; gölge ve dokulara dokunulmaz

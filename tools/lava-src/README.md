@@ -6,7 +6,7 @@
     python3 ../world.py lava
 
 Ada, kule veya tepe modelleri (isles.js, castle.js, world.js içindeki tepeler) değişirse önce `python3 bake.py` çalıştır:
-modelleri sadeleştirip `a/isles.bin` dosyasına yazar; bu dosyayı `lava/a/` içine yeni bir adla koy (isles.js'teki adı da değiştir, Cloudflare 4 saat saklar).
+modelleri sadeleştirip `a/isles2.bin` dosyasına yazar; bu dosyayı `lava/a/` içine yeni bir adla koy (isles.js'teki adı da değiştir, Cloudflare 4 saat saklar).
 `bake.py` dokuları `a/` klasöründe arar: `ln -s ../../lava/a a`.
 
 main.js: oyun, world.js: dünyalar, gökyüzü, lav ve şelale, isles.js: ada modelleri ve malzeme, tex.py: dokular.

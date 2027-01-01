@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Squizy World</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Squizy World: candy games in one place. Run, race, explore mystery towns and jump over lava.">
+<meta name="description" content="Squizy World: candy games in one place. Run, race, explore sweet towns and jump over lava.">
+<meta property="og:type" content="website"><meta property="og:title" content="Squizy World"><meta property="og:description" content="Candy games in one place. Run, race, explore sweet towns and jump over lava."><meta property="og:url" content="https://squizy.playablecloud.com/world/"><meta property="og:image" content="https://squizy.playablecloud.com/world/og/world.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -28,7 +29,7 @@ button:focus-visible,.me:focus-visible{outline:4px solid #fff;outline-offset:3px
 .me i img,.face img{position:absolute;left:0;width:100%;top:2px}
 #meName{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#meName small{display:none}
 .hero{display:block;position:relative;width:100%;height:clamp(200px,33vh,300px);margin-top:14px;border:4px solid #fff;border-radius:24px;overflow:hidden;background:#5a2390;text-align:left;color:#fff;box-shadow:0 8px 22px #7a2ba844}
-.hero .art{position:absolute;inset:0;background:50% 30%/cover;animation:zoom 9s ease-in-out infinite alternate}
+.hero .art{position:absolute;inset:0;background:50% 45%/cover;animation:zoom 9s ease-in-out infinite alternate}
 .hero .t{position:absolute;left:0;right:0;bottom:0;padding:50px 14px 14px;background:linear-gradient(#1b063600,#1b0636e6);display:flex;align-items:flex-end;gap:10px}
 .hero .t>span:first-child{flex:1;min-width:0}.hero small{display:block;font-size:12px;color:#ffd84a}.hero .h{display:block;font-size:25px;line-height:1.1}.hero .s{display:block;font-size:12px;color:#ffe9f7}
 .go{background:#ff3d8b;border-radius:30px;padding:10px 26px 8px;font-size:18px;box-shadow:0 4px 0 #b01e61;animation:beat 2.2s ease-in-out infinite}
@@ -45,8 +46,8 @@ h2{font-size:18px;display:flex;justify-content:space-between;align-items:baselin
 .box{background:#ffffffc2;border-radius:22px;padding:14px;box-shadow:0 4px 14px #7a2ba826}
 .who{display:flex;align-items:center;gap:12px}.who .face{width:56px;height:56px}.who b{font-size:19px;display:block}.who button{color:#7a3fa6;font-size:12px;text-decoration:underline;display:block;padding:2px 0}
 .stats div{display:flex;justify-content:space-between;padding:7px 0 5px;border-bottom:1px solid #7a2ba822;color:#7a3fa6}.stats b{color:#4a1677}
-.chs{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:12px}
-.chs button{width:44px;height:44px;border-radius:15px;background:radial-gradient(#fff,#ffc3e4);overflow:hidden;position:relative;box-shadow:0 0 0 2px #fff;transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
+.chs{display:grid;grid-template-columns:repeat(6,minmax(0,48px));justify-content:space-between;gap:8px;margin-top:12px}
+.chs button{width:100%;aspect-ratio:1;border-radius:15px;background:radial-gradient(#fff,#ffc3e4);overflow:hidden;position:relative;box-shadow:0 0 0 2px #fff;transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
 .chs img{position:absolute;left:0;width:100%;top:3px}.chs button[aria-pressed=true]{box-shadow:0 0 0 4px #ff3d8b;transform:scale(1.1)}
 .fl{display:flex;flex-wrap:wrap;gap:14px}.fl div{text-align:center;font-size:11px;width:56px;overflow:hidden;text-overflow:ellipsis}.fl i{display:block;width:52px;height:52px;margin:0 auto 4px;border-radius:50%;background:#7b46c9;border:2px solid #fff;overflow:hidden;position:relative}.fl i img{position:absolute;left:0;width:100%;top:3px}
 .empty{color:#6d2f9c;font-size:13px}
@@ -71,20 +72,30 @@ h2{font-size:18px;display:flex;justify-content:space-between;align-items:baselin
  #mine h2,#friends h2{display:none}#friends .box{margin-top:14px;height:calc(100% - 14px)}#friends .box::before{content:"Friends";display:block;font-size:16px;margin-bottom:10px}
  .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}.nm{font-size:17px}.card small{font-size:12px}
 }
+@media(max-height:520px) and (orientation:landscape) and (max-width:1023px){
+ body{padding-bottom:calc(50px + env(safe-area-inset-bottom))}
+ .wrap{padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}.top{padding-top:8px}.menu{display:none}.brand img{height:28px}
+ .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-areas:"hero games" "mine friends";grid-template-rows:auto;gap:0 16px}
+ #home{grid-area:hero}#games{grid-area:games}#mine{grid-area:mine;margin:0}#friends{grid-area:friends}
+ .hero{height:calc(100vh - 126px);height:calc(100dvh - 126px);min-height:180px;margin-top:10px}.hero .h{font-size:24px}.hero .t{padding:40px 14px 12px}.go{padding:9px 24px 7px;font-size:17px}
+ #games h2{margin:8px 0 6px}#mine h2,#friends h2{display:flex;margin:16px 0 8px}#friends .box{margin:0;height:auto}#friends .box::before{content:none}
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px}.nm{font-size:12px}.card small{font-size:10px}
+ .nav{display:flex;padding:3px 0 calc(2px + env(safe-area-inset-bottom))}.nav button{flex-direction:row;gap:6px;font-size:12px;min-height:44px}.nav svg{width:20px;height:20px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
-<script src="/world/sq.js?v=b18b4fc9"></script>
+<script src="/world/sq.js?v=f14e6de6"></script>
 </head><body>
 <div class="wrap">
 <header class="top"><span class="brand"><img src="/a/logo.webp" alt="Squizy"><span>World</span></span><nav class="menu"><button type="button" data-to="home">Home</button><button type="button" data-to="games">Games</button><button type="button" data-to="friends">Friends</button><button type="button" data-to="mine">My avatar</button></nav><span class="sp"></span><div class="coin" id="coinBox" title="Your coins"><em class="c">★</em><span id="coin">0</span></div><button type="button" class="snd" id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="#7a2ba8"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5a9 9 0 0 1 0 14" stroke="#7a2ba8" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><div class="me"><i><img id="meImg" src="a/boy_h.webp" alt=""></i><span id="meName">Sign in<small></small></span></div></header>
 <main class="cols">
 <section id="home"><button type="button" class="hero" id="hero" data-g="run"><span class="art"></span><span class="t"><span><small id="hk">Start here</small><span class="h" id="hn">Run</span><span class="s" id="hs"></span></span><span class="go">Play</span></span></button></section>
-<section id="games"><h2>Games <span id="ng"></span></h2><div class="grid"><button type="button" class="card" data-g="run" style="--i:0;--a:#ff4fa3;--d:#c41d75"><span class="pic"><i style="background-image:url(a/run.jpg)"></i></span><b class="nm">Run</b><small id="p_run"></small><span class="bar"><b id="b_run"></b></span></button><button type="button" class="card" data-g="racing" style="--i:1;--a:#8b46ea;--d:#5520a8"><span class="pic"><i style="background-image:url(a/race.jpg)"></i></span><b class="nm">Racing</b><small id="p_racing"></small><span class="bar"><b id="b_racing"></b></span></button><button type="button" class="card" data-g="towns" style="--i:2;--a:#ff9a1f;--d:#c8620a"><span class="pic"><i style="background-image:url(a/town.jpg)"></i></span><b class="nm">Mystery Towns</b><small id="p_towns"></small><span class="bar"><b id="b_towns"></b></span></button><button type="button" class="card" data-g="lava" style="--i:3;--a:#22a6e8;--d:#0f6fae"><span class="pic"><i style="background-image:url(a/lava.jpg)"></i><em class=new>New</em></span><b class="nm">Lava Jump</b><small id="p_lava"></small><span class="bar"><b id="b_lava"></b></span></button><div class="soon">More games<br>coming</div></div></section>
+<section id="games"><h2>Games <span id="ng"></span></h2><div class="grid"><button type="button" class="card" data-g="run" style="--i:0;--a:#ff4fa3;--d:#c41d75"><span class="pic"><i style="background-image:url(c/run.jpg)"></i></span><b class="nm">Run</b><small id="p_run"></small><span class="bar"><b id="b_run"></b></span></button><button type="button" class="card" data-g="racing" style="--i:1;--a:#8b46ea;--d:#5520a8"><span class="pic"><i style="background-image:url(c/racing.jpg)"></i></span><b class="nm">Racing</b><small id="p_racing"></small><span class="bar"><b id="b_racing"></b></span></button><button type="button" class="card" data-g="towns" style="--i:2;--a:#ff9a1f;--d:#c8620a"><span class="pic"><i style="background-image:url(c/towns.jpg)"></i></span><b class="nm">Sweet Towns</b><small id="p_towns"></small><span class="bar"><b id="b_towns"></b></span></button><button type="button" class="card" data-g="lava" style="--i:3;--a:#22a6e8;--d:#0f6fae"><span class="pic"><i style="background-image:url(c/lava.jpg)"></i><em class=new>New</em></span><b class="nm">Lava Jump</b><small id="p_lava"></small><span class="bar"><b id="b_lava"></b></span></button><div class="soon">More games<br>coming</div></div></section>
 <section id="mine"><h2>Me</h2><div class="box"><div class="who"><span class="face"><img id="meImg2" src="a/boy_h.webp" alt=""></span><div><b id="whoName">Player</b><button type="button" id="acc">Sign in to save your coins</button></div></div><div class="stats"><div>Coins <b id="sCoin">0</b></div><div>Levels finished <b id="sLv">0</b></div><div>Games played <b id="sGames">0</b></div></div><div class="chs" id="chs"><button type="button" data-c="boy" aria-label="Avatar 1" aria-pressed="false"><img src="a/boy_h.webp" alt=""></button><button type="button" data-c="girl" aria-label="Avatar 2" aria-pressed="false"><img src="a/girl_h.webp" alt=""></button><button type="button" data-c="man" aria-label="Avatar 3" aria-pressed="false"><img src="a/man_h.webp" alt=""></button><button type="button" data-c="c4" aria-label="Avatar 4" aria-pressed="false"><img src="a/c4_h.webp" alt=""></button><button type="button" data-c="c5" aria-label="Avatar 5" aria-pressed="false"><img src="a/c5_h.webp" alt=""></button><button type="button" data-c="c6" aria-label="Avatar 6" aria-pressed="false"><img src="a/c6_h.webp" alt=""></button></div></div></section>
 <section id="friends"><h2>Friends</h2><div class="box"><p class="empty" id="noFriends">People you play with show up here.</p><div class="fl" id="fl"></div></div></section>
 </main>
 <p class="note"><button type="button" id="add">Add Squizy World to your home screen</button></p>
 </div>
 <nav class="nav"><button type="button" data-to="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/></svg><span>Home</span></button><button type="button" data-to="games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Games</span></button><button type="button" data-to="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm-6.5 9c0-4 2.9-6 6.5-6s6.5 2 6.5 6M16 5a3 3 0 0 1 0 6m2 3c2.2.7 3.5 2.6 3.5 6"/></svg><span>Friends</span></button><button type="button" data-to="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9c0-4.5 3.6-7 8-7s8 2.5 8 7"/></svg><span>Me</span></button></nav>
-<script src="lobby.js?v=b8995ecd"></script>
+<script src="lobby.js?v=3292d2fd"></script>
 </body></html>

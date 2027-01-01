@@ -2,7 +2,7 @@
 
 Bu depodaki `main` dalı canlı sitedir: GoDaddy 5 dakikada bir çeker (squizy.playablecloud.com).
 
-Racing (`racing/`), Mystery Towns (`towns/`) veya Lava Jump (`lava/`) üzerinde bir değişiklik bitince,
+Racing (`racing/`), Sweet Towns (`towns/`) veya Lava Jump (`lava/`) üzerinde bir değişiklik bitince,
 artifact'ı yayınlamak yetmez. Aynı turda siteyi de güncelle:
 
 1. Değişen oyun dosyalarını ilgili klasöre koy (`icon-*.png` ve `manifest.webmanifest` dosyalarını silme).
@@ -14,7 +14,8 @@ artifact'ı yayınlamak yetmez. Aynı turda siteyi de güncelle:
 4. `main` dalına commit edip push et, sonra kullanıcıya neyin canlıya gittiğini söyle.
 
 **Yeni oyun eklemek:** dosyaları `<klasör>/` içine koy, sonra
-`python3 tools/world.py --yeni <klasör> "Ad" --renk "#açık" "#koyu" --baslat <başlangıç düğmesi id> [--ikon i.png] [--kapak k.jpg]`.
+`python3 tools/world.py --yeni <klasör> "Ad" --renk "#açık" "#koyu" --baslat <başlangıç düğmesi id> [--ikon i.png] [--kapak k.jpg] [--aciklama "Paylaşım açıklaması"] [--kayit <localStorage anahtarları>]`.
+`--kayit` önemli: oyunun ilerlemeyi sakladığı anahtarlar buraya yazılmazsa çıkış yapan oyuncunun kaydı sonraki kişiye görünür.
 Lobi kartı, admin bölümü, World düğmesi, ana ekrana ekleme ve manifest bundan gelir; test edip push et.
 Yeni oyunun ortak coin'i ve sayacı veritabanı o oyunu tanıyana kadar çalışmaz (Irving'in onayı gerekir); coin'i ondan önce bağlama.
 

@@ -11,18 +11,21 @@ COIN = {
     'racing': (r"if \(!IDS\.includes\(save\.me\)\)", "window.SQW?.wallet(save, 'coins'); ", False),
     'towns': (r"save\.pts \|= 0;", " window.SQW?.wallet(save, 'pts');", True),
 }
+SITE = 'https://squizy.playablecloud.com'
+def share(g):   # linki paylaşınca çıkan görsel
+    return next((u for u in (f'/world/og/{g}.jpg', f'/{g}/cover.jpg') if os.path.exists(ROOT + u)), '/world/og/world.jpg')
 def registry(): return json.loads(open(SQ, encoding='utf-8').read().split('/*GAMES*/')[1].split('/*END*/')[0])
 def add_game(a):
     ap = argparse.ArgumentParser(); ap.add_argument('id'); ap.add_argument('ad')
     ap.add_argument('--renk', nargs=2, default=['#ff5fa8', '#d81e74']); ap.add_argument('--baslat', required=True)
-    ap.add_argument('--ikon'); ap.add_argument('--kapak'); o = ap.parse_args(a)
+    ap.add_argument('--aciklama', default=''); ap.add_argument('--kayit', nargs='*', default=[]); ap.add_argument('--ikon'); ap.add_argument('--kapak'); o = ap.parse_args(a)
     if not re.fullmatch(r'[a-z][a-z0-9-]{1,19}', o.id) or o.id in ('world', 'run', 'tools', 'sunucu', 'a'): sys.exit('HATA: geçersiz klasör adı')
     d = os.path.join(ROOT, o.id)
     if not os.path.exists(os.path.join(d, 'index.html')): sys.exit(f'HATA: önce {o.id}/index.html dosyasını koy')
     if not re.search(r'id="%s"' % re.escape(o.baslat), open(os.path.join(d, 'index.html'), encoding='utf-8').read()):
         print('UYARI: başlangıç düğmesi index.html içinde bulunamadı:', o.baslat)
     G = registry(); world = G.pop('world')
-    G[o.id] = {'name': o.ad, 'url': f'/{o.id}/', 'c': o.renk, 'anchor': o.baslat, 'plays': [o.baslat]}; G['world'] = world
+    G[o.id] = {'name': o.ad, 'url': f'/{o.id}/', 'c': o.renk, 'anchor': o.baslat, 'plays': [o.baslat], 'saves': o.kayit, 'desc': o.aciklama}; G['world'] = world
     body = '{\n' + ',\n'.join(f'{json.dumps(k)}:{json.dumps(v, ensure_ascii=False, separators=(",", ":"))}' for k, v in G.items()) + '\n}'
     t = open(SQ, encoding='utf-8').read(); x, rest = t.split('/*GAMES*/'); _, y = rest.split('/*END*/')
     open(SQ, 'w', encoding='utf-8').write(x + '/*GAMES*/' + body + '/*END*/' + y)
@@ -68,11 +71,15 @@ bad = 0
 for g in args or [k for k in GAMES if k not in ('run', 'world')]:
     name, color, coin = GAMES[g]['name'], GAMES[g]['c'][0], COIN.get(g)
     if name in ('Racing',): name = 'Squizy Racing'
+    desc = GAMES[g].get('desc') or 'A candy game from Squizy World.'; title = name if 'Squizy' in name else 'Squizy ' + name
     p = os.path.join(ROOT, g, 'index.html'); t = open(p, encoding='utf-8').read()
     lines = [('rel="manifest"', '<link rel="manifest" href="manifest.webmanifest">'),
              ('rel="apple-touch-icon"', '<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">'),
              ('apple-mobile-web-app-capable', '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'),
              ('apple-mobile-web-app-title', f'<meta name="apple-mobile-web-app-title" content="{name}"><meta name="theme-color" content="{color}">'),
+             ('name="description"', f'<meta name="description" content="{desc}">'),
+             ('og:image', f'<meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">'
+                          f'<meta property="og:url" content="{SITE}/{g}/"><meta property="og:image" content="{SITE}{share(g)}"><meta name="twitter:card" content="summary_large_image">'),
              ('/world/sq.js', '<script src="/world/sq.js"></script>')]
     add = [l for k, l in lines if k not in t]
     if add:

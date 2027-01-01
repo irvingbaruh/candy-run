@@ -6,18 +6,36 @@ const URL_='https://vgqpsieqwmgbedgmxemu.supabase.co',KEY='sb_publishable_D5miVX
 const CN=['boy','man','girl','c4','c5','c6'];
 const FRAME={boy:501,man:570,girl:549,c4:390,c5:474,c6:464};
 // Oyun listesi (tek yer). Yeni oyun: python3 tools/world.py --yeni ... (elle yazmaya gerek yok). Arası düz JSON'dur.
+// saves: oyunun kayıt anahtarları (hesaba göre ayrılır), desc: paylaşım açıklaması
 // anchor: başlangıç düğmesinin id'si, plays: oyunu başlatan düğmeler, pts: coin yazan öğeler
 const GAMES=/*GAMES*/{
 "run":{"name":"Run","url":"/","c":["#ff5fa8","#d81e74"]},
-"racing":{"name":"Racing","url":"/racing/","c":["#9a5cff","#4f1fa8"],"anchor":"play","plays":["go","cGo","restart"],"pts":".purse.all"},
-"towns":{"name":"Mystery Towns","url":"/towns/","c":["#ffab2e","#d0620a"],"anchor":"play","plays":["wgo"],"pts":"#pts,#spc"},
-"lava":{"name":"Lava Jump","url":"/lava/","c":["#2fb7ee","#0d6cae"],"anchor":"go","plays":["go","again"]},
+"racing":{"name":"Racing","url":"/racing/","c":["#9a5cff","#4f1fa8"],"anchor":"play","plays":["go","cGo","restart"],"pts":".purse.all","saves":["squizy_race"],"desc":"Drive candy cars, drift for a boost and throw sticky gum at your rivals."},
+"towns":{"name":"Sweet Towns","url":"/towns/","c":["#ffab2e","#d0620a"],"anchor":"play","plays":["wgo"],"pts":"#pts,#spc","saves":["squizy-towns"],"desc":"Walk around a town made of candy, ask for clues and solve its mystery."},
+"lava":{"name":"Lava Jump","url":"/lava/","c":["#2fb7ee","#0d6cae"],"anchor":"go","plays":["go","again"],"saves":["squizy_lava_coins"],"desc":"Jump from candy island to candy island and stay out of the chocolate lava."},
 "world":{"name":"Squizy World","url":"/world/","c":["#ff7ac0","#7b2fc4"]}
 }/*END*/;
 const seg=location.pathname.split('/').filter(Boolean)[0]||'',me=GAMES[seg]?seg:'world';
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){return null}};
 const myChar=()=>{const p=ls('sq_me');if(CN.includes(p))return p;const l=ls('bb_look');return CN[l&&l.c|0]||'boy'};
+
+// ---- oyun kayıtları hangi hesabın: çıkışta o hesabın kaydı kenara konur, aynı hesap girince geri gelir
+// (oyunlar kendi kaydını okumadan önce çalışır; Run'da yapılan giriş ve çıkış da burada yakalanır)
+const session=()=>{const s=ls('bb_s');return s&&s.at?s:null};
+const uid=()=>{try{return JSON.parse(atob(session().at.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub}catch(e){return null}};
+const SAVES=()=>Object.values(GAMES).flatMap(g=>g.saves||[]).concat('sq_last','sq_played');
+function own(){
+  const cur=uid()||'',was=ls('sq_own');
+  if(was===cur)return false;
+  if(was===null){ls('sq_own',cur);return false}
+  const K=SAVES();
+  if(was){const o={};for(const k of K){const v=localStorage.getItem(k);if(v!==null)o[k]=v;localStorage.removeItem(k)}ls('sq_keep_'+was,o)}
+  const back=cur&&ls('sq_keep_'+cur);   // misafirken oynayıp ilk kez giren kişinin ilerlemesi kendisinde kalır
+  if(back){for(const k of K)if(back[k]!=null)localStorage.setItem(k,back[k]);else localStorage.removeItem(k);localStorage.removeItem('sq_keep_'+cur)}
+  ls('sq_own',cur);return true;
+}
+try{own()}catch(e){}
 
 // lobide seçilen avatarı oyunun kendi kaydına bir kez aktar (oyun içinde sonradan değiştirilirse ona dokunulmaz)
 (()=>{const n=ls('sq_me'),stamp=ls('sq_me_at');if(!CN.includes(n)||!stamp||me==='world')return;
@@ -64,7 +82,7 @@ const css=`
 #sqacc h2{font-size:22px;color:#d41f79;margin:0 26px 6px}#sqacc p{margin:0 0 10px;font-size:13px}#sqacc .g{display:flex;justify-content:center;min-height:44px;margin-bottom:8px}
 #sqacc label{display:block;text-align:left;font-size:12px;margin-bottom:8px}#sqacc input{display:block;width:100%;margin-top:2px;padding:9px 12px;border:2px solid #d9c2f0;border-radius:14px;background:#fff;color:#3d1580;font:16px system-ui,sans-serif;user-select:text;-webkit-user-select:text}
 #sqacc button{border:0;cursor:pointer;font:800 16px SQB,system-ui,sans-serif}#sqacc [type=submit],#sqacc .out{width:100%;padding:11px;border-radius:22px;background:#ff4f93;color:#fff}#sqacc button:disabled{opacity:.6}
-#sqacc .alt{background:none;color:#5a2f86;text-decoration:underline;font-size:13px;margin-top:4px;padding:6px}#sqacc .x{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;background:#e9dbf7;color:#5a2f86;font-size:22px;line-height:1}
+#sqacc .alt{background:none;color:#5a2f86;text-decoration:underline;font-size:13px;margin-top:4px;padding:6px}#sqacc .del{display:block;margin:10px auto 0;background:none;color:#7a3fa6;text-decoration:underline;font-size:13px;padding:6px}#sqacc .del.red{background:#c41d3f;color:#fff;border-radius:18px;text-decoration:none;padding:9px 16px}#sqacc .x{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;background:#e9dbf7;color:#5a2f86;font-size:22px;line-height:1}
 #sqacc .msg{color:#c41d3f;margin:8px 0 0}#sqacc .msg:empty{display:none}#sqacc .fine{font-size:11px;margin:6px 0 0}#sqacc a{color:#d41f79}
 @keyframes sqpop{from{transform:translateY(60px) scale(.8);opacity:0}}
 @font-face{font-family:SQB;font-weight:800;src:url(/a/b800.woff2)}
@@ -97,7 +115,7 @@ if(arrived&&arrived.to===me&&Date.now()-arrived.t<15000){
   addEventListener('load',open);setTimeout(open,6000);
 }
 // tarayıcının geri düğmesiyle dönülürse perde açık kalmasın
-addEventListener('pageshow',e=>{if(e.persisted)reveal()});
+addEventListener('pageshow',e=>{if(!e.persisted)return;reveal();if(own())location.reload()});
 
 // oyunun kendi ikonundan açıldıysa (?app=1) oyun tek başına davranır: dünyaya dönüş düğmesi yok
 if(me!=='world'&&/[?&]app=1\b/.test(location.search))ss('sq_solo',me);
@@ -128,7 +146,7 @@ addEventListener('DOMContentLoaded',()=>{
   }
   hit('visit');
   hit(matchMedia('(pointer:coarse)').matches?'mobile':'desktop');
-  if(me!=='world'){ls('sq_last',me);const p=ls('sq_played')||[];if(!p.includes(me))ls('sq_played',[...p,me])}
+  const last=me!=='world'?me:arrived&&arrived.from==='run'?'run':'';if(last){ls('sq_last',last);const p=ls('sq_played')||[];if(!p.includes(last))ls('sq_played',[...p,last])}
   if(standalone())hit('app');
   if(arrived&&arrived.from==='world'&&me!=='world')hit('lobby');
   const day=new Date().toISOString().slice(0,10),seen=ls('sq_seen_'+me);
@@ -140,14 +158,18 @@ addEventListener('DOMContentLoaded',()=>{
 // ---- ortak coin cüzdanı
 // Misafirde cüzdan Run'ınkidir (bb_purse). Google ile girişli oyuncuda sunucu geçerlidir; kazanç ve harcamalar kuyrukla gönderilir.
 const PURSE=()=>{const p=ls('bb_purse');return p&&typeof p==='object'?p:{coin:100}};
-const session=()=>{const s=ls('bb_s');return s&&s.at?s:null};
-const uid=()=>{try{return JSON.parse(atob(session().at.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub}catch(e){return null}};
 const post=(path,body,at)=>fetch(URL_+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',...(at?{Authorization:'Bearer '+at}:{})},body:JSON.stringify(body),keepalive:true});
-async function token(){
-  let s=session();if(!s)return null;
-  if(s.exp<Date.now()+30000){const r=await post('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.rt});if(!r.ok)return null;
-    const j=await r.json();s={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};ls('bb_s',s)}
-  return s.at;
+// geçerli anahtar; süresi dolmuşsa yeniler. Aynı anda tek yenileme yapılır. Oturum gerçekten bittiyse kayıt silinir (Run ile aynı kural)
+let renew=null;
+function token(){
+  const s=session();if(!s)return Promise.resolve(null);
+  if(s.exp>Date.now()+30000)return Promise.resolve(s.at);
+  return renew||(renew=(async()=>{try{
+    const r=await post('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.rt});
+    if(r.ok){const j=await r.json();ls('bb_s',{at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000});return j.access_token}
+    const n=session();if(n&&n.rt!==s.rt)return n.at;   // başka sekme yenilemiş
+    if(r.status>=400&&r.status<500&&r.status!==429)ls('bb_s',null);
+    return null}finally{renew=null}})());
 }
 const queue=()=>ls('bb_wq')||[];
 const paint=()=>{const v=String(PURSE().coin|0),sel=GAMES[me].pts;if(sel)document.querySelectorAll(sel).forEach(e=>e.textContent=v)};
@@ -199,28 +221,36 @@ async function auth(path,body){
 async function signOut(){
   try{await flush();const at=await token();if(at){const q=ls('bb_q')||[];if(q.length)await call('sq_sync',{ev:q.slice(0,100)},at);await post('/auth/v1/logout?scope=local',{},at)}}catch(e){}
   // Run'ın çıkışta yaptığı gibi: hesaba ait kayıtlar cihazda kalmaz
-  for(const k of ['bb_s','bb_q','bb_wq','bb_purse','bb_lv','bb_day','sq_nm'])try{localStorage.removeItem(k)}catch(e){}
-  location.reload();
+  wipe();location.reload();
 }
+function wipe(){for(const k of ['bb_s','bb_q','bb_wq','bb_purse','bb_lv','bb_day','sq_nm'])try{localStorage.removeItem(k)}catch(e){}}
 function account(){
   document.getElementById('sqacc')?.remove();
-  const d=document.createElement('div');d.id='sqacc';
+  const d=document.createElement('div'),from=document.activeElement;d.id='sqacc';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Account');
+  const shut=()=>{d.remove();from&&from.focus&&from.focus()};
   // oyunların tuş ve dokunma dinleyicileri panele yazılanı yakalamasın
-  for(const t of ['keydown','keyup','keypress','pointerdown','pointerup','touchstart','touchend','click'])d.addEventListener(t,e=>e.stopPropagation());
+  for(const t of ['keydown','keyup','keypress','pointerdown','pointerup','touchstart','touchend','click'])d.addEventListener(t,e=>{e.stopPropagation();if(t!=='keydown')return;
+    if(e.key==='Escape')shut();
+    if(e.key==='Tab'){const f=[...d.querySelectorAll('button,input,a')].filter(x=>!x.disabled),a=f[0],z=f[f.length-1];if(e.shiftKey?document.activeElement===a:document.activeElement===z){e.preventDefault();(e.shiftKey?z:a).focus()}}});
   const F=(n,l,t,x)=>`<label>${l}<input name="${n}" type="${t}" required ${x}></label>`;
   const view=v=>{
     const up=v==='up',g=location.hostname===GHOST;
-    d.innerHTML=session()?`<div><button type="button" class="x" aria-label="Close">&times;</button><h2></h2><p>You are signed in on Squizy World and in every Squizy game.</p><button type="button" class="out">Sign out</button></div>`
+    d.innerHTML=session()?`<div><button type="button" class="x" aria-label="Close">&times;</button><h2></h2><p>You are signed in on Squizy World and in every Squizy game.</p><button type="button" class="out">Sign out</button><p class="msg" role="alert"></p><button type="button" class="del">Delete my account</button></div>`
     :`<div><button type="button" class="x" aria-label="Close">&times;</button><h2>${up?'Create account':'Sign in'}</h2><p>One account for every Squizy game. Your coins stay with you.</p>${g?'<div class="g"></div><p class="or">or with email</p>':''}<form>${up?F('player','Player name','text','minlength="2" maxlength="16" autocomplete="nickname"'):''}${F('email','Email','email','maxlength="190" autocomplete="email"')}${F('pass',up?'Password (8+ characters)':'Password','password',`minlength="8" maxlength="72" autocomplete="${up?'new':'current'}-password"`)}<button type="submit">${up?'Create account':'Sign in'}</button></form><p class="msg" role="alert"></p><button type="button" class="alt">${up?'I already have an account':'No account? Create one'}</button>${up?'<p class="fine">By creating an account you accept the <a href="/privacy.html" target="_blank" rel="noopener">privacy notice</a>.</p>':''}</div>`;
-    d.querySelector('.x').onclick=()=>d.remove();
-    if(session()){d.querySelector('h2').textContent=accName();d.querySelector('.out').onclick=e=>{e.target.disabled=true;signOut()};return}
+    d.querySelector('.x').onclick=shut;
+    if(session()){const del=d.querySelector('.del');
+      del.onclick=async()=>{if(!del.dataset.ok){del.dataset.ok=1;del.classList.add('red');del.textContent='Everything is deleted for good. Delete?';return}
+        del.disabled=true;try{const u=uid(),at=await token();if(!at)throw new Error('Please sign in again.');await call('sq_delete',{},at);
+          for(const k of SAVES().concat('bb_wq','sq_keep_'+u))localStorage.removeItem(k);wipe();ls('sq_own','');location.reload()}
+        catch(x){d.querySelector('.msg').textContent=x.message;del.disabled=false}};
+      d.querySelector('h2').textContent=accName();d.querySelector('.out').onclick=e=>{e.target.disabled=true;signOut()};return}
     const msg=t=>{const m=d.querySelector('.msg');if(m)m.textContent=t};
     d.querySelector('.alt').onclick=()=>view(up?'in':'up');
     d.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target)),btn=e.target.querySelector('[type=submit]'),mail=b.email.trim().toLowerCase();btn.disabled=true;msg('');
       try{await auth(up?'/auth/v1/signup':'/auth/v1/token?grant_type=password',up?{email:mail,password:b.pass,data:{player:b.player.trim()}}:{email:mail,password:b.pass})}catch(x){msg(x.message);btn.disabled=false}};
     if(g)google(d.querySelector('.g'),msg);
   };
-  view('in');document.body.appendChild(d);
+  view('in');document.body.appendChild(d);d.querySelector('.x').focus();
 }
 async function google(box,msg){
   const hex=a=>[...a].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -232,5 +262,5 @@ async function google(box,msg){
   const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=show;s.onerror=()=>msg('Could not load Google sign-in.');document.head.appendChild(s);
 }
 addEventListener('pagehide',()=>{flush()});addEventListener('pageshow',()=>{paint()});
-window.SQW={account,accName,wallet,go,hit,install,standalone,GAMES,CN,FRAME,myChar,URL_,KEY,ls,me};
+window.SQW={token,flush,session,account,accName,wallet,go,hit,install,standalone,GAMES,CN,FRAME,myChar,URL_,KEY,ls,me};
 })();

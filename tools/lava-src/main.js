@@ -8,7 +8,10 @@ const clamp=(v,a,b)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.r
 const damp=(k,dt)=>1-exp(-k*dt); // kare hızından bağımsız yumuşatma
 
 // ---------- sahne ----------
-const R3=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'});// çözünürlük: ekran ne kadar büyük olursa olsun en çok ~2,2 milyon nokta
+let R3;try{R3=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'})}
+catch(e){ // 3D desteklemeyen cihaz: sessiz kalmak yerine söyle
+ $('go').onclick=()=>{$('go').outerHTML='<p class="panel">This game needs 3D graphics (WebGL). Turn on hardware acceleration or try another browser.</p>'};throw e}
+// çözünürlük: ekran ne kadar büyük olursa olsun en çok ~2,2 milyon nokta
 const capPR=()=>min(1.75,devicePixelRatio,sqrt(2.2e6/(innerWidth*innerHeight)));let qual=1,pr=capPR();R3.setPixelRatio(pr);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(52,1,.1,300);scene.fog=new THREE.Fog(HORIZON,24,62);
 let env;{const pm=new THREE.PMREMGenerator(R3);env=pm.fromScene(new RoomEnvironment(),.03).texture;pm.dispose()}

@@ -9,14 +9,14 @@ const FRAME={boy:501,man:570,girl:549,c4:390,c5:474,c6:464};
 // saves: oyunun kayıt anahtarları (hesaba göre ayrılır), desc: paylaşım açıklaması
 // anchor: başlangıç düğmesinin id'si, plays: oyunu başlatan düğmeler, pts: coin yazan öğeler
 const GAMES=/*GAMES*/{
-"run":{"name":"Run","url":"/","c":["#ff5fa8","#d81e74"]},
+"run":{"name":"Run","url":"/run/","c":["#ff5fa8","#d81e74"]},
 "racing":{"name":"Racing","url":"/racing/","c":["#9a5cff","#4f1fa8"],"anchor":"play","plays":["go","cGo","restart"],"pts":".purse.all","saves":["squizy_race"],"desc":"Drive candy cars, drift for a boost and throw sticky gum at your rivals."},
 "towns":{"name":"Sweet Towns","url":"/towns/","c":["#ffab2e","#d0620a"],"anchor":"play","plays":["wgo"],"pts":"#pts,#spc","saves":["squizy-towns"],"desc":"Walk around a town made of candy, ask for clues and solve its mystery."},
 "lava":{"name":"Lava Jump","url":"/lava/","c":["#2fb7ee","#0d6cae"],"anchor":"go","plays":["sel","again"],"pts":".purse b","saves":["squizy_lava_coins","squizy_lava","sq_hats"],"desc":"Jump across sinking candy islands, carry golden eggs to the tower and ride the waterfall."},
 "fizz":{"name":"Fizz","url":"/fizz/","c":["#ff8fc4","#d81e74"],"anchor":"play","plays":["play"],"pts":"#coins","saves":["squizy_fizz"],"desc":"Drop candy into a glass of soda, merge it up to a marshmallow and do not overflow."},
 "blast":{"name":"Sweet Blast","url":"/blast/","c":["#3ccf95","#0f7f5c"],"anchor":"play","plays":["cGo","again"],"saves":["squizy_blast"],"desc":"Throw candy at the jelly bears before they melt your five-layer cake."},
 "climb":{"name":"Climb","url":"/climb/","c":["#ff6a6a","#c21f3a"],"anchor":"go","plays":["sel","re2","re3"],"saves":["squizy_climb","squizy_climb_look"],"desc":"Pull back and leap up a candy mountain, grab lollipops in mid-air and bounce on jelly bears."},
-"world":{"name":"Squizy World","url":"/world/","c":["#ff7ac0","#7b2fc4"]}
+"world":{"name":"Squizy World","url":"/","c":["#ff7ac0","#7b2fc4"]}
 }/*END*/;
 const seg=location.pathname.split('/').filter(Boolean)[0]||'',me=GAMES[seg]?seg:'world';
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
@@ -129,7 +129,7 @@ function install(){
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
   document.getElementById('sqtip')?.remove();
   const d=document.createElement('div');d.id='sqtip';
-  d.innerHTML=`<div><img src="icon-192.png" alt=""><b>Add ${GAMES[me].name} to your home screen</b><p>${ios?'Tap the Share button <span>&#x2934;&#xFE0E;</span> in Safari, then choose <em>Add to Home Screen</em>.':'Open the browser menu <span>&#8942;</span>, then choose <em>Add to Home screen</em> or <em>Install app</em>.'}</p><button type="button">OK</button></div>`;
+  d.innerHTML=`<div><img src="${me==='world'?'/world/':''}icon-192.png" alt=""><b>Add ${GAMES[me].name} to your home screen</b><p>${ios?'Tap the Share button <span>&#x2934;&#xFE0E;</span> in Safari, then choose <em>Add to Home Screen</em>.':'Open the browser menu <span>&#8942;</span>, then choose <em>Add to Home screen</em> or <em>Install app</em>.'}</p><button type="button">OK</button></div>`;
   d.onclick=e=>{if(e.target===d||e.target.tagName==='BUTTON')d.remove()};document.body.appendChild(d);
 }
 

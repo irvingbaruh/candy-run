@@ -52,16 +52,17 @@ def write(p, t):
 def digest(files): return hashlib.sha256(''.join(re.sub(r'\?v=[0-9a-f]+', '', read(f)) for f in sorted(files)).encode()).hexdigest()[:8]
 def stamp():
     sq = digest([SQ])
-    for g in [k for k in registry() if k != 'run']:
+    for g in registry():
         d = os.path.join(ROOT, g); js = glob.glob(os.path.join(d, '*.js'))
         if g == 'world': js = [f for f in js if f != SQ]
         v = digest(js) if js else sq
         for f in js:   # modüller birbirini de sürümlü çağırmalı, yoksa aynı modül iki kez yüklenir
             write(f, re.sub(r"""((?:from|import)\s*\(?\s*['"]\./[^'"?]+\.js)(?:\?v=[0-9a-f]+)?(['"])""", lambda m: f'{m[1]}?v={v}{m[2]}', read(f)))
-        for f in glob.glob(os.path.join(d, 'index.html')) + glob.glob(os.path.join(d, '*', 'index.html')):
+        for f in ([os.path.join(ROOT, 'index.html')] if g == 'world' else []) + glob.glob(os.path.join(d, 'index.html')) + glob.glob(os.path.join(d, '*', 'index.html')):
             def ver(m):
                 src = m[2]
                 if src.startswith(('http', '//')): return m[0]
+                if src.startswith('/') and src != '/world/sq.js': return f'{m[1]}{src}?v={digest([ROOT + src])}{m[3]}'
                 return f'{m[1]}{src}?v={sq if src == "/world/sq.js" else digest([os.path.join(os.path.dirname(f), src)])}{m[3]}' \
                     if os.path.dirname(f) != d else f'{m[1]}{src}?v={sq if src == "/world/sq.js" else v}{m[3]}'
             write(f, re.sub(r'(<script[^>]*?\ssrc=")([^"?]+\.js)(?:\?v=[0-9a-f]+)?(")', ver, read(f)))

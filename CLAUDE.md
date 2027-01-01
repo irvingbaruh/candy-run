@@ -20,20 +20,24 @@ Lobi kartı (kapak: `world/c/<klasör>-wide.jpg`, yoksa `/<klasör>/cover.jpg`),
 Yeni oyunun ortak coin'i ve sayacı, oyun `squizy.games` tablosuna eklenene kadar çalışmaz (`sq_game_set`, Irving'in onayı gerekir); coin'i ondan önce bağlama.
 Bir oyunda yeni bir fiyat çıkarsa o da bu tabloya eklenmeli, yoksa girişli oyuncunun alışverişi sunucuda geçmez.
 
-Run (depo kökü) ve `world/` doğrudan buradan geliştirilir. `sunucu/*.sql` dosyalarını canlı veritabanında
+**Adresler (1 Ocak 2027'den beri):** ana adres `/` platformdur (`index.html` depo kökünde, parçaları `world/` içinde), Run `/run/` altındadır (`run/`). `/world/` ana adrese yönlenir.
+Kök `index.html` başındaki küçük betik eski Run linklerini (`?oda`, `?li`, `?fb`, `?ig`, `?rd`, `?biz`, `?demo`) ve ana ekrandaki eski Run ikonunu `/run/` adresine gönderir: silme. Run görselleri kökteki ortak `a/` klasöründedir, başka oyunlar da kullanır: taşıma.
+Köke `scene.js`, `ayar.js` koyma; Run dosyalarının yeri `run/`.
+
+Run (`run/`) ve platform (`index.html`, `world/`) doğrudan buradan geliştirilir. `sunucu/*.sql` dosyalarını canlı veritabanında
 kullanıcı onayı olmadan çalıştırma. Depo herkese açık: şifre, anahtar veya e-posta ekleme.
 
 **Climb:** kaynağı `tools/climb-src/`. Coin'i henüz ortak değil; `squizy.games` tablosuna `climb` eklenince `climb/index.html` içinde `ui.js`'ten önce `<script>window.CLIMB_WALLET=1</script>` yaz.
 
-**Platform görünümü:** `world/index.html` kartları elle yazılmaz, `world/lobby.js` oyun listesinden üretir; oyunun ilerlemesi için `PROG` içine bir satır ekle.
+**Platform görünümü:** kökteki `index.html` kartları elle yazılmaz, `world/lobby.js` oyun listesinden üretir; oyunun ilerlemesi için `PROG` içine bir satır ekle.
 3D parçalar (`world/k/*.webp`) `tools/kit/` ile çizilir. Oyun kayıtları (`saves`) girişli oyuncuda hesaba da yazılır (`sq_save`);
 `place`, `best`, `stars`, `level`, `own`, `hats` alanları asla geriye gitmez, sıfırlaman gerekirse başka bir ad kullan.
 
 **Ortak dolap (şapkalar):** oyuncu şapkayı bir kez alır, şapkayı çizen her oyunda takar. Kayıt `sq_hats` (`world/sq.js`, "ortak dolap"); adlar ve fiyatlar `SQW.HATS`.
 Sweet Towns (`hat`, `hats`) ve Lava Jump (`eq.hat`, `own`) kendi kaydını kullanmaya devam eder, iki yönlü eşleme oyun açılırken yapılır: bu alan adlarını ve şapka adlarını (`party`, `cowboy`, `wizard`, `crown`) değiştirme.
 Yeni bir oyunda çizmek için: `SQW.hat()` takılı şapkayı, `SQW.hatKit()` görseli ve başın yerini verir (`world/hats.js` başındaki açıklama; örnek: `racing/core.js` içinde `wear` ve `hatAt`).
-Run `sq.js` yüklemez; kendi küçük kodu `scene.js` içinde ("şapka (Squizy World ortak dolabı)": `hatOn` koşarken, `front(...,{hat:1})` önden). Fizz: `fizz/game.js` içinde `wearHat`. Sweet Blast: `blast/game.js` içinde `heroFrame`. Climb: dolabı `climb/ui.js` içindeki `closet` okur, şapkayı kendi kopyasından çizer: şapka görselleri veya `world/hats.js` değişirse `climb/hats.js`, `climb/a/hats2.webp`, `climb/a/hatsb2.webp` ve `tools/climb-src/chars.json` (`hat`, `cut`) da yenilenmeli.
+Run `sq.js` yüklemez; kendi küçük kodu `run/scene.js` içinde ("şapka (Squizy World ortak dolabı)": `hatOn` koşarken, `front(...,{hat:1})` önden). Fizz: `fizz/game.js` içinde `wearHat`. Sweet Blast: `blast/game.js` içinde `heroFrame`. Climb: dolabı `climb/ui.js` içindeki `closet` okur, şapkayı kendi kopyasından çizer: şapka görselleri veya `world/hats.js` değişirse `climb/hats.js`, `climb/a/hats2.webp`, `climb/a/hatsb2.webp` ve `tools/climb-src/chars.json` (`hat`, `cut`) da yenilenmeli.
 `SQHATS.rect(...).c`: karakter karesinin üstünden bu kadar piksel çizilmez, yoksa saç şapkadan taşar ve şapka yapıştırma durur. Modeller `tools/kit/hats.html`, başa oturuş ölçüleri `heads.py` içindeki `FIT`.
-`world/hats.js` değişirse `world/sq.js` ve `scene.js` içindeki `?v=` sayısını artır.
+`world/hats.js` değişirse `world/sq.js` ve `run/scene.js` içindeki `?v=` sayısını artır.
 Sonra oyunu `world/lobby.js` içindeki `HATGAMES` listesine ve `tools/world.py` içindeki `HATS` kümesine ekle. Racing dosyalarını yenilerken şapka satırlarını koru; `world.py` silinirse HATA verir.
 Görseller `tools/kit/hats.py`, baş konumları `tools/kit/heads.py` ile üretilir. Lava Jump'ta bir şapkanın fiyatı değişirse `SQW.HATS` ve `squizy.games` de değişmeli.

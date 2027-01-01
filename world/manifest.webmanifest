@@ -3,7 +3,7 @@
  "name": "Squizy World",
  "short_name": "Squizy World",
  "lang": "en",
- "start_url": "/world/?app=1",
+ "start_url": "/?app=1",
  "scope": "/",
  "display": "standalone",
  "orientation": "any",

@@ -15,7 +15,7 @@ $('snd').onclick=()=>{sound=!sound;ls('sq_snd',sound?1:0);paintSnd();beep(520)};
 // kapak: c/<oyun>-wide.jpg, yoksa /<oyun>/cover.jpg
 const IDS=Object.keys(GAMES).filter(g=>g!=='world'),grid=$('grid'),NEW=new Set(['lava','fizz','blast','climb']);
 const COV={},cover=(g,el)=>{const set=u=>{COV[g]=u;el.style.backgroundImage=`url(${u}),linear-gradient(160deg,${GAMES[g].c[0]},${GAMES[g].c[1]})`};if(COV[g])return set(COV[g]);
-  const u=`c/${g}-wide.jpg`,i=new Image();i.onload=()=>set(u);i.onerror=()=>set(`/${g}/cover.jpg`);i.src=u};
+  const u=`/world/c/${g}-wide.jpg`,i=new Image();i.onload=()=>set(u);i.onerror=()=>set(`/${g}/cover.jpg`);i.src=u};
 // her oyunun ilerlemesi: yazı, oran (0..1, yoksa null), biten bölüm
 const PROG={
   run(){const s={...(srv&&srv.stars),...ls('bb_lv')},n=Object.keys(s).filter(k=>s[k]).length;return{t:`Level ${Math.min(30,n+1)} of 30`,p:n/30,n}},
@@ -37,11 +37,11 @@ const card=g=>grid.querySelector(`[data-c="${g}"]`);
 let me=SQW.myChar();
 const RATIO={boy:220/462,man:220/475,girl:220/471,c4:292/497,c5:292/492,c6:292/492};
 const AV=[...document.querySelectorAll('.av')];
-function paintMe(){for(const i of ['meImg','meImg2','navMe'])$(i).src=`a/${me}_h.webp`;
+function paintMe(){for(const i of ['meImg','meImg2','navMe'])$(i).src=`/world/a/${me}_h.webp`;
   for(const p of AV){p.style.setProperty('--pr',RATIO[me]);p.style.backgroundImage=`url(/a/${me}_e.webp)`}
   for(const b of $('chs').children)b.setAttribute('aria-pressed',b.dataset.c===me);paintCloset()}
 // şapka: hangi karede baş neredeyse oraya konur (world/hats.js)
-const hatCss=(n,f,k)=>{const r=SQHATS.rect(n,'e',f);return`left:${(r.x/r.w*100).toFixed(2)}%;top:${(r.y/r.h*100).toFixed(2)}%;width:${(r.s/r.w*100).toFixed(2)}%;${k?`background-image:url(k/h2_${k}.webp)`:''}`};
+const hatCss=(n,f,k)=>{const r=SQHATS.rect(n,'e',f);return`left:${(r.x/r.w*100).toFixed(2)}%;top:${(r.y/r.h*100).toFixed(2)}%;width:${(r.s/r.w*100).toFixed(2)}%;${k?`background-image:url(/world/k/h2_${k}.webp)`:''}`};
 function putHat(f){const k=SQW.hat();for(const p of AV){const H=p.clientHeight,s=hatCss(me,f,k)+`;--h:${H}`,h=p.firstElementChild;if(h.dataset.s!==s){h.dataset.s=s;h.style.cssText=s;const r=SQHATS.rect(me,'e',f);p.style.paddingTop=k?(H*r.c/r.h).toFixed(1)+'px':0}}}
 // dolap: bir kez al, şapkayı çizen her oyunda tak. Yeni bir oyun şapkayı çizmeye başlayınca HATGAMES'e ekle
 const HATGAMES=['run','racing','towns','lava','fizz','blast','climb'],CAL={c5:4,c6:4};
@@ -50,7 +50,7 @@ const names=l=>l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0];
 function paintCloset(){
   const H=SQW.HATS,h=SQW.hats(),foc=document.activeElement&&document.activeElement.dataset.h;
   $('ch').textContent=`Get a hat once and wear it in ${Object.keys(GAMES).every(g=>g==='world'||HATGAMES.includes(g))?'every game':names(HATGAMES.map(g=>GAMES[g].name))}.`;
-  $('hats').innerHTML=Object.keys(H).map(k=>`<div class="pn w hc"><span class="pic">${bust(k)}</span><b>${H[k].t}</b>${h.own[k]?`<button type="button" class="b3 ${h.on===k?'y':'m'}" data-h="${k}" aria-pressed="${h.on===k}" aria-label="${h.on===k?'Take off':'Wear'} ${H[k].t}">${h.on===k?'Wearing':'Wear'}</button>`:`<button type="button" class="b3" data-h="${k}" aria-label="Buy ${H[k].t}, ${H[k].p} coins"><img src="k/coin.webp" alt="">${H[k].p}</button>`}</div>`).join('');
+  $('hats').innerHTML=Object.keys(H).map(k=>`<div class="pn w hc"><span class="pic">${bust(k)}</span><b>${H[k].t}</b>${h.own[k]?`<button type="button" class="b3 ${h.on===k?'y':'m'}" data-h="${k}" aria-pressed="${h.on===k}" aria-label="${h.on===k?'Take off':'Wear'} ${H[k].t}">${h.on===k?'Wearing':'Wear'}</button>`:`<button type="button" class="b3" data-h="${k}" aria-label="Buy ${H[k].t}, ${H[k].p} coins"><img src="/world/k/coin.webp" alt="">${H[k].p}</button>`}</div>`).join('');
   if(foc){const b=$('hats').querySelector(`[data-h="${foc}"]`);if(b)b.focus({preventScroll:true})}
   putHat(fr);
 }
@@ -60,7 +60,7 @@ $('hop').onclick=()=>{beep(440);hopMe()};
 $('hats').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=b.dataset.h,h=SQW.hats();
   if(h.own[k]){SQW.wear(h.on===k?'':k);beep(h.on===k?330:560);hopMe();hatSaved();return}
   const q=SQW.HATS[k],miss=q.p-purse();
-  const d=dialog(`<span class="pic hp">${bust(k)}</span><h3>${q.t}</h3><p class="ms">${miss>0?`You need ${miss} more coins. Play to earn them!`:`Buy it for ${q.p} coins?`}</p><button type="button" class="b3 ok">${miss>0?'OK':`<img src="k/coin.webp" alt="">Buy`}</button>${miss>0?'':'<button type="button" class="lt">Not now</button>'}`,q.t);
+  const d=dialog(`<span class="pic hp">${bust(k)}</span><h3>${q.t}</h3><p class="ms">${miss>0?`You need ${miss} more coins. Play to earn them!`:`Buy it for ${q.p} coins?`}</p><button type="button" class="b3 ok">${miss>0?'OK':`<img src="/world/k/coin.webp" alt="">Buy`}</button>${miss>0?'':'<button type="button" class="lt">Not now</button>'}`,q.t);
   const ok=d.querySelector('.ok'),no=d.querySelector('.lt');if(no)no.onclick=d.shut;
   ok.onclick=()=>{if(miss<=0&&SQW.buyHat(k)){count(purse());party();hopMe()}d.shut();hatSaved()};
   ok.focus({preventScroll:true})};
@@ -104,11 +104,11 @@ function paintStars(){
   const hot=IDS.filter(g=>G[g]&&G[g].day>=MIN_PLAYS).sort((a,b)=>G[b].day-G[a].day)[0],mine=playedAll();
   for(const g of IDS){const c=card(g),q=G[g]||{},r=c.querySelector('.rt');
     c.querySelectorAll('.bdg,.med').forEach(e=>e.remove());
-    if(g===hot){const m=document.createElement('span');m.className='med';m.title='Most played today';m.innerHTML='<img src="k/kupa.webp" alt="Most played today"><b>1</b>';c.append(m)}
+    if(g===hot){const m=document.createElement('span');m.className='med';m.title='Most played today';m.innerHTML='<img src="/world/k/kupa.webp" alt="Most played today"><b>1</b>';c.append(m)}
     const tag=g===best?['y','Top rated']:NEW.has(g)||!known.has(g)?['m','New']:null;
     if(tag){const b=document.createElement('span');b.className='bdg b3 '+tag[0];b.textContent=tag[1];c.append(b)}
     r.hidden=!info||!q.stars&&!mine.has(g);r.classList.toggle('no',!q.stars&&!q.mine);
-    r.innerHTML=`<img src="k/yildiz.webp" alt="">${q.stars?Number(q.stars).toFixed(1):q.mine||'Rate'}`;
+    r.innerHTML=`<img src="/world/k/yildiz.webp" alt="">${q.stars?Number(q.stars).toFixed(1):q.mine||'Rate'}`;
     r.setAttribute('aria-label',`${q.stars?`${q.stars} out of 5 stars. `:''}Rate ${GAMES[g].name}`);r.onclick=()=>rate(g)}
   place();
 }
@@ -122,7 +122,7 @@ function dialog(html,label){const d=document.createElement('div'),from=document.
 function rate(g){
   if(!SQW.session()){SQW.account();return}
   const N=esc(GAMES[g].name);let v=info&&info.games[g]&&info.games[g].mine||0;
-  const d=dialog(`<span class="pic" style="--a:${GAMES[g].c[0]};--d:${GAMES[g].c[1]}"><i></i></span><h3>How was ${N}?</h3><p class="ms" role="status">Tap the stars</p><div class="ss">${[1,2,3,4,5].map(i=>`<button type="button" data-v="${i}" aria-label="${i} star${i>1?'s':''}"><img src="k/yildiz.webp" alt=""></button>`).join('')}</div><button type="button" class="b3 ok">Send</button><button type="button" class="lt">Later</button>`,'Rate '+GAMES[g].name);
+  const d=dialog(`<span class="pic" style="--a:${GAMES[g].c[0]};--d:${GAMES[g].c[1]}"><i></i></span><h3>How was ${N}?</h3><p class="ms" role="status">Tap the stars</p><div class="ss">${[1,2,3,4,5].map(i=>`<button type="button" data-v="${i}" aria-label="${i} star${i>1?'s':''}"><img src="/world/k/yildiz.webp" alt=""></button>`).join('')}</div><button type="button" class="b3 ok">Send</button><button type="button" class="lt">Later</button>`,'Rate '+GAMES[g].name);
   cover(g,d.querySelector('.pic i'));
   const ok=d.querySelector('.ok'),paint=()=>{d.querySelectorAll('.ss button').forEach((b,i)=>b.classList.toggle('on',i<v));ok.disabled=!v};paint();
   d.querySelector('.ss').onclick=e=>{const b=e.target.closest('button');if(!b)return;v=+b.dataset.v;beep(400+v*90);paint()};
@@ -146,9 +146,9 @@ function paintToday(){
   $('dd').innerHTML=GIFT.map((_,i)=>`<i class="${i<k||i===k&&!s.gift?'k':i===k?'n':i===6?'s':''}"></i>`).join('');
   $('gb').textContent=s.gift?'Open':'Done';$('gb').disabled=!s.gift;
   const T=[['two','Play 2 different games',Math.min(2,s.played.length),2],['pick',`Play ${GAMES[s.pick].name}`,s.played.includes(s.pick)?1:0,1]];
-  $('tasks').innerHTML=T.map(([id,t,v,m])=>{const c=s.cl.includes(id),f=v>=m;return `<div class="pn tk${f?' y':''}" data-t="${id}"><b>${esc(t)}</b><span class="ol"><b class="${v?'some':''}" style="width:${v?`calc(${v/m*100}% - 4px)`:0}"></b></span><small>${c?'Collected!':f?'Done!':`${v} of ${m}`}${f&&!c?`<button type="button" class="b3 y" data-get="${id}"><img src="k/coin.webp" alt="">${PAY[id]}</button>`:`<span><img src="k/coin.webp" alt="">${PAY[id]}</span>`}</small></div>`}).join('');
+  $('tasks').innerHTML=T.map(([id,t,v,m])=>{const c=s.cl.includes(id),f=v>=m;return `<div class="pn tk${f?' y':''}" data-t="${id}"><b>${esc(t)}</b><span class="ol"><b class="${v?'some':''}" style="width:${v?`calc(${v/m*100}% - 4px)`:0}"></b></span><small>${c?'Collected!':f?'Done!':`${v} of ${m}`}${f&&!c?`<button type="button" class="b3 y" data-get="${id}"><img src="/world/k/coin.webp" alt="">${PAY[id]}</button>`:`<span><img src="/world/k/coin.webp" alt="">${PAY[id]}</span>`}</small></div>`}).join('');
 }
-function shower(el,to){party();if(!still){const a=el.getBoundingClientRect(),b=$('coinBox').getBoundingClientRect();for(let i=0;i<9;i++){const m=document.createElement('img');m.src='k/coin.webp';m.className='fly';m.style.left=a.left+a.width/2-14+'px';m.style.top=a.top+a.height/2-14+'px';document.body.append(m);
+function shower(el,to){party();if(!still){const a=el.getBoundingClientRect(),b=$('coinBox').getBoundingClientRect();for(let i=0;i<9;i++){const m=document.createElement('img');m.src='/world/k/coin.webp';m.className='fly';m.style.left=a.left+a.width/2-14+'px';m.style.top=a.top+a.height/2-14+'px';document.body.append(m);
   const x=(Math.random()-.5)*130,y=-30-Math.random()*70;m.animate([{transform:'translate(0,0) scale(.4)'},{transform:`translate(${x}px,${y}px) scale(1.1)`,offset:.35},{transform:`translate(${b.left-a.left-a.width/2+20}px,${b.top-a.top-a.height/2+20}px) scale(.6)`}],{duration:800+i*45,easing:'ease-in-out'}).onfinish=()=>m.remove()}}
   setTimeout(()=>count(to),still?0:650)}
 let busyDay=false;
@@ -183,7 +183,7 @@ async function account(){
   try{const j=await rpc('sq_today',at);if(j&&j.ok){day=j;paintToday()}}catch(e){}
   if(await SQW.syncSaves()){SQW.hatSync();paintData();paintCloset()}
   try{const j=await rpc('sq_met',at);if(j&&j.ok&&j.met&&j.met.length){const fl=$('fl');fl.textContent='';
-    for(const q of j.met.slice(0,8)){const d=document.createElement('div'),i=document.createElement('i'),img=document.createElement('img');img.src=`a/${CN[q.l&&q.l.c|0]||'boy'}_h.webp`;img.alt='';i.appendChild(img);d.appendChild(i);d.appendChild(document.createTextNode(String(q.n||'Player')));fl.appendChild(d)}
+    for(const q of j.met.slice(0,8)){const d=document.createElement('div'),i=document.createElement('i'),img=document.createElement('img');img.src=`/world/a/${CN[q.l&&q.l.c|0]||'boy'}_h.webp`;img.alt='';i.appendChild(img);d.appendChild(i);d.appendChild(document.createTextNode(String(q.n||'Player')));fl.appendChild(d)}
     $('noFriends').hidden=true}}catch(e){}
 }
 const load=()=>{loadInfo().then(()=>setTimeout(ask,900));account()};

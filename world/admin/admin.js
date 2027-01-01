@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 const post=(path,body,at)=>fetch(URL_+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',...(at?{Authorization:'Bearer '+at}:{})},body:JSON.stringify(body)});
 const say=t=>{$('msg').hidden=!t;$('msg').innerHTML=t||''};
-const LOGIN='Bu sayfa yalnızca yönetici içindir. Önce <a href="/">Squizy Run</a> içinde <b>Google ile giriş yap</b>, sonra buraya dön.';
+const LOGIN='Bu sayfa yalnızca yönetici içindir. Önce <a href="/run/">Squizy Run</a> içinde <b>Google ile giriş yap</b>, sonra buraya dön.';
 
 async function token(){
   let s=ls('bb_s');if(!s||!s.at)return null;

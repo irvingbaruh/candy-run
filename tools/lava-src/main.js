@@ -1,23 +1,25 @@
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {BASE,MAT,NAMES,proto,heightAt,candyMat,ready,rim,add,pill,torus,ball} from './isles.js';
-import {WORLDS,seeded,canvasTex,HORIZON,sky,lava,hills,vents,moons,wave,applyWorld,tickWorld,setFalls,falls as fallsG,BEND} from './world.js';
+import {BASE,MAT,NAMES,proto,heightAt,candyMat,ready,models,R0,rim,add,pill,torus,ball} from './isles.js';
+import {SOCK,castle} from './castle.js';
+import {WORLDS,seeded,canvasTex,HORIZON,sky,lava,hills,vents,moons,wave,applyWorld,tickWorld,flLoaded,bakeSky,setFalls,falls as fallsG,BEND} from './world.js';
 const {sin,cos,PI,abs,min,max,hypot,atan2,sqrt,floor,round,exp}=Math;
 const clamp=(v,a,b)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),angle=a=>atan2(sin(a),cos(a));
 const damp=(k,dt)=>1-exp(-k*dt); // kare hızından bağımsız yumuşatma
 
 // ---------- sahne ----------
-const R3=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'});let pr=min(1.75,devicePixelRatio);R3.setPixelRatio(pr);
+const R3=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'});// çözünürlük: ekran ne kadar büyük olursa olsun en çok ~2,2 milyon nokta
+const capPR=()=>min(1.75,devicePixelRatio,sqrt(2.2e6/(innerWidth*innerHeight)));let qual=1,pr=capPR();R3.setPixelRatio(pr);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(52,1,.1,300);scene.fog=new THREE.Fog(HORIZON,24,62);
 let env;{const pm=new THREE.PMREMGenerator(R3);env=pm.fromScene(new RoomEnvironment(),.03).texture;pm.dispose()}
-const CANDY=candyMat(env);
+const CANDY=candyMat('near'),CANDYF=candyMat('mid');
 const hemi=new THREE.HemisphereLight('#fff2e0','#7a3a1c',1.15),sun=new THREE.DirectionalLight('#fff0d8',2);scene.add(hemi,sun,sun.target,sky,lava,hills,moons,fallsG);
-R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFShadowMap;R3.toneMapping=THREE.NoToneMapping;
+R3.shadowMap.enabled=true;R3.shadowMap.autoUpdate=false;R3.shadowMap.type=THREE.PCFShadowMap;R3.toneMapping=THREE.NoToneMapping;
 sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:30});
-function size(){const w=innerWidth,h=innerHeight;R3.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?Math.min(74,2*Math.atan(.34/(w/h))*180/PI):50;cam.updateProjectionMatrix()}
+function size(){const w=innerWidth,h=innerHeight;pr=max(.7,capPR()*qual);R3.setPixelRatio(pr);R3.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?Math.min(74,2*Math.atan(.34/(w/h))*180/PI):50;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
 const mat=(color,q={})=>new THREE.MeshStandardMaterial({color,roughness:.55,...q});
-let wn=0;function setWorld(n){wn=n;applyWorld(n,hemi,sun,scene);hero.material.color.set(WORLDS[n].hero);emberM.color.set(WORLDS[n].ember);splashCol.set(WORLDS[n].splash)}
+let wn=0;function setWorld(n){wn=n;applyWorld(n,hemi,sun,scene,R3);hero.material.color.set(WORLDS[n].hero);emberM.color.set(WORLDS[n].ember);splashCol.set(WORLDS[n].splash)}
 
 // ---------- parçacıklar: tek çizim çağrısı ----------
 const PN=260,parts=[],pMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshLambertMaterial({fog:false}),PN);pMesh.frustumCulled=false;pMesh.setColorAt(0,new THREE.Color());pMesh.count=0;scene.add(pMesh);
@@ -48,13 +50,13 @@ const eggBeam=beamMat('#ffdf6a',.2),towerBeam=beamMat('#ff9ad8',.16);
 function makeEgg(beam){const e=new THREE.Group,m=new THREE.Mesh(eggGeo,eggMat);m.castShadow=true;e.add(halo('#ffd75a',.75,1.35),m);if(beam){const b=new THREE.Mesh(beamGeo,eggBeam);b.scale.set(.3,2.6,.3);e.add(b)}return e}
 function putEgg(i){if(i.egg||i.tower)return false;i.egg=makeEgg(true);let m=BASE;for(let a=0;a<9;a++)m=max(m,surf(i,a?cos(a*.785)*.18:0,a?sin(a*.785)*.18:0));i.eggY=m+.38;i.egg.position.y=i.eggY;i.top.add(i.egg);return true}
 function makeIsle(key,x,z,r,type,q={}){const R=seeded(key.length*131+round(x*97)^round(z*89)),g=new THREE.Group,top=new THREE.Group;g.add(top);type=type||'plaza';
- const P0=proto(type,r,q.tower?9:floor(R()*2),q.extra),yaw=q.yaw??floor(R()*12)*PI/6,model=new THREE.Mesh(P0.near,CANDY);model.castShadow=model.receiveShadow=true;model.rotation.y=yaw;top.add(model);
- const i={key,x,z,x0:x,z0:z,r,g,top,model,type,pr:P0,yaw,cy:cos(yaw),sy:sin(yaw),stable:!!q.stable,off:0,bob:0,up:rnd(2.8,4.2)*(1-wn*.09),phase:rnd(0,9),tower:!!q.tower,egg:null,sq:0,sqv:0,rx:0,rz:0,stand:0,near:true};
- if(q.stable&&!q.tower){const e=new THREE.Mesh(rim(r),CANDY);e.receiveShadow=true;top.add(e)}
+ const P0=proto(type,q.tower?9:floor(R()*2),q.extra),ks=q.tower?1:r/R0,yaw=q.yaw??floor(R()*12)*PI/6,model=new THREE.Mesh(P0.near,CANDY);model.castShadow=model.receiveShadow=true;model.scale.set(ks,1,ks);model.rotation.y=yaw;top.add(model);
+ const i={key,x,z,x0:x,z0:z,r,g,top,model,type,pr:P0,ks,yaw,cy:cos(yaw),sy:sin(yaw),stable:!!q.stable,off:0,bob:0,up:rnd(2.8,4.2)*(1-wn*.09),phase:rnd(0,9),tower:!!q.tower,egg:null,sq:0,sqv:0,rx:0,rz:0,stand:0,near:true};
+ if(q.stable&&!q.tower){const e=new THREE.Mesh(rim(),CANDYF);e.scale.set(ks,1,ks);top.add(e)}
  if(q.egg)putEgg(i);
  if(wn==0&&T-t0<1&&z>-9&&abs(x)<5)i.phase=0; // oyunun başında yakındaki adalar tam süreyle başlar
  g.position.set(x,0,z);scene.add(g);isles.set(key,i);return i}
-const surf=(i,lx,lz)=>heightAt(i.pr,lx*i.cy-lz*i.sy,lx*i.sy+lz*i.cy);
+const surf=(i,lx,lz)=>heightAt(i.pr,(lx*i.cy-lz*i.sy)/i.ks,(lx*i.sy+lz*i.cy)/i.ks);
 // dünya koordinatında, ezilme ve yatma dahil, görünen yüzeyin yüksekliği
 function ground(i,x,z){const lx=x-i.x,lz=z-i.z,h=surf(i,lx,lz);return h<-1?-9:h*(1+i.sq)+i.off+i.bob+lx*sin(i.rz)-lz*sin(i.rx)}
 function press(i,k){if(!i.tower)i.sqv-=i.pr.soft*k}
@@ -146,23 +148,9 @@ function minimap(){if(!P||!tower)return;const W=mm.width,c=W/2,R=c-6,k=W/240,F=m
 
 
 // ---------- kule: dolan kasası, kremalı katları ----------
-let tower=null;const SOCK=[-.9,-.45,0,.45,.9].map(a=>[sin(a)*1.52,cos(a)*1.52-1.15]);
-function castle(g){const T0=new THREE.Group();T0.position.set(0,0,-1.15);g.add(T0);const A=(gm,m,x,y,z,q)=>{const e=add(T0,gm,m,x,y,z,q);e.userData.body=true;return e},y0=BASE;
- A(pill(1.32,.3,.1),MAT.waffle,0,y0,0);A(torus(1.2,.1),MAT.pink,0,y0+.3,0);
- const cols=[MAT.mac,MAT.mac4,MAT.mac3,MAT.mac2];let y=y0+.3;
- for(let j=0;j<4;j++){const r=1.02-j*.17,h=1.12;A(new THREE.CylinderGeometry(r*.94,r,h,32),cols[j],0,y+h/2,0);
-  // krema halkası ve damlaları
-  A(torus(r*.97,.12,10,32),MAT.cream,0,y+h,0);for(let k=0;k<11;k++){const a=k*.571+j,l=.1+.2*abs(sin(k*2.3+j));A(new THREE.CapsuleGeometry(.055,l,4,8),MAT.cream,cos(a)*r*.99,y+h-.08-l/2,sin(a)*r*.99)}
-  if(j&&j<4)for(const a of[PI/2,PI/2+2.1,PI/2-2.1]){const w=A(new THREE.CapsuleGeometry(.13,.2,4,12),MAT.syrup,cos(a)*r*.93,y+h*.45,sin(a)*r*.93);w.scale.z=.6;w.rotation.y=PI/2-a;const t=A(torus(.17,.035,8,18),MAT.cream,cos(a)*r*.98,y+h*.45,sin(a)*r*.98);t.rotation.set(PI/2,0,PI/2-a);t.scale.z=1.55}
-  y+=h}
- // kapı
- const d=A(new THREE.CapsuleGeometry(.3,.42,6,16),MAT.cocoa,0,y0+.62,.98);d.scale.z=.3;const f=A(torus(.34,.06,8,24),MAT.candy[1],0,y0+.72,1.03);f.rotation.x=PI/2;
- for(const s of[-1,1]){A(new THREE.CylinderGeometry(.1,.1,1.5,14),{f:(x,yy,z)=>sin(yy*11+atan2(z,x))>0?MAT.candy[5]:MAT.candy[0]},s*1.14,y0+.95,.42);A(ball,MAT.candy[1],s*1.14,y0+1.76,.42).scale.setScalar(.16)}
- A(new THREE.ConeGeometry(.72,1.35,28),MAT.waffle,0,y+.66,0);A(torus(.62,.1,10,28),MAT.pink,0,y+.05,0);A(ball,MAT.bean[0],0,y+1.38,0).scale.setScalar(.13);A(new THREE.CylinderGeometry(.035,.035,.9,8),MAT.candy[0],0,y+1.8,0);
- for(const[x,z]of SOCK){add(g,torus(.22,.07,10,20),MAT.candy[1],x,BASE+.08,z).userData.body=true}}
-const flagGeo=new THREE.PlaneGeometry(.95,.5,10,1).translate(.475,0,0),flag=new THREE.Mesh(flagGeo,new THREE.MeshStandardMaterial({color:'#ffd23f',side:THREE.DoubleSide,roughness:.6}));
+let tower=null;const flagGeo=new THREE.PlaneGeometry(.95,.5,10,1).translate(.475,0,0),flag=new THREE.Mesh(flagGeo,new THREE.MeshStandardMaterial({color:'#ffd23f',side:THREE.DoubleSide,roughness:.6}));
 const vault=SOCK.map(([x,z])=>{const e=makeEgg();e.position.set(x,BASE+.38,z);return e});
-function makeTower(x,z,yaw){const t=makeIsle('tower'+round(x)+','+round(z),x,z,2.5,'plaza',{stable:true,tower:true,extra:castle,yaw});t.model.add(flag,...vault);flag.position.set(0,7.05,-1.15);const b=new THREE.Mesh(beamGeo,towerBeam);b.scale.set(1.5,26,1.5);b.position.set(0,1,-1.15);t.model.add(b);showVault();return t}
+function makeTower(x,z,yaw){const t=makeIsle('tower'+round(x)+','+round(z),x,z,2.5,'plaza',{stable:true,tower:true,extra:castle,yaw});t.model.add(flag);if(!vault[0].parent)t.model.add(...vault);flag.position.set(0,7.05,-1.15);const b=new THREE.Mesh(beamGeo,towerBeam);b.scale.set(1.5,26,1.5);b.position.set(0,1,-1.15);t.model.add(b);showVault();return t}
 function showVault(){vault.forEach((e,k)=>e.visible=k<bank)}
 function newTower(a){leg={x:P.x,z:P.z};a??=camYaw;const x=P.x-sin(a)*34,z=P.z-cos(a)*34;for(const i of[...isles.values()])if(hypot(i.x-x,i.z-z)<4.3&&i!=P.on)drop(i);if(tower&&tower!=P.on)drop(tower);tower=makeTower(x,z,atan2(P.x-x,P.z-z));stream();connect()}
 // kuleye giden yol hiç kopmasın: ulaşılamıyorsa en dar boşluğa ada koy
@@ -171,7 +159,7 @@ function connect(){for(let n=0;n<12;n++){const all=[...isles.values()],seen=new 
  if(!best)return;const[a,b,d]=best,u=min(.5,3.7/d),x=lerp(a.x,b.x,d<7.4?.5:u),z=lerp(a.z,b.z,d<7.4?.5:u),w=WORLDS[wn];makeIsle('yol'+round(x*10)+','+round(z*10),x,z,1,w.set[abs(round(x*3+z*5))%w.set.length],{stable:true}).road=tower}}
 
 // ---------- karakter ----------
-const RUN=UI.RUN,cv=document.createElement('canvas');cv.width=384;cv.height=440;const cx=cv.getContext('2d'),ctex=new THREE.CanvasTexture(cv);ctex.colorSpace=THREE.SRGBColorSpace;
+const RUN=UI.RUN,cv=document.createElement('canvas');cv.width=384;cv.height=440;const cx=cv.getContext('2d'),ctex=new THREE.CanvasTexture(cv);ctex.colorSpace=THREE.SRGBColorSpace;ctex.generateMipmaps=false;ctex.minFilter=THREE.LinearFilter;
 const H=1.6,hero=new THREE.Sprite(new THREE.SpriteMaterial({map:ctex,transparent:true,alphaTest:.2,fog:false}));hero.center.set(.5,8/440);scene.add(hero);
 const UP=new THREE.Vector3(0,1,0),nrm=new THREE.Vector3();
 const shadow=new THREE.Mesh(foamGeo,new THREE.MeshBasicMaterial({map:canvasTex(64,64,g=>{const q=g.createRadialGradient(32,32,4,32,32,31);q.addColorStop(0,'#200818c0');q.addColorStop(.6,'#20081870');q.addColorStop(1,'#20081800');g.fillStyle=q;g.fillRect(0,0,64,64)}),transparent:true,depthWrite:false}));shadow.renderOrder=2;scene.add(shadow);
@@ -257,18 +245,19 @@ function update(dt){if(paused||mapFull&&mode=='play')return;T+=dt;tickWorld(T);t
   P.hop-=dt;if(m>.25&&floor(P.walk*2.7)!=floor((P.walk-dt*1.3)*2.7))press(i,.5);
   if(gy<.04)die();
   else{if(i.egg&&hypot(P.x-i.x,P.z-i.z)<.75){i.top.remove(i.egg);i.egg=null;P.eggs++;burst(16,i.x,P.y+.5,i.z,.15,['#ffe14a','#fff6c0','#ffb21f'],{s:.06,up:3});SFX.pop(true);SFX.coin();say('+1 golden egg',1);UI.earn(2);UI.task('egg');hud()}
-   if(i==tower&&!trans)deliver(i)}}
- P.sq*=Math.pow(.0004,dt);tickChain(dt);stream();
+   if(i.tower&&!trans)deliver(i)}}
+ P.sq*=Math.pow(.0004,dt);tickChain(dt);{const k=round(-P.z/ROW)*1000+round(P.x/COL);if(k!=lastCell){lastCell=k;stream()}}
  if((ventT-=dt)<0){ventT=rnd(2.5,5);const near=vents.map(v=>[v,abs(angle(atan2(-v[0],-v[2])-camYaw))]).filter(q=>q[1]<.5);if(near.length){const v=near[floor(Math.random()*near.length)][0];for(let k=0;k<16;k++)emit(camP.x+v[0],v[1],camP.z+v[2],rnd(-1.6,1.6),rnd(4,8),rnd(-1.6,1.6),rnd(1.2,2),rnd(.18,.4),splashCol,7);SFX.erupt(.35)}}
  if(!P.dead&&P.on&&!P.on.tower&&P.on.stand>LINGER&&sayT<=0)say('Jump! It is sinking!',.5);
  if(sayT>0&&(sayT-=dt)<=0)$('say').textContent=''}
-function deliver(i){spawn={x:i.x,z:i.z};const n=P.eggs;if(!n){if(sayT<=0)say('Bring golden eggs here!',1.5);return}
+// geride kalan kule de sayar: yumurtayı hangi kuleye getirirsen getir kasaya girer
+function deliver(i){if(vault[0].parent!=i.model)i.model.add(...vault);spawn={x:i.x,z:i.z};const n=P.eggs;if(!n){if(sayT<=0)say('Bring golden eggs here!',1.5);return}
  bank+=n;P.eggs=0;UI.earn(10*n);UI.task('bank',n);SFX.win();SFX.party();for(const[a,b]of SOCK.slice(0,min(5,bank))){const x=i.x+a*i.cy+b*i.sy,z=i.z-a*i.sy+b*i.cy;burst(7,x,.9,z,.1,['#ffe14a','#ff8cc8','#7be0ff'],{s:.06,up:4})}
  hud();
  if(bank>=GOAL){UI.earn(50);UI.task('world');for(let k=0;k<50;k++)emit(i.x+rnd(-2,2),rnd(3,6),i.z+rnd(-2,2),rnd(-1,1),rnd(0,2),rnd(-1,1),rnd(1.5,2.6),rnd(.05,.1),['#ffe14a','#ff5fa8','#7be0ff','#8ff0a0','#fff'][k%5],3)
   if(wn<WORLDS.length-1)startFalls(i)
   else{mode='end';UI.show('end');$('etx').textContent=`${falls} splash${falls==1?'':'es'} · ${clock(T-t0)}`}}
- else{say(`${bank}/${GOAL} banked, +${10*n} coins. Next tower!`,2);newTower()}}
+ else{say(`${bank}/${GOAL} banked, +${10*n} coins. Next tower!`,2);if(i==tower)newTower()}}
 const clock=s=>`${floor(s/60)}:${String(floor(s%60)).padStart(2,'0')}`;
 function tickIsles(dt){let fn=0;const tt=T-t0;
  for(const i of isles.values()){let[off,warn]=cycle(i,tt);const held=P&&i==P.on&&!i.tower&&mode=='play';i.stand=held?i.stand+dt:max(0,i.stand-dt*1.6);
@@ -304,7 +293,7 @@ function waterfall(dt){const r=trans,t=r.t+=dt,f=$('fall');
   if(T1>DROPT){r.swapped=true;r.t=0;setFalls(null);hills.position.y=0;$('fall').style.setProperty('--c',WORLDS[wn+1].sky[2]);enter(wn+1);P.air=true;P.at=.4;r.h=13;camY=12}}
  else{const u=min(1,t/ARRIVE);f.style.opacity=clamp(1-t/.55,0,1);r.h=13*(1-u*u);P.y=ground(P.on,P.x,P.z)+r.h;
   if(u>=1){trans=null;P.air=false;P.y=ground(P.on,P.x,P.z);P.sq=-.24;press(P.on,12);shake=.6;f.style.opacity=0;$('hud').classList.remove('ride');SFX.splash();SFX.land();SFX.party();burst(40,P.x,.1,P.z,1.5,splashCol,{v:3.4,up:6.5,l:1.1,s:.17});say(`World ${wn+1}: ${WORLDS[wn].name}`,2.6)}}}
-let sx_=0;
+let sx_=0,lastCell=null;
 function draw(dt=1/60){if(!P)return;
  if(mode=='play'){const d=angle(yawT-camYaw);camYaw+=d*damp(9,dt);sx_+=(clamp(d,-.5,.5)*.05-sx_)*damp(6,dt)}else sx_*=.9;
  const lead=P.air?.5:0;if(!P.dead&&!(trans&&trans.tau>0&&!trans.swapped)){const a=damp(5.6,dt);camP.x+=(P.x-sin(camYaw)*lead-camP.x)*a;camP.z+=(P.z-cos(camYaw)*lead-camP.z)*a;camY+=((trans?(trans.swapped?trans.h*.95:0):P.air?max(0,P.y-BASE)*.3:0)-camY)*damp(trans?9:5,dt)}
@@ -321,8 +310,8 @@ function draw(dt=1/60){if(!P)return;
  hero.material.rotation+=(lean-hero.material.rotation)*damp(12,dt);shadow.quaternion.setFromUnitVectors(UP,nrm);shadow.position.set(P.x,max(.13,sy+.04),P.z);const ss=.95*(1-clamp((P.y-sy)*.16,0,.5));shadow.scale.set(ss,1,ss*.8);
  // gölge kamerası tam piksele oturur: kenarlar titremez
  const q=18/1024,gx_=round(camP.x/q)*q,gz_=round(camP.z/q)*q;sun.position.set(gx_-5,10,gz_+2);sun.target.position.set(gx_,0,gz_-2);
- guides();if(mode=='play'&&((++mapN%4)==0||mapFull))minimap();
- for(const i of isles.values()){const d=(i.x-camP.x)**2+(i.z-camP.z)**2,near=d<110;if(near!==i.near){i.near=near;i.model.castShadow=near;if(!i.tower)i.model.geometry=near?i.pr.near:i.pr.far}}
+ guides();++mapN;if(mode=='play'&&(mapN%5==0||mapFull))minimap();R3.shadowMap.needsUpdate=(mapN&1)==0;
+ for(const i of isles.values()){const d=(i.x-camP.x)**2+(i.z-camP.z)**2,near=d<110;if(near!==i.near){i.near=near;i.model.castShadow=i.model.receiveShadow=near;i.model.geometry=near?i.pr.near:i.pr.far;i.model.material=near?CANDY:CANDYF}}
  looks();R3.render(scene,cam)}
 
 // ---------- giriş ----------
@@ -339,16 +328,16 @@ addEventListener('pointerdown',e=>{if(mode!='play'||paused||mapFull||e.target.cl
 addEventListener('keydown',e=>{if(mode!='play')return;if(e.repeat&&!keys[e.code])return;keys[e.code]=1;if(e.code=='Space'){e.preventDefault();if(!e.repeat){jump()}}if(e.code=='Escape'||e.code=='KeyP')pause(!paused)});addEventListener('keyup',e=>keys[e.code]=0);
 function pause(v){if(mode!='play'||trans)return;paused=v;letGo();if(v)mapOpen(false);$('pause').hidden=!v}
 document.addEventListener('visibilitychange',()=>document.hidden&&pause(true));
-function play(){SFX.start();SFX.ambient(.45);mode='play';lastKey='';UI.show('play');reset();say('Grab eggs. Take them to the tower!',3)}
+async function play(){if(!booted)await models;SFX.start();SFX.ambient(.45);mode='play';lastKey='';UI.show('play');reset();say('Grab eggs. Take them to the tower!',3)}
 UI.init({play,stop(){if(trans)reset();mode='start';paused=false;$('fall').style.opacity=0;letGo();mapOpen(false)},pause,restart(){play()},note:s=>say(s,2.4)});
-applyWorld(0,hemi,sun,scene);reset();
 let last=performance.now(),fsum=0,fn=0;
-// yavaş cihazda kaliteyi kademeli düşür: önce çözünürlük, sonra gölge
-function adapt(s){if(mode!='play'||trans||s>.5)return;fsum+=s;if(++fn<45)return;const avg=fsum/fn;fsum=fn=0;if(avg<.025)return;
- if(pr>.85){pr=max(.85,pr-.25);R3.setPixelRatio(pr);size()}else if(sun.castShadow){sun.castShadow=false}}
-// ada modellerini menüde, boşta azar azar hazırla (oyun içinde takılma olmasın)
-{const q=[];for(const w of WORLDS)for(const n of new Set(w.set))for(const r of[1,1.15,1.3])for(const v of[0,1])q.push([n,r,v]);(function warm(){const e=q.shift();if(!e)return;proto(...e);setTimeout(warm,24)})()}
+// yavaş cihazda çözünürlük küçük adımlarla iner; gölge ve dokulara dokunulmaz
+function adapt(s){if(mode!='play'||paused||s>.3)return;fsum+=s;if(++fn<30)return;const avg=fsum/fn;fsum=fn=0;if(avg>.0215&&qual>.62){qual*=avg>.034?.82:.91;size()}}
+// açılışta: modeller gelince sahne kurulur, bütün gölgelendiriciler ve modeller menüdeyken ekran kartına yollanır
+let booted=false;models.then(()=>{reset();booted=true;flLoaded.then(()=>bakeSky(R3));const was=fallsG.visible;fallsG.visible=true;R3.compile(scene,cam);fallsG.visible=was;
+ const q=[['plaza',9]];for(const w of WORLDS)for(const n of w.set)for(const v of[0,1])if(!q.some(e=>e[0]==n&&e[1]==v))q.push([n,v]);const a=new THREE.Mesh(undefined,CANDY),b=new THREE.Mesh(undefined,CANDYF),g=new THREE.Group();a.frustumCulled=b.frustumCulled=false;g.add(a,b);g.position.y=-60;
+ (function warm(){const e=q.shift();if(!e){scene.remove(g);return}const p=e[0]=='plaza'?proto('plaza',9,castle):proto(...e);a.geometry=p.near;b.geometry=p.far;if(!g.parent)scene.add(g);setTimeout(warm,40)})()});
 (function loop(now){requestAnimationFrame(loop);if(window.__freeze)return;const raw=(now-last)/1000,dt=min(.05,max(0,raw));last=now;update(dt);draw(dt);adapt(raw)})(last);
-if(!/playablecloud\.com$/.test(location.hostname))window.__g={play,ground,mapOpen,pause,ready,die,land,get tw(){return tower&&[tower.x,tower.z]},get world(){return wn},get trans(){return !!trans},full(n=5){P.eggs=n;const t=tower;P.on=t;P.air=false;[P.x,P.z]=landAt(t);P.y=ground(t,P.x,P.z);hud()},setWorld,enter,tapped,info(){return{calls:R3.info.render.calls,tris:R3.info.render.triangles}},snap(){camYaw=yawT;camP.set(P.x,0,P.z)},xy(i){const v=new THREE.Vector3(i.x,BASE+.25,i.z).project(cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},off:i=>offAngle(i),face(dx,dz){camYaw=yawT=atan2(-dx,-dz)},get yaw(){return yawT},timeLeft,reachable:i=>reachable(i),
- lab(list){for(const i of[...isles.values()])drop(i);tower=null;list.forEach((n,k)=>makeIsle('lab'+k,(k%4-1.5)*3,-floor(k/4)*3.2,1.3,n,{stable:true,yaw:.4}));P.on=isles.get('lab0');P.air=false},bake(){const t=performance.now();let n=0;for(const k of NAMES)for(const v of[3,4]){proto(k,1.09,v);n++}return Math.round((performance.now()-t)/n)+' ms/model'},tris(){return NAMES.map(n=>{const p=proto(n,1.18,0);return n+':'+Math.round(p.near.attributes.position.count/3)+'/'+Math.round(p.far.drawRange.count/3)}).join(' ')},
+if(!/playablecloud\.com$/.test(location.hostname))window.__g={play,parts3:{lava,sky,hills,foams,isles,embers,R3,scene},ground,mapOpen,pause,ready,die,land,get tw(){return tower&&[tower.x,tower.z]},get world(){return wn},get trans(){return !!trans},full(n=5){P.eggs=n;const t=tower;P.on=t;P.air=false;[P.x,P.z]=landAt(t);P.y=ground(t,P.x,P.z);hud()},setWorld,enter,tapped,info(){return{calls:R3.info.render.calls,tris:R3.info.render.triangles}},snap(){camYaw=yawT;camP.set(P.x,0,P.z)},xy(i){const v=new THREE.Vector3(i.x,BASE+.25,i.z).project(cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},off:i=>offAngle(i),face(dx,dz){camYaw=yawT=atan2(-dx,-dz)},get yaw(){return yawT},timeLeft,reachable:i=>reachable(i),
+ lab(list){for(const i of[...isles.values()])drop(i);tower=null;list.forEach((n,k)=>makeIsle('lab'+k,(k%4-1.5)*3,-floor(k/4)*3.2,1.3,n,{stable:true,yaw:.4}));P.on=isles.get('lab0');P.air=false},
  get P(){return P},get isles(){return[...isles.values()]},get tower(){return tower},get bank(){return bank},get falls(){return falls},get mode(){return mode},stick,jump,aimed,tick:(d=1/60)=>update(d),draw,cycle,get T(){return T-t0}};

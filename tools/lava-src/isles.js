@@ -13,29 +13,28 @@ export const ready=(async()=>{const img=n=>new Promise((ok,no)=>{const i=new Ima
  const c=document.createElement('canvas');c.width=c.height=LN;const g=c.getContext('2d',{willReadFrequently:true});
  for(const[suf,key,srgb]of[['','tA',true],['_n','tN',false]]){const all=new Uint8Array(LN*LN*4*LAYERS.length);
   for(let k=0;k<LAYERS.length;k++){const i=await img(LAYERS[k]+suf);g.clearRect(0,0,LN,LN);g.drawImage(i,0,0,LN,LN);all.set(g.getImageData(0,0,LN,LN).data,k*LN*LN*4)}
-  const t=new THREE.DataArrayTexture(all,LN,LN,LAYERS.length);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;U[key].value=t}})().catch(()=>{});
-export function candyMat(env,far){const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,envMap:env,envMapIntensity:1,fog:!far});
- m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);if(far)sh.uniforms.uFog=far;
+  const t=new THREE.DataArrayTexture(all,LN,LN,LAYERS.length);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;U[key].value=t}})().catch(()=>{});
+// kind: 'near' yakın ada, 'mid' uzaktaki ada (ince ayrıntı okunmaz), 'hill' ufuktaki tepeler
+export function candyMat(kind,fogC){const hill=kind=='hill',near=kind=='near',m=new THREE.MeshLambertMaterial({vertexColors:true,fog:!hill});
+ m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);if(hill)sh.uniforms.uFog=fogC;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aK;attribute float aO;varying vec4 vK;varying float vO;varying vec2 vU;varying vec3 vW;')
    .replace('#include <begin_vertex>','#include <begin_vertex>\nvK=vec4(floor(aK.x*255./16.),aK.y,aK.z*2.008,aK.w);vO=aO;vU=uv;vW=(modelMatrix*vec4(transformed,1.)).xyz;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-   uniform sampler2DArray tA,tN;uniform vec3 uLava,uDeep,uRim;uniform float uT,uCoat;${far?'uniform vec3 uFog;':''}varying vec4 vK;varying float vO;varying vec2 vU;varying vec3 vW;
+   uniform sampler2DArray tA,tN;uniform vec3 uLava,uDeep,uRim;uniform float uT,uCoat;${hill?'uniform vec3 uFog;':''}varying vec4 vK;varying float vO;varying vec2 vU;varying vec3 vW;
    mat3 frameOf(vec3 e,vec3 n,vec2 uv){vec3 q0=dFdx(e),q1=dFdy(e);vec2 s0=dFdx(uv),s1=dFdy(uv);vec3 a=cross(q1,n),b=cross(n,q0);vec3 T=a*s0.x+b*s1.x,B=a*s0.y+b*s1.y;float d=max(dot(T,T),dot(B,B));float k=d==0.?0.:inversesqrt(d);return mat3(T*k,B*k,n);}`)
-   .replace('#include <map_fragment>',`vec3 tc=texture(tA,vec3(vU,vK.x)).rgb;vec3 td=texture(tA,vec3(vU*3.7+.3,vK.x)).rgb;float avg=max(.05,dot(tc,vec3(.333)));diffuseColor.rgb*=tc*mix(1.,clamp(dot(td,vec3(.333))/avg,.55,1.5),.38);`)
-   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.86,.2,vK.y);')
-   .replace('#include <normal_fragment_maps>',`vec3 baseN=normal;{vec3 a=texture(tN,vec3(vU,vK.x)).xyz*2.-1.,b=texture(tN,vec3(vU*3.7+.3,vK.x)).xyz*2.-1.;vec3 q=vec3((a.xy+b.xy*.55)*vK.z,1.);normal=normalize(frameOf(-vViewPosition,normal,vU)*normalize(q));}`)
-   .replace('#include <lights_fragment_maps>','vec3 irr0=irradiance;\n#include <lights_fragment_maps>\nirradiance=irr0;radiance*=vK.y*.42;')
-   .replace('#include <opaque_fragment>',`vec3 nW=inverseTransformDirection(normal,viewMatrix);float nv=saturate(dot(normalize(vViewPosition),normal));
-   // şeker parlaklığı: pürüzsüz üst katmanın net ışığı
-   {vec3 L=directionalLights[0].direction,hv=normalize(L+normalize(vViewPosition));float s=saturate(dot(normalize(mix(baseN,normal,.35)),hv));outgoingLight+=vec3(1.,.97,.92)*(pow(s,180.)*.95+pow(s,26.)*.12)*vK.y*smoothstep(.2,.7,vO)*${far?'.12':'1.'};}
-   // kuytu yerler sıcak ve koyu, hamurun içinden hafif ışık geçer
-   outgoingLight*=mix(vec3(.34,.2,.24),vec3(1.),vO);outgoingLight+=diffuseColor.rgb*vK.w*(.1+.25*pow(1.-nv,2.));
+   .replace('#include <map_fragment>',`float lay=floor(vK.x+.5);vec3 tc=texture(tA,vec3(vU,lay)).rgb;${near?`float fine=smoothstep(15.,10.,length(vViewPosition));if(fine>0.){vec3 td=texture(tA,vec3(vU*3.7+.3,lay)).rgb;tc*=mix(1.,clamp(dot(td,vec3(.333))/max(.05,dot(tc,vec3(.333))),.55,1.5),.38*fine);}`:''}diffuseColor.rgb*=tc;`)
+   .replace('#include <normal_fragment_maps>',`vec3 baseN=normal;{vec2 a=texture(tN,vec3(vU,lay)).xy*2.-1.;${near?'if(fine>0.)a+=(texture(tN,vec3(vU*3.7+.3,lay)).xy*2.-1.)*.55*fine;':''}normal=normalize(frameOf(-vViewPosition,normal,vU)*normalize(vec3(a*vK.z,1.)));}`)
+   .replace('#include <opaque_fragment>',`vec3 nW=inverseTransformDirection(normal,viewMatrix),eV=normalize(vViewPosition);float nv=saturate(dot(eV,normal));
+   // şeker parlaklığı: net ışık, geniş parıltı ve gökyüzünün hafif yansıması
+   {vec3 L=directionalLights[0].direction,hv=normalize(L+eV);float s=saturate(dot(normalize(mix(baseN,normal,.35)),hv)),s2=saturate(dot(normal,hv));outgoingLight+=vec3(1.,.97,.92)*(pow(s,180.)*.95+pow(s,26.)*.12+pow(s2,42.)*.3)*vK.y*smoothstep(.2,.7,vO)*${hill?'.12':'1.'};
+    float up=nW.y*.5+.5;outgoingLight+=mix(uLava*.06,uRim*.11+.03,up)*vK.y*(.35+.65*pow(1.-nv,3.))*vO;}
+   outgoingLight*=mix(vec3(.34,.2,.24),vec3(1.),vO);outgoingLight+=diffuseColor.rgb*vK.w*(.1+.25*(1.-nv)*(1.-nv));
    outgoingLight+=uRim*diffuseColor.rgb*pow(1.-nv,3.)*(.25+.5*vK.y)*vO;
-   ${far?'outgoingLight=mix(uFog,outgoingLight,.36+.42*smoothstep(-.5,6.,vW.y));':`// lav ışığı alttan vurur, tabana yapışan sıvı dalgayla çıkar iner
-   outgoingLight+=uLava*(diffuseColor.rgb*.8+.1)*saturate(.55-.55*nW.y)*exp(-abs(vW.y)*3.)*1.5;
-   {float ln=.1+.03*sin(vW.x*8.+vW.z*3.)+.03*sin(vW.z*9.-uT*1.3);float k=smoothstep(ln+.03,ln-.01,vW.y)*smoothstep(-1.1,-.5,vW.y)*uCoat;vec3 c=mix(uDeep,uLava,.45+.4*saturate(nW.y+.4));c+=vec3(.9)*pow(saturate(1.-abs(vW.y-ln+.02)*26.),3.)*.35;outgoingLight=mix(outgoingLight,c,k);}`}
+   ${hill?'outgoingLight=mix(uFog,outgoingLight,.36+.42*smoothstep(-.5,6.,vW.y));':`// lav ışığı alttan vurur, tabana yapışan sıvı dalgayla çıkar iner
+   if(vW.y<1.6){outgoingLight+=uLava*(diffuseColor.rgb*.8+.1)*saturate(.55-.55*nW.y)*exp(-abs(vW.y)*3.)*1.5;
+   if(vW.y<.22){float ln=.1+.03*sin(vW.x*8.+vW.z*3.)+.03*sin(vW.z*9.-uT*1.3);float k=smoothstep(ln+.03,ln-.01,vW.y)*smoothstep(-1.1,-.5,vW.y)*uCoat;vec3 c=mix(uDeep,uLava,.45+.4*saturate(nW.y+.4));c+=vec3(.9)*pow(saturate(1.-abs(vW.y-ln+.02)*26.),3.)*.35;outgoingLight=mix(outgoingLight,c,k);}}`}
    #include <opaque_fragment>`)};
- m.customProgramCacheKey=()=>far?'candyfar':'candy';return m}
+ m.customProgramCacheKey=()=>'candy'+kind;return m}
 // malzeme tarifi: [katman, renk, parlaklık, kabartma, iç ışık]
 const S=(l,c='#ffffff',g=0,n=1,t=0)=>({l:LAYERS.indexOf(l),c:new THREE.Color(c),g,n,t});
 export const MAT={
@@ -78,8 +77,8 @@ export const pill=(r,h,b,dome=0)=>G(`p${r.toFixed(3)},${h.toFixed(3)},${b},${dom
 export function add(g,gm,m,x=0,y=0,z=0,o){const q=new THREE.Mesh(gm,dummy);q.userData.spec=m;q.position.set(x,y,z);if(o?.flat)q.userData.noH=true;g.add(q);return q}
 export const torus=(R,t,ws=8,ts=36)=>G(`t${R.toFixed(3)},${t.toFixed(3)},${ws},${ts}`,()=>new THREE.TorusGeometry(R,t,ws,ts).rotateX(-PI/2));
 export const ball=G('ball',()=>new THREE.SphereGeometry(1,16,12));
-const bead=G('bead',()=>new THREE.SphereGeometry(1,8,6));
-const sprinkle=G('spr',()=>new THREE.CapsuleGeometry(.022,.1,2,6).rotateZ(PI/2));
+const bead=G('bead',()=>new THREE.SphereGeometry(1,7,5));
+const sprinkle=G('spr',()=>new THREE.CapsuleGeometry(.022,.1,1,5).rotateZ(PI/2));
 // üstü krema kaplı halka: borunun üst yarısı, alt kenarı damlalı
 function icing(R,t,seed){const Rn=seeded(seed),ph=Rn()*7,g=new THREE.TorusGeometry(R,t,16,52),p=g.attributes.position,v=new THREE.Vector3(),c=new THREE.Vector3();
  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const a=atan2(v.y,v.x);c.set(cos(a)*R,sin(a)*R,0);const d=v.clone().sub(c),rad=(d.x*cos(a)+d.y*sin(a))/t,up=d.z/t;
@@ -142,13 +141,21 @@ function bake(group,r){const E=r*1.08,h=new Float32Array(N*N).fill(-9),cell=2*E/
  return{h,E,cell}}
 export function heightAt(pr,lx,lz){const{h,E,cell}=pr.map,fx=(lx+E)/cell,fz=(lz+E)/cell,i=floor(fx),j=floor(fz);if(i<0||j<0||i>=N-1||j>=N-1)return-9;
  const a=h[j*N+i],b=h[j*N+i+1],c=h[(j+1)*N+i],d=h[(j+1)*N+i+1];if(a<-1||b<-1||c<-1||d<-1)return max(a,b,c,d);const u=fx-i,v=fz-j;return(a*(1-u)+b*u)*(1-v)+(c*(1-u)+d*u)*v}
-const protos={};
-export function proto(type,r,v,extra){const k=type+r+','+v;if(protos[k])return protos[k];const g=new THREE.Group(),R=seeded(v*971+round(r*100)+type.length*37);
- // gövde: yuvarlak kenarlı bisküvi tabla + lavın altına uzanan sütun
+// Modeller önceden hazırlanır (bake.py -> a/isles.bin): sıkıştırılmış, sadeleştirilmiş, oyun sırasında hesap yok
+const PRE={},protos={};export const R0=1.18;
+export const models=fetch('a/isles.bin').then(async r=>{if(!r.ok)throw 0;const b=await r.arrayBuffer(),u=new Uint8Array(b);return u[0]==31&&u[1]==139?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b}).then(b=>{const n=new DataView(b).getUint32(0,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o0=4+n+(4-n%4)%4;
+ const geo=q=>{let o=o0+q.o;const n=q.v,a=new THREE.BufferGeometry(),take=(T,k)=>{const r=new T(b.slice(o,o+k*T.BYTES_PER_ELEMENT));o+=k*T.BYTES_PER_ELEMENT;return r};
+  const p=take(Int16Array,n*3),uv=take(Int16Array,n*2),ix=take(Uint16Array,q.i),no=take(Int8Array,n*4),c=take(Uint8Array,n),P=new Float32Array(n*3),W=new Float32Array(n*2),C=new Uint8Array(n*4),K=new Uint8Array(n*4),O=new Uint8Array(n),k=q.e/32767;
+  for(let i=0;i<n*3;i++)P[i]=p[i]*k;for(let i=0;i<n*2;i++)W[i]=uv[i]*k*q.s;
+  for(let i=0;i<n;i++){const z=J.pal[c[i]];for(let j=0;j<4;j++){C[i*4+j]=z[j];K[i*4+j]=z[4+j]}O[i]=no[i*4+3]*2;no[i*4+3]=0}
+  const at=(k,A,s,nn)=>a.setAttribute(k,new THREE.BufferAttribute(A,s,nn));at('position',P,3);at('normal',no,4,true);at('uv',W,2);at('color',C,4,true);at('aK',K,4,true);at('aO',O,1,true);a.setIndex(new THREE.BufferAttribute(ix,1));a.computeBoundingSphere();return a};
+ for(const k in J.m){const q=J.m[k],e=PRE[k]={near:geo(q.near),far:q.far?geo(q.far):null};if(q.h!=null){const u=new Uint16Array(b.slice(o0+q.h,o0+q.h+N*N*2)),h=new Float32Array(N*N);for(let i=0;i<h.length;i++)h[i]=u[i]?u[i]/8000-1:-9;e.map={h,E:q.E,cell:2*q.E/(N-1)};e.soft=q.soft}}return PRE}).catch(()=>PRE);
+export const pre=k=>PRE[k];
+export function buildProto(type,r,v,extra){const g=new THREE.Group(),R=seeded(v*971+round(r*100)+type.length*37);
  const body=add(g,G('stem'+r,()=>new THREE.CylinderGeometry(r*.99,r*.7,1.8,40,1,true)),MAT.biscuit,0,BASE-1.04,0);body.userData.body=true;
  const deck=add(g,pill(r*1.04,.22,.09),MAT.biscuitTop,0,BASE-.22,0);deck.userData.body=true;
  add(g,torus(r*1.03,.065,10,56),type=='plaza'?MAT.rimStable:MAT.choc,0,BASE-.1,0).userData.body=true;
- TYPES[type].build(g,r,R);extra?.(g,r);g.updateMatrixWorld(true);const map=bake(g,r);return protos[k]={...merge(g,map),map,soft:TYPES[type].soft}}
-
-// batmayan adanın açık renk kenarı
-const rims={};export function rim(r){if(!rims[r]){const g=new THREE.Group();add(g,torus(r*1.03,.078,10,48),MAT.rimStable,0,BASE-.1,0);rims[r]=merge(g,null).near}return rims[r]}
+ TYPES[type].build(g,r,R);extra?.(g,r);g.updateMatrixWorld(true);const map=bake(g,r);return{...merge(g,map),map,soft:TYPES[type].soft}}
+export function proto(type,v,extra){const k=type+v;return protos[k]||(protos[k]=PRE[k]||buildProto(type,type=='plaza'?2.5:R0,v,extra))}
+export function buildRim(){const g=new THREE.Group();add(g,torus(R0*1.03,.078,10,48),MAT.rimStable,0,BASE-.1,0);return merge(g,null)}
+let rimG;export const rim=()=>rimG||(rimG=(PRE.rim||buildRim()).near);

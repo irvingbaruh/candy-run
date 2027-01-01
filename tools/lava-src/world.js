@@ -1,6 +1,6 @@
 // Dünyalar: gökyüzü, lav, ufuktaki tatlı tepeler, aylar
 import * as THREE from 'three';
-import {MAT,U,add,merge,pill,torus,ball,candyMat} from './isles.js';
+import {MAT,U,add,merge,pill,torus,ball,candyMat,pre} from './isles.js';
 const {sin,cos,PI,abs,min,max,hypot,sqrt,floor}=Math;
 export const seeded=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // set: o dünyada çıkan ada türleri
@@ -17,43 +17,51 @@ export const WORLDS=[
   set:['lolly','marsh','cookie','oreo','beans','swirl','flan','macaron']}];
 
 export function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
-const fl=new THREE.TextureLoader().load('a/t_lava.webp',x=>{x.wrapS=x.wrapT=THREE.RepeatWrapping;x.anisotropy=8;x.needsUpdate=true});fl.wrapS=fl.wrapT=THREE.RepeatWrapping;
+let flReady;export const flLoaded=new Promise(ok=>flReady=ok);
+const fl=new THREE.TextureLoader().load('a/t_lava.webp',x=>{x.wrapS=x.wrapT=THREE.RepeatWrapping;x.anisotropy=4;x.needsUpdate=true;flReady()});fl.wrapS=fl.wrapT=THREE.RepeatWrapping;
+const fn=new THREE.TextureLoader().load('a/t_lavan.webp');fn.wrapS=fn.wrapT=THREE.RepeatWrapping;fn.anisotropy=4;
 const V=()=>({value:new THREE.Vector3()});
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 export const HORIZON=new THREE.Color('#ffd29c');
 
 // ---------- gökyüzü kubbesi: renk geçişi, pamuk şeker bulutlar, güneş parıltısı, yıldızlar ----------
-const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthTest:false,uniforms:{a:V(),b:V(),c:V(),cl:V(),nx:V(),nk:{value:0},st:{value:0},t:{value:0},tx:{value:fl}},
- vertexShader:`varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`uniform vec3 a,b,c,cl,nx;uniform float st,t,nk;uniform sampler2D tx;varying vec3 d;
+// Bulutlar pahalı olduğu için her dünyanın göğü bir kez büyük bir dokuya çizilir, kubbe yalnız o dokuyu okur.
+const SKYV=`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy*2.,0.,1.);}`,skyBake=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{a:V(),b:V(),c:V(),cl:V(),st:{value:0},tx:{value:fl}},vertexShader:SKYV,
+ fragmentShader:`uniform vec3 a,b,c,cl;uniform float st;uniform sampler2D tx;varying vec2 v;
  float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
- void main(){vec3 n=normalize(d);float y=max(n.y,0.);vec3 k=mix(c,b,smoothstep(.01,.13,y));k=mix(k,a,smoothstep(.1,.42,y));
- float az=atan(n.x,-n.z);
- // pamuk şeker bulutlar: altı pembe gölgeli, üstü aydınlık iki kat
- for(int i=0;i<2;i++){float f=float(i);vec2 u=vec2(az*(.95-.3*f)+t*(.0035+.003*f)+f*.37,y*(1.5-.3*f)+f*.21);float q=texture2D(tx,u).r*.62+texture2D(tx,u*2.6+.1).g*.26+texture2D(tx,u*6.+.4).b*.12;
+ void main(){float y=v.y*.5;vec3 k=mix(c,b,smoothstep(.01,.13,y));k=mix(k,a,smoothstep(.1,.42,y));
+ // pamuk şeker bulutlar: altı pembe gölgeli, üstü aydınlık iki kat (çevrede dikişsiz döner)
+ for(int i=0;i<2;i++){float f=float(i);vec2 u=vec2(v.x*(6.-2.*f)+f*.37,y*(1.5-.3*f)+f*.21);float q=texture2D(tx,u).r*.62+texture2D(tx,u*vec2(3.,2.6)+.1).g*.26+texture2D(tx,u*6.+.4).b*.12;
   float q2=texture2D(tx,u+vec2(0.,.03)).r;float band=smoothstep(.015,.06,y)*smoothstep(.34,.14,y);float m=smoothstep(.5,.58,q)*band;
   k=mix(k,mix(mix(c,cl,.45),cl,smoothstep(-.03,.06,q-q2+.02)),m*(.8-.25*f));}
- if(st>0.){vec2 g=vec2(az*34.,n.y*60.);vec2 id=floor(g);float r=h(id);vec2 o=fract(g)-.5-(vec2(h(id+3.),h(id+9.))-.5)*.6;float s=smoothstep(.13*r,0.,length(o*vec2(1.,.9)))*step(.62,r);k+=vec3(1.,.95,.85)*s*(.6+.4*sin(t*2.+r*40.))*smoothstep(.04,.12,y);}
- k=mix(k,nx,nk*smoothstep(.0,-.3,n.y));gl_FragColor=vec4(k,1.);}`});
-export const sky=new THREE.Mesh(new THREE.SphereGeometry(120,48,24),skyMat);sky.renderOrder=-10;sky.frustumCulled=false;
+ if(st>0.){vec2 g=vec2(v.x*214.,y*60.);vec2 id=floor(g);float r=h(id);vec2 o=fract(g)-.5-(vec2(h(id+3.),h(id+9.))-.5)*.6;float s=smoothstep(.13*r,0.,length(o*vec2(1.,.9)))*step(.62,r);k+=vec3(1.,.95,.85)*s*smoothstep(.04,.12,y);}
+ gl_FragColor=vec4(k,1.);}`});
+const skyRT=new THREE.WebGLRenderTarget(4096,512,{depthBuffer:false,generateMipmaps:false});skyRT.texture.wrapS=THREE.RepeatWrapping;
+const skyQuad=new THREE.Mesh(new THREE.PlaneGeometry(1,1),skyBake);skyQuad.frustumCulled=false;const skyScene=new THREE.Scene().add(skyQuad),skyCam=new THREE.Camera();
+export function bakeSky(R){const o=R.getRenderTarget(),u=R.shadowMap.needsUpdate;R.setRenderTarget(skyRT);R.render(skyScene,skyCam);R.setRenderTarget(o);R.shadowMap.needsUpdate=u}
+const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{s:{value:skyRT.texture},nx:V(),nk:{value:0},t:{value:0}},
+ vertexShader:`varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}`,
+ fragmentShader:`uniform vec3 nx;uniform float t,nk;uniform sampler2D s;varying vec3 d;
+ void main(){vec3 n=normalize(d);vec2 u=vec2(atan(n.x,-n.z)*.1591549+t*.0006,clamp(n.y*2.,.002,.998));vec2 g=dFdy(u),e=dFdx(u);gl_FragColor=vec4(mix(textureGrad(s,u,e,g).rgb,nx,nk*smoothstep(.0,-.3,n.y)),1.);}`});
+export const sky=new THREE.Mesh(new THREE.SphereGeometry(120,48,24),skyMat);sky.renderOrder=4; // en son: adaların arkası boyanmaz
+sky.frustumCulled=false;
 
 // ---------- lav ----------
 export const wave=(x,z,t)=>.05*sin(x*1.3+t*1.6)+.04*sin(z*1.1-t*2);
-const lavaMat=new THREE.ShaderMaterial({uniforms:{dir:{value:new THREE.Vector2(0,-1)},org:{value:new THREE.Vector2()},lip:{value:999},off:{value:new THREE.Vector2()},t:{value:0},fogC:V(),c1:V(),c2:V(),c3:V(),sp:V(),skyC:V(),nextC:V(),tx:{value:fl}},
+const lavaMat=new THREE.ShaderMaterial({uniforms:{dir:{value:new THREE.Vector2(0,-1)},org:{value:new THREE.Vector2()},lip:{value:999},off:{value:new THREE.Vector2()},t:{value:0},fogC:V(),c1:V(),c2:V(),c3:V(),sp:V(),skyC:V(),nextC:V(),tx:{value:fl},tn:{value:fn}},
  vertexShader:`uniform float t,lip;uniform vec2 dir,org;varying vec3 w;varying float d,ba;varying vec2 fl;void main(){vec4 p=modelMatrix*vec4(position,1.);p.y+=.05*sin(p.x*1.3+t*1.6)+.04*sin(p.z*1.1-t*2.);fl=p.xz;ba=0.;
   float e=dot(p.xz-org,dir)-lip;if(e>0.){float a=min(e/4.,1.5708);ba=a/1.5708;p.xz+=dir*(4.*sin(a)-e);p.y-=4.*(1.-cos(a))+max(0.,e-6.283);}
   w=p.xyz;vec4 v=viewMatrix*p;d=-v.z;gl_Position=projectionMatrix*v;}`,
- fragmentShader:`uniform float t;uniform vec3 fogC,c1,c2,c3,sp,skyC,nextC;uniform sampler2D tx;varying vec3 w;varying float d,ba;varying vec2 fl;uniform vec2 dir,off;
+ fragmentShader:`uniform float t;uniform vec3 fogC,c1,c2,c3,sp,skyC,nextC;uniform sampler2D tx,tn;varying vec3 w;varying float d,ba;varying vec2 fl;uniform vec2 dir,off;
  float hs(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
- float H(vec2 p){return texture2D(tx,p).r*.88+texture2D(tx,p*2.2+vec2(-t*.009,t*.006)).g*.12;}
  void main(){vec2 W=fl-off;vec2 uv=W*.034;vec2 q=texture2D(tx,uv*.8+vec2(t*.007,-t*.005)).gb-.5;vec2 p=uv+q*.11+vec2(0,t*.009);
- float h=H(p),hx=H(p+vec2(.008,0)),hz=H(p+vec2(0,.008));float lod=smoothstep(34.,8.,d);
- vec3 n=normalize(vec3((h-hx)*7.*(.35+.65*lod),1.,(h-hz)*7.*(.35+.65*lod)));
+ vec3 A=texture2D(tn,p).rgb,B=texture2D(tn,p*2.2+vec2(-t*.009,t*.006)).rgb;float h=A.r*.88+B.r*.12;vec2 gr=((A.gb-.5)*.88+(B.gb-.5)*.22)*.25;float lod=smoothstep(34.,8.,d);
+ vec3 n=normalize(vec3(gr.x*7.*(.35+.65*lod),1.,gr.y*7.*(.35+.65*lod)));
  vec3 c=mix(c1,c2,smoothstep(.32,.6,h));c=mix(c,c3,smoothstep(.62,.8,h));
  // katmanların arasındaki kalın dudak: koyu çizgi, hemen üstünde ışık
  c*=1.-.22*(1.-smoothstep(.0,.09,abs(h-.46)));c+=c3*.1*(1.-smoothstep(.0,.05,abs(h-.52)))*lod;
  // ince akış çizgileri
- float f=texture2D(tx,p*3.1+q*.6).b;c*=.97+.06*smoothstep(.35,.65,f);
+
  vec2 id=floor(W/1.9);float r=hs(id);float ring=0.;
  if(r>.45&&d<30.&&ba<.05){vec2 ce=(id+.5+(vec2(hs(id+3.1),hs(id+7.7))-.5)*.55)*1.9;float ph=fract(t*(.16+r*.12)+r*9.);float rad=.1+.38*ph*(.5+r*.5);vec2 o=(W-ce)/rad;float l=length(o);
   if(ph<.86){if(l<1.){n=normalize(vec3(o.x*.9,sqrt(1.-l*l)+.25,o.y*.9));c=mix(c2,c3,.2+.65*(1.-l))+vec3(.9)*smoothstep(.28,.05,length(o-vec2(-.3,-.34)));}c*=1.-.45*smoothstep(.25,0.,abs(l-1.08));}
@@ -67,20 +75,21 @@ const lavaMat=new THREE.ShaderMaterial({uniforms:{dir:{value:new THREE.Vector2(0
  // ıslak yüzey: gökyüzü yansıması kenara doğru artar
  float fr=pow(1.-max(dot(n,V),0.),3.);c=mix(c,skyC,fr*.2)+sp*smoothstep(.68,.9,h)*.5;
  c+=(c3*.5+.35)*smoothstep(.0,.25,ba)*smoothstep(.75,.25,ba)*.55;c=mix(c,nextC,smoothstep(-8.,-40.,w.y));gl_FragColor=vec4(mix(c,fogC,smoothstep(20.,64.,d)*(1.-.6*ba)),1.);}`});
-export const lava=new THREE.Mesh(new THREE.PlaneGeometry(190,190,128,128).rotateX(-PI/2),lavaMat);lava.frustumCulled=false;
+export const lava=new THREE.Mesh(new THREE.PlaneGeometry(190,190,128,128).rotateX(-PI/2),lavaMat);lava.frustumCulled=false;lava.renderOrder=3;
 
 // ---------- ufuktaki tepeler: her dünyada başka bir tatlı ----------
-const farMat=candyMat(null,{value:HORIZON});export const hills=new THREE.Group();export const vents=[];
+const farMat=candyMat('hill',{value:HORIZON});export const hills=new THREE.Group();export const vents=[];
 function hill(g,kind,h,R,cap){const r=h*(.62+R()*.25);
  if(kind==0){const p=[];for(let i=0;i<=14;i++){const u=i/14;p.push(new THREE.Vector2(r*(1-u)**1.5+r*.17*(1-u*u*u)+.01,h*u))}const ph=R()*7;add(g,new THREE.LatheGeometry(p.flatMap((q,i)=>i<14?[q,q.clone().lerp(p[i+1],.5)]:[q]),72),{f:(x,y,z)=>{const a=Math.atan2(z,x);return y>h*(.66-.3*max(0,sin(a*6+ph))**3-.1*sin(a*3+ph))?cap:MAT.cocoa}});add(g,torus(r*.15,r*.06,10,24),cap,0,h*.985,0)}
  if(kind==1){const c=[MAT.mint,MAT.lemon,MAT.pink,MAT.lilac,MAT.blue][floor(R()*5)],p=[new THREE.Vector2(r*.86,0)];for(let i=0;i<=12;i++){const a=i/12*PI/2;p.push(new THREE.Vector2(max(.01,r*(.5+.3*cos(a))*cos(a)**.35),h*(.1+.8*sin(a))))}add(g,new THREE.LatheGeometry(p,28),{...c,l:5,g:.35,t:.5})}
- if(kind==2){for(let j=0;j<7;j++){const u=j/6,q=add(g,torus(r*(.72-.55*u*u),h*.1,10,26),j%2?MAT.dough:MAT.yellow,0,h*(.07+u*.78),0);q.scale.y=.95}add(g,ball,MAT.syrup,0,h*.86,0).scale.set(r*.3,h*.12,r*.3);for(let j=0;j<7;j++){const a=j*.9;add(g,new THREE.CapsuleGeometry(r*.06,h*(.12+R()*.3),4,8),MAT.syrup,cos(a)*r*.4,h*.68,sin(a)*r*.4)}}
+ if(kind==2){for(let j=0;j<7;j++){const u=j/6,q=add(g,torus(r*(.72-.55*u*u),h*.1,8,20),j%2?MAT.dough:MAT.yellow,0,h*(.07+u*.78),0);q.scale.y=.95}add(g,ball,MAT.syrup,0,h*.86,0).scale.set(r*.3,h*.12,r*.3);for(let j=0;j<7;j++){const a=j*.9;add(g,new THREE.CapsuleGeometry(r*.06,h*(.12+R()*.3),2,6),MAT.syrup,cos(a)*r*.4,h*.68,sin(a)*r*.4)}}
  if(kind==3){const H=h*.72,p=[];for(let i=0;i<=10;i++)p.push(new THREE.Vector2(r*(1-.3*i/10),H*i/10));const q=new THREE.LatheGeometry(p,60),v=q.attributes.position;for(let i=0;i<v.count;i++){const x=v.getX(i),z=v.getZ(i),k=1+.05*cos(Math.atan2(z,x)*12);v.setX(i,x*k);v.setZ(i,z*k)}q.computeVertexNormals();
   add(g,q,{f:(x,y,z)=>y>H*.72-H*.22*max(0,sin(Math.atan2(z,x)*6))**2?MAT.caramel:MAT.custard});add(g,ball,MAT.caramel,0,H,0).scale.set(r*.72,h*.06,r*.72)}
  if(kind==4){const cone=[new THREE.Vector2(r*.36,0),new THREE.Vector2(r*.62,h*.34),new THREE.Vector2(r*.66,h*.38)];add(g,new THREE.LatheGeometry(cone,26),MAT.waffle);const pts=[];for(let i=0;i<=90;i++){const u=i/90,a=u*3.3*PI*2,d=r*.5*(1-u)**.8;pts.push(new THREE.Vector3(cos(a)*d,h*(.42+.52*u),sin(a)*d))}add(g,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),110,r*.19,9),cap);add(g,ball,cap,0,h*.5,0).scale.set(r*.5,h*.16,r*.5);add(g,ball,MAT.bean[0],0,h*1,0).scale.setScalar(r*.12)}}
-function buildHills(w){for(const q of[...hills.children]){q.geometry.dispose();hills.remove(q)}vents.length=0;const all=new THREE.Group(),R=seeded(5+w.hill*31);
- for(let k=0;k<18;k++){const g=new THREE.Group(),h=R()*5+4.5,a=k*PI/9+R()*.2,d=52+R()*12;hill(g,w.hill,h,R,MAT[w.caps[k%3]]);g.position.set(cos(a)*d,-.25,sin(a)*d);g.rotation.y=R()*6;all.add(g);vents.push([cos(a)*d,h*(w.hill==3?.74:.95),sin(a)*d])}
- const m=new THREE.Mesh(merge(all,null,.16).near,farMat);m.frustumCulled=false;hills.add(m)}
+export function makeHills(kind,caps){const all=new THREE.Group(),R=seeded(5+kind*31),vs=[];
+ for(let k=0;k<18;k++){const g=new THREE.Group(),h=R()*5+4.5,a=k*PI/9+R()*.2,d=52+R()*12;hill(g,kind,h,R,MAT[caps[k%3]]);g.position.set(cos(a)*d,-.25,sin(a)*d);g.rotation.y=R()*6;all.add(g);vs.push([cos(a)*d,h*(kind==3?.74:.95),sin(a)*d])}return{all,vs}}
+const hillG={};function buildHills(w){hills.clear();vents.length=0;const H=hillG[w.hill]||(hillG[w.hill]=(()=>{const q=makeHills(w.hill,w.caps),p=pre('hill'+w.hill);return{g:p?p.near:merge(q.all,null,.16).near,vs:q.vs}})());
+ vents.push(...H.vs);const m=new THREE.Mesh(H.g,farMat);m.frustumCulled=false;m.renderOrder=1;hills.add(m)}
 
 // ---------- tatlı aylar ----------
 function moonTex(kind){return canvasTex(512,512,g=>{g.scale(2,2);const circ=(x,y,r,f)=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=f;g.fill()};const halo=g.createRadialGradient(128,128,70,128,128,128);halo.addColorStop(0,'#fff6d070');halo.addColorStop(1,'#fff6d000');circ(128,128,128,halo);
@@ -92,12 +101,12 @@ function moonTex(kind){return canvasTex(512,512,g=>{g.scale(2,2);const circ=(x,y
  const sh=g.createRadialGradient(100,90,40,128,128,100);sh.addColorStop(0,'#fff0');sh.addColorStop(1,'#2a0a5050');g.globalCompositeOperation='source-atop';circ(128,128,128,sh)})}
 export const moons=new THREE.Group();
 
-export function applyWorld(n,hemi,sun,scene){const w=WORLDS[n],s=skyMat.uniforms,u=lavaMat.uniforms;[s.a,s.b,s.c].forEach((x,k)=>x.value.fromArray(rgb(w.sky[k])));s.cl.value.fromArray(rgb(w.cloud));s.st.value=w.stars||0;
+export function applyWorld(n,hemi,sun,scene,R3){const w=WORLDS[n],s=skyBake.uniforms,u=lavaMat.uniforms;[s.a,s.b,s.c].forEach((x,k)=>x.value.fromArray(rgb(w.sky[k])));s.cl.value.fromArray(rgb(w.cloud));s.st.value=w.stars||0;bakeSky(R3);
  HORIZON.set(w.sky[2]);scene.fog.color.copy(HORIZON);u.fogC.value.fromArray(rgb(w.sky[2]));u.skyC.value.fromArray(rgb(w.sky[1]));[u.c1,u.c2,u.c3,u.sp].forEach((x,k)=>x.value.fromArray(w.lava[k]));
  U.uLava.value.set(w.glow);U.uDeep.value.setRGB(...w.lava[0].map(v=>v*.9+.02),THREE.SRGBColorSpace);U.uRim.value.set(w.sky[1]);
  hemi.color.set(w.hemi[0]);hemi.groundColor.set(w.hemi[1]);hemi.intensity=w.hemi[2];sun.color.set(w.sun[0]);sun.intensity=w.sun[1];buildHills(w);
  for(const m of[...moons.children]){moons.remove(m);m.material.map.dispose();m.material.dispose()}
- w.moons.forEach((k,j)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:moonTex(k),fog:false,depthWrite:false,depthTest:false}));const[x,y,sc]=[[-9.5,8,8],[11,8.6,6.4],[2.5,11,5]][j];m.position.set(x,y,-56);m.scale.set(sc,sc,1);m.renderOrder=-9;moons.add(m)})}
+ w.moons.forEach((k,j)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:moonTex(k),fog:false,depthWrite:false}));const[x,y,sc]=[[-9.5,8,8],[11,8.6,6.4],[2.5,11,5]][j];m.position.set(x*2,4.7+(y-4.7)*2,-112);m.scale.set(sc*2,sc*2,1);m.renderOrder=-9;moons.add(m)})}
 export function tickWorld(t){skyMat.uniforms.t.value=lavaMat.uniforms.t.value=U.uT.value=t}
 
 // ---------- dünyalar arası şelale ----------

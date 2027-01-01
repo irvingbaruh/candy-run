@@ -25,7 +25,7 @@ const myChar=()=>{const p=ls('sq_me');if(CN.includes(p))return p;const l=ls('bb_
 // (oyunlar kendi kaydını okumadan önce çalışır; Run'da yapılan giriş ve çıkış da burada yakalanır)
 const session=()=>{const s=ls('bb_s');return s&&s.at?s:null};
 const uid=()=>{try{return JSON.parse(atob(session().at.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub}catch(e){return null}};
-const SAVES=()=>Object.values(GAMES).flatMap(g=>g.saves||[]).concat('sq_last','sq_played');
+const SAVES=()=>Object.values(GAMES).flatMap(g=>g.saves||[]).concat('sq_last','sq_played','sq_day');
 function own(){
   const cur=uid()||'',was=ls('sq_own');
   if(was===cur)return false;
@@ -79,10 +79,10 @@ const css=`
 #sqtip button{border:0;border-radius:20px;padding:9px 34px;background:#ff4f93;color:#fff;font:800 16px SQB,system-ui,sans-serif;cursor:pointer}
 #sqme{position:fixed;left:calc(max(10px,env(safe-area-inset-left)) + var(--l,0px));top:max(10px,env(safe-area-inset-top));z-index:9999;display:none;max-width:104px;height:44px;padding:0 13px;border:3px solid #ffd84a;border-radius:30px;background:#fff;box-shadow:0 4px 10px rgba(60,10,90,.3);font:800 14px SQB,system-ui,sans-serif;color:#5a2f86;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sqacc{position:fixed;inset:0;z-index:99998;display:flex;overflow:auto;padding:16px;background:rgba(40,5,70,.6);font:800 15px/1.35 SQB,system-ui,sans-serif;color:#5a2f86;text-align:center;touch-action:pan-y}
-#sqacc>div{position:relative;margin:auto;width:100%;max-width:320px;background:#fff6ee;border:4px solid #ffd84a;border-radius:26px;padding:18px 20px;animation:sqpop .4s cubic-bezier(.3,1.6,.5,1)}
+#sqacc>div{position:relative;margin:auto;width:100%;max-width:330px;background:#fffafd;border:0 solid transparent;border-radius:38px;padding:24px 24px 22px;border-image:url(/world/k/kart_p.webp) 92 fill/36px/0 stretch;box-shadow:0 14px 26px rgba(40,5,70,.45);animation:sqpop .4s cubic-bezier(.3,1.6,.5,1)}
 #sqacc h2{font-size:22px;color:#d41f79;margin:0 26px 6px}#sqacc p{margin:0 0 10px;font-size:13px}#sqacc .g{display:flex;justify-content:center;min-height:44px;margin-bottom:8px}
 #sqacc label{display:block;text-align:left;font-size:12px;margin-bottom:8px}#sqacc input{display:block;width:100%;margin-top:2px;padding:9px 12px;border:2px solid #d9c2f0;border-radius:14px;background:#fff;color:#3d1580;font:16px system-ui,sans-serif;user-select:text;-webkit-user-select:text}
-#sqacc button{border:0;cursor:pointer;font:800 16px SQB,system-ui,sans-serif}#sqacc [type=submit],#sqacc .out{width:100%;padding:11px;border-radius:22px;background:#ff4f93;color:#fff}#sqacc button:disabled{opacity:.6}
+#sqacc button{border:0;cursor:pointer;font:800 16px SQB,system-ui,sans-serif}#sqacc [type=submit],#sqacc .out{width:100%;height:50px;padding:0 0 5px;border-radius:25px;background:#ff2b82;color:#fff;text-shadow:0 2px 2px rgba(0,0,0,.3);border-image:url(/world/k/tus.webp) 0 130 fill/0 25px/0 stretch}#sqacc button:disabled{opacity:.6}
 #sqacc .alt{background:none;color:#5a2f86;text-decoration:underline;font-size:13px;margin-top:4px;padding:6px}#sqacc .del{display:block;margin:10px auto 0;background:none;color:#7a3fa6;text-decoration:underline;font-size:13px;padding:6px}#sqacc .del.red{background:#c41d3f;color:#fff;border-radius:18px;text-decoration:none;padding:9px 16px}#sqacc .x{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;background:#e9dbf7;color:#5a2f86;font-size:22px;line-height:1}
 #sqacc .msg{color:#c41d3f;margin:8px 0 0}#sqacc .msg:empty{display:none}#sqacc .fine{font-size:11px;margin:6px 0 0}#sqacc a{color:#d41f79}
 @keyframes sqpop{from{transform:translateY(60px) scale(.8);opacity:0}}
@@ -154,7 +154,7 @@ addEventListener('DOMContentLoaded',()=>{
   if(!seen)hit('new');if(seen!==day){hit('uniq');ls('sq_seen_'+me,day)}
   const plays=GAMES[me].plays||[];
   addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(t&&plays.includes(t.id))hit('play')},true);
-  let sec=0;setInterval(()=>{if(document.hidden)return;sec+=5;if(sec>=60){sec=0;hit('min')}},5000);
+  let sec=0,mins=0;setInterval(()=>{if(document.hidden)return;sec+=5;if(sec<60)return;sec=0;hit('min');if(++mins===1&&me!=='world')played(me)},5000);
 });
 // ---- ortak coin cüzdanı
 // Misafirde cüzdan Run'ınkidir (bb_purse). Google ile girişli oyuncuda sunucu geçerlidir; kazanç ve harcamalar kuyrukla gönderilir.
@@ -201,6 +201,73 @@ function wallet(save,field){
   Object.defineProperty(save,field,{configurable:true,enumerable:true,get:()=>PURSE().coin|0,set:v=>{const d=(v|0)-(PURSE().coin|0);if(d)move(d>0?'earn':'spend',Math.abs(d))}});
   paint();flush();
 }
+// ---- bugün oynanan oyunlar (platformdaki görevler) ve çıkınca sorulacak yıldız. Bir dakika oynayınca sayılır
+const dayNo=()=>new Date().toLocaleDateString('en-CA');
+function dayBox(){const s=ls('sq_day')||{n:0,gd:'',games:[],cl:[]};if(s.d!==dayNo()){s.d=dayNo();s.games=[];s.cl=[]}return s}
+async function played(g){
+  const s=dayBox();if(!s.games.includes(g)){s.games.push(g);ls('sq_day',s)}
+  ls('sq_ask',g);
+  try{const at=await token();if(at)await post('/rest/v1/rpc/sq_played',{p_game:g},at)}catch(e){}
+}
+// ---- oyun kayıtları hesapta (squizy.saves): aletler, boyalar, bölümler her cihazda aynı
+// sq_rev_<hesap>: {oyun:{r:sunucudaki sürüm, h:o sürümün özeti}}. Yalnızca değişince gönderir
+const hash=s=>String(h53(s)),raw=g=>{const o={};for(const k of GAMES[g].saves||[]){const v=localStorage.getItem(k);if(v!==null)o[k]=v}return o};
+const full=o=>Object.keys(o).length>0,sig=o=>hash(JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]])));
+const LOW=new Set(['place','best_t']);   // küçük olanın iyi olduğu alanlar
+function mix(a,b,low){   // iki cihazda ayrı ayrı oynanmışsa ikisinin de ilerlemesi kalır
+  if(a==null)return b;if(b==null)return a;
+  if(typeof a==='number'&&typeof b==='number')return low?(a&&b?Math.min(a,b):a||b):Math.max(a,b);
+  if(typeof a==='boolean'||typeof b==='boolean')return a||b;
+  if(Array.isArray(a)&&Array.isArray(b))return a.every(x=>typeof x==='string')&&b.every(x=>typeof x==='string')?[...new Set([...a,...b])]:Array.from({length:Math.max(a.length,b.length)},(_,i)=>mix(a[i],b[i],low));
+  if(typeof a==='object'&&typeof b==='object'){const o={...a};for(const k in b)o[k]=mix(a[k],b[k],low||LOW.has(k)||me_best(k,a[k]));return o}
+  return a}
+const me_best=(k,v)=>k==='best'&&v&&typeof v==='object'&&Object.values(v).some(x=>x%1);   // yarış süreleri (saniye, ondalıklı): düşük iyi
+function mixRaw(a,b){const o={...a};for(const k in b){if(a[k]==null){o[k]=b[k];continue}try{o[k]=JSON.stringify(mix(JSON.parse(a[k]),JSON.parse(b[k])))}catch(e){}}return o}
+const revs=()=>ls('sq_rev_'+uid())||{};
+// azalmaması gereken alanlar: bir sekme eski kaydıyla üstüne yazarsa bile ilerleme ve alınanlar kaybolmaz (aletler hariç, onlar harcanır)
+const KEEP=['place','best','stars','level','own','hats'];
+const core=o=>{const m={};for(const k in o)try{const v=JSON.parse(o[k]);if(v&&typeof v==='object'&&!Array.isArray(v)){const q={};for(const f of KEEP)if(v[f]!=null)q[f]=v[f];if(Object.keys(q).length)m[k]=q}}catch(e){}return m};
+function guard(o,m){if(!m)return o;const r={...o};for(const k in m){if(r[k]==null)continue;try{const v=JSON.parse(r[k]),w={...v,...mix(core({x:r[k]}).x||{},m[k])};if(JSON.stringify(sorted(w))!==JSON.stringify(sorted(v)))r[k]=JSON.stringify(w)}catch(e){}}return r}
+const sorted=v=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sorted(v[k])])):Array.isArray(v)?[...v].map(sorted).sort((a,b)=>typeof a==='string'&&typeof b==='string'?a<b?-1:a>b?1:0:0):v;
+const setRev=(g,r,h)=>{const v=revs();v[g]={r,h,m:core(raw(g))};ls('sq_rev_'+uid(),v)};
+const put=(g,o)=>{for(const k of GAMES[g].saves)if(o[k]!=null)localStorage.setItem(k,String(o[k]))};
+// Açık bir oyun kaydını bellekte tutar ve bizim yazdığımızın üstüne yazar. Bu yüzden oyunun içindeyken gelen kayıt
+// bekletilir (sq_in_...), sonraki açılışta oyun kaydını okumadan önce birleştirilir
+const IN=g=>`sq_in_${uid()}_${g}`;
+function land(g,o,rev,h){if(g===me)ls(IN(g),{o,rev});else{put(g,o);setRev(g,rev,h)}}
+if(me!=='world'&&uid()){const w=ls(IN(me));if(w&&w.o){const v=revs()[me];put(me,v&&v.h===sig(raw(me))?w.o:mixRaw(raw(me),w.o));setRev(me,w.rev,'');localStorage.removeItem(IN(me))}}
+async function push(g,at,tries=2){   // true: başka cihazdan yeni kayıt geldi
+  if(g===me&&ls(IN(g)))return false;
+  const o=raw(g),v=revs()[g],n=guard(o,v&&v.m),h=sig(o);if(!full(o))return false;
+  if(sig(n)!==h){land(g,n,v.r,'');if(g===me)return true;return await push(g,at,tries),true}
+  if(v&&v.h===h)return false;
+  const r=await post('/rest/v1/rpc/sq_save',{p_game:g,p_data:o,p_rev:v?v.r:0},at);if(!r.ok)return false;
+  const j=await r.json();if(!j.ok)return false;
+  if(!j.old){setRev(g,j.rev,h);return false}
+  land(g,mixRaw(raw(g),j.data),j.rev,'');   // başka cihaz arada kaydetmiş: birleştir, yeniden gönder
+  if(tries&&g!==me)await push(g,at,tries-1);return true;
+}
+let syncing=null;
+// kayıtları getirir, gerekirse gönderir. Başka cihazdan yeni kayıt geldiyse true döner
+function syncSaves(only){return syncing||(syncing=(async()=>{try{
+  const at=await token();if(!at||!uid())return false;
+  const r=await post('/rest/v1/rpc/sq_saves',{},at);if(!r.ok)return false;const j=await r.json();if(!j.ok)return false;
+  let changed=false;
+  for(const g of only?[only]:Object.keys(GAMES)){if(!(GAMES[g].saves||[]).length)continue;
+    const far=j.saves[g],o=raw(g),v=revs()[g];
+    if(far&&(!v||far.rev>v.r)){const clean=!full(o)||!!v&&v.h===sig(o),n=clean?{...o,...far.data}:mixRaw(o,far.data);
+      if(sig(n)!==sig(o)){changed=true;land(g,n,far.rev,clean?sig(n):'')}else setRev(g,far.rev,clean?sig(o):'')}
+    if(await push(g,at))changed=true}
+  if(!only)ls('sq_synced',Date.now());
+  return changed}catch(e){return false}finally{syncing=null}})())}
+if(me!=='world'&&(GAMES[me].saves||[]).length){
+  let began=false;addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&(GAMES[me].plays||[]).includes(b.id))began=true},true);
+  // platformdan gelindiyse kayıt tazedir; doğrudan açıldıysa bakılır ve yeni kayıt varsa oyun başlamadan sayfa bir kez yenilenir
+  const again=()=>{const w=ls(IN(me));if(w&&!began&&ss('sq_re')!==me+w.rev){ss('sq_re',me+w.rev);location.reload()}};
+  if(session()&&!(arrived&&arrived.from==='world'&&Date.now()-(ls('sq_synced')||0)<60000))syncSaves(me).then(c=>c&&again());
+  let last=Date.now(),on=false;const save=async f=>{if(on||!session()||syncing||!f&&Date.now()-last<20000)return;on=true;last=Date.now();try{const at=await token();if(at)await push(me,at)}catch(e){}on=false};
+  setInterval(save,5000);addEventListener('pagehide',()=>save(1));document.addEventListener('visibilitychange',()=>{if(document.hidden)save(1)});
+}
 // ---- hesap: Run'ın oturumuyla aynı kayıt (bb_s). Bir yerde girilince platformda ve bütün oyunlarda girilmiş olur.
 const GOOGLE='544302758035-mdb4rsjistrqivob63vkd2p6ukbiddv1.apps.googleusercontent.com',GHOST='squizy.playablecloud.com';
 const accName=()=>session()?ls('sq_nm')||'My account':'';
@@ -220,7 +287,7 @@ async function auth(path,body){
   ls('bb_s',s);ls('sq_nm',me.name);setCoin(me.coin);location.reload();
 }
 async function signOut(){
-  try{await flush();const at=await token();if(at){const q=ls('bb_q')||[];if(q.length)await call('sq_sync',{ev:q.slice(0,100)},at);await post('/auth/v1/logout?scope=local',{},at)}}catch(e){}
+  try{await flush();const at=await token();if(at){for(const g in GAMES)if((GAMES[g].saves||[]).length)await push(g,at);const q=ls('bb_q')||[];if(q.length)await call('sq_sync',{ev:q.slice(0,100)},at);await post('/auth/v1/logout?scope=local',{},at)}}catch(e){}
   // Run'ın çıkışta yaptığı gibi: hesaba ait kayıtlar cihazda kalmaz
   wipe();location.reload();
 }
@@ -242,7 +309,7 @@ function account(){
     if(session()){const del=d.querySelector('.del');
       del.onclick=async()=>{if(!del.dataset.ok){del.dataset.ok=1;del.classList.add('red');del.textContent='Everything is deleted for good. Delete?';return}
         del.disabled=true;try{const u=uid(),at=await token();if(!at)throw new Error('Please sign in again.');await call('sq_delete',{},at);
-          for(const k of SAVES().concat('bb_wq','sq_keep_'+u))localStorage.removeItem(k);wipe();ls('sq_own','');location.reload()}
+          for(const k of SAVES().concat('bb_wq','sq_keep_'+u,'sq_rev_'+u,'sq_day'))localStorage.removeItem(k);wipe();ls('sq_own','');location.reload()}
         catch(x){d.querySelector('.msg').textContent=x.message;del.disabled=false}};
       d.querySelector('h2').textContent=accName();d.querySelector('.out').onclick=e=>{e.target.disabled=true;signOut()};return}
     const msg=t=>{const m=d.querySelector('.msg');if(m)m.textContent=t};
@@ -263,5 +330,5 @@ async function google(box,msg){
   const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=show;s.onerror=()=>msg('Could not load Google sign-in.');document.head.appendChild(s);
 }
 addEventListener('pagehide',()=>{flush()});addEventListener('pageshow',()=>{paint()});
-window.SQW={token,flush,session,account,accName,wallet,go,hit,install,standalone,GAMES,CN,FRAME,myChar,URL_,KEY,ls,me};
+window.SQW={token,flush,session,syncSaves,dayBox,played,setCoin,queue,account,accName,wallet,go,hit,install,standalone,GAMES,CN,FRAME,myChar,URL_,KEY,ls,me};
 })();

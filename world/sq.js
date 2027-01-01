@@ -12,7 +12,7 @@ const GAMES=/*GAMES*/{
 "run":{"name":"Run","url":"/","c":["#ff5fa8","#d81e74"]},
 "racing":{"name":"Racing","url":"/racing/","c":["#9a5cff","#4f1fa8"],"anchor":"play","plays":["go","cGo","restart"],"pts":".purse.all","saves":["squizy_race"],"desc":"Drive candy cars, drift for a boost and throw sticky gum at your rivals."},
 "towns":{"name":"Sweet Towns","url":"/towns/","c":["#ffab2e","#d0620a"],"anchor":"play","plays":["wgo"],"pts":"#pts,#spc","saves":["squizy-towns"],"desc":"Walk around a town made of candy, ask for clues and solve its mystery."},
-"lava":{"name":"Lava Jump","url":"/lava/","c":["#2fb7ee","#0d6cae"],"anchor":"go","plays":["go","again"],"saves":["squizy_lava_coins","squizy_lava"],"desc":"Jump from candy island to candy island and stay out of the chocolate lava."},
+"lava":{"name":"Lava Jump","url":"/lava/","c":["#2fb7ee","#0d6cae"],"anchor":"go","plays":["sel","again"],"pts":".purse b","saves":["squizy_lava_coins","squizy_lava"],"desc":"Jump across sinking candy islands, carry golden eggs to the tower and ride the waterfall."},
 "fizz":{"name":"Fizz","url":"/fizz/","c":["#ff8fc4","#d81e74"],"anchor":"play","plays":["play"],"saves":["squizy_fizz"],"desc":"Drop candy into a glass of soda, merge it up to a marshmallow and do not overflow."},
 "world":{"name":"Squizy World","url":"/world/","c":["#ff7ac0","#7b2fc4"]}
 }/*END*/;

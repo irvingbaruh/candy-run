@@ -14,8 +14,8 @@ const SFX=(()=>{let ac,out,mus,lp,on=true,last=0,combo=0,nb,MG=.8;const F0=523.2
   mus=ac.createGain();mus.gain.value=0;lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=16000;mus.connect(lp);lp.connect(out);
   const play=(b,a,e,g)=>{MG=g;const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=Math.min(e,b.duration);s.connect(mus);s.start(0,a);mus.gain.setTargetAtTime(MG,ac.currentTime,.4)};
   (MUSIC?fetch(MUSIC).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b)).then(b=>play(b,...LOOP,.3)):Promise.reject()).catch(()=>compose().then(b=>play(b,0,b.duration,.85)))}
- // Lava Jump müziği: 152 bpm, la minör; davul, koşan bas, pizzicato arpej ve pirinç ezgi. Bir kez hesaplanır, dikişsiz döner
- function compose(){const B=60/152,BARS=16,L=BARS*4*B,R=32000,oc=new OfflineAudioContext(2,Math.ceil(L*R),R),M=oc.createGain();M.connect(oc.destination);
+ // Lava Jump müziği: 168 bpm, la minör; davul, koşan bas, pizzicato arpej ve pirinç ezgi. Bir kez hesaplanır, dikişsiz döner
+ function compose(){const B=60/168,BARS=16,L=BARS*4*B,R=32000,oc=new OfflineAudioContext(2,Math.ceil(L*R),R),M=oc.createGain();M.connect(oc.destination);
   const nz=oc.createBuffer(1,R,R),nd=nz.getChannelData(0);for(let i=0;i<R;i++)nd[i]=Math.random()*2-1;
   const out2=(px,g)=>{const p=oc.createStereoPanner();p.pan.value=px;g.connect(p);p.connect(M)};
   const at=(T,f)=>{T%=L;f(T)};
@@ -34,7 +34,8 @@ const SFX=(()=>{let ac,out,mus,lp,on=true,last=0,combo=0,nb,MG=.8;const F0=523.2
    for(let i=0;i<8;i++){const m=r+(i%2?12:0);osc(T+i*.5*B,'sawtooth',mz(m),.17,.14,0,.004,0,900);osc(T+i*.5*B,'sine',mz(r),.17,.11)}
    c.forEach(n=>osc(T,'triangle',mz(n),3.6*B,.028,.25,.15));
    for(let p=0;p<4;p++)osc(T+p*B,'sine',165,.19,.62,0,.002,44);
-   for(const p of[1,3]){hit(T+p*B,1800,.14,.26,.05,'bandpass');osc(T+p*B,'triangle',210,.09,.16,0,.002,120)}
+   for(let i=0;i<4;i++){hit(T+(i+.5)*B,6000,.17,.075,-.25);c.forEach(n=>osc(T+(i+.5)*B,'square',mz(n+12),.09,.022,.3,.003,0,3000))}
+   for(const p of[1,3]){hit(T+p*B+.012,1300,.1,.15,-.1,'bandpass');hit(T+p*B,1800,.14,.26,.05,'bandpass');osc(T+p*B,'triangle',210,.09,.16,0,.002,120)}
    for(let i=0;i<8;i++)hit(T+i*.5*B,7500,i%2?.09:.035,i%2?.1:.05,.3);
    if(b%4==3)for(let i=0;i<6;i++){osc(T+(2.5+i*.25)*B,'sine',260-i*28,.13,.3,i/6-.5,.002,90-i*6)}
    if(b%8==0)hit(T,4200,.9,.12,-.2)}

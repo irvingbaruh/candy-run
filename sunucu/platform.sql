@@ -16,7 +16,7 @@ insert into squizy.games (id, name, prices, coins) values
   ('run',    'Run',         '{}', false),  -- Run'ın coin'i sq_sync ile işler
   ('racing', 'Racing',      '{80,100,120,140,160,180,200,260,600,900,1200,1500}', true),
   ('towns',  'Sweet Towns', '{60,90,150,600,900,1200,1500}', true),
-  ('lava',   'Lava Jump',   '{}', true)
+  ('lava',   'Lava Jump',   '{80,100,120,140,160,180,200,260,600,900,1200,1500}', true)   -- yeni 3D sürümün fiyatları
 on conflict (id) do nothing;
 
 -- 2) Oyun kayıtları: alınan aletler, boyalar, bölümler hesapta durur

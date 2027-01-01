@@ -12,7 +12,7 @@ const GAMES=/*GAMES*/{
 "run":{"name":"Run","url":"/","c":["#ff5fa8","#d81e74"]},
 "racing":{"name":"Racing","url":"/racing/","c":["#9a5cff","#4f1fa8"],"anchor":"play","plays":["go","cGo","restart"],"pts":".purse.all","saves":["squizy_race"],"desc":"Drive candy cars, drift for a boost and throw sticky gum at your rivals."},
 "towns":{"name":"Sweet Towns","url":"/towns/","c":["#ffab2e","#d0620a"],"anchor":"play","plays":["wgo"],"pts":"#pts,#spc","saves":["squizy-towns"],"desc":"Walk around a town made of candy, ask for clues and solve its mystery."},
-"lava":{"name":"Lava Jump","url":"/lava/","c":["#2fb7ee","#0d6cae"],"anchor":"go","plays":["go","again"],"saves":["squizy_lava_coins"],"desc":"Jump from candy island to candy island and stay out of the chocolate lava."},
+"lava":{"name":"Lava Jump","url":"/lava/","c":["#2fb7ee","#0d6cae"],"anchor":"go","plays":["go","again"],"saves":["squizy_lava_coins","squizy_lava"],"desc":"Jump from candy island to candy island and stay out of the chocolate lava."},
 "world":{"name":"Squizy World","url":"/world/","c":["#ff7ac0","#7b2fc4"]}
 }/*END*/;
 const seg=location.pathname.split('/').filter(Boolean)[0]||'',me=GAMES[seg]?seg:'world';

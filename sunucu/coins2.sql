@@ -2,6 +2,7 @@
 -- Racing: 8 alet (80 ile 260 arası). Towns: altın, neon, gökkuşağı ve galaksi görünümler (600, 900, 1200, 1500).
 -- Tek fark bu fiyat listesi: aynı işlev yeniden yazılır. Tablo, oyuncu kaydı ve coin bakiyesi değişmez.
 -- Geri almak için coins.sql yeniden çalıştırılır.
+-- Canlıda çalıştırıldı: 1 Ocak 2027.
 begin;
 
 create or replace function public.sq_coin(ev jsonb) returns jsonb

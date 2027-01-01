@@ -1,6 +1,6 @@
 // The six Squizy characters: original drawings on a plane, seen from every side, with Squizy's own colour system.
 import * as THREE from 'three';
-import { CHARS } from './data.js?v=dba96c17';
+import { CHARS, HEAD } from './data.js?v=2315e6cc';
 const { sin, cos, PI, abs, min, max, floor } = Math, clamp = (v, a, b) => min(b, max(a, v));
 export const IDS = ['boy', 'girl', 'man', 'c4', 'c5', 'c6'], KIDS = { c4: 1, c5: 1, c6: 1 }, PARTS = ['h', 't', 'b', 's'];
 export const OC = { boy: ['#17c3a6', '#e8323f', '#31549f', '#e8323f'], man: ['#261c1b', '#ff9a1f', '#2c3f78', '#12848f'], girl: ['#a3262f', '#8a4fe0', '#f4efe8', '#8a4fe0'], c4: ['#36201a', '#d6664c', '#367875', '#d16a45'], c5: ['#242221', '#c5bf47', '#28293c', '#c39b34'], c6: ['#b4592a', '#30895f', '#979092', '#2f784b'] };
@@ -43,6 +43,8 @@ const blob = (() => { const c = document.createElement('canvas'); c.width = c.he
 const SFS = `uniform sampler2D X;varying vec2 q,t;uniform float so;void main(){float a=0.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)a+=texture2D(X,q+vec2(float(i),float(j))*.0016).a;gl_FragColor=vec4(.23,.05,.17,smoothstep(.1,.9,a/9.)*so*mix(1.,.45,t.y));}`, SG = new THREE.PlaneGeometry(1, 1); SG.translate(0, .5, 0); SG.rotateX(-PI / 2);
 export const SUN = { x: .735, z: -.678, k: .74 }; // direction and length of shadows on flat ground
 const TALL = 1.72, geo = new THREE.PlaneGeometry(1, 1, 22, 34); geo.translate(0, .5, 0);
+/* hats: half the head's width and how far below the top of the hair the brim sits */
+const HW = { boy: .5, girl: .43, man: .42, c4: .5, c5: .52, c6: .52 }, DROP = { boy: .2, girl: .11, man: .12, c4: .17, c5: .13, c6: .15 };
 export class Hero {
   constructor(n) {
     this.o = new THREE.Group(); this.u = { X: { value: none }, K: { value: none }, Z: { value: none }, cell: { value: new THREE.Vector4() }, flip: { value: 0 }, yaw: { value: 0 }, hasZ: { value: 0 }, on: { value: 0 }, TM: heroTime, dim: { value: 1 }, TC: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, MD: { value: [1, 1, 1, 1] } };
@@ -54,17 +56,19 @@ export class Hero {
   frame(k, i, flip = 0, sq = 0, yaw = 0) {
     const s = CHARS[this.n][k], t = store[this.n + k]; if (!t?.map) return false; const u = this.u; u.X.value = t.map; u.K.value = t.mask || none; if (!t.mask) u.on.value = 0; u.hasZ.value = t.z && yaw ? 1 : 0; if (t.z) u.Z.value = t.z; u.yaw.value = yaw; u.flip.value = flip ? 1 : 0;
     const q = TALL / (k === 'a' && i === 0 && s.sh0 ? s.sh0 / .97 : s.sh); u.cell.value.set((i % s.cols * s.cw + 1) / s.W, 1 - (floor(i / s.cols) * s.ch + s.ch - 1) / s.H, (s.cw - 2) / s.W, (s.ch - 2) / s.H);
-    this.m.scale.set(s.cw * q * (1 + sq * .4), s.ch * q * (1 - sq), 1); this.m.position.y = -s.base * q; return true;
+    this.m.scale.set(s.cw * q * (1 + sq * .4), s.ch * q * (1 - sq), 1); this.m.position.y = -s.base * q; const r = this._r ?? 0; this._r = null;
+    if (this.hat) { const H = HEAD[this.n], x = H[k][i * 2] * (flip ? -1 : 1), y = H[k][i * 2 + 1], g = this.hat, z = HW[this.n]; g.visible = y > 0; const e = yaw ? yaw * .1 : 0; g.scale.set(z / this.m.scale.x, z / this.m.scale.y, z); g.position.set(x + e, y - DROP[this.n] / this.m.scale.y, 0); g.children[0].rotation.set(.04, r + PI, 0); } return true;
   }
+  wear(mesh) { if (this.hat) this.m.remove(this.hat); this.hat = null; if (mesh) { this.hat = new THREE.Group(); this.hat.add(mesh); this.m.add(this.hat); } }
   /* rel: where the character looks, measured from the camera's own direction (0 = away from us, half turn = at us) */
   view(rel, moving, t, speed = 1) {
-    const a = abs(rel), f = PI - a, kid = KIDS[this.n], fl = rel > 0;
+    this._r = rel; const a = abs(rel), f = PI - a, kid = KIDS[this.n], fl = rel > 0;
     if (moving) { if (a < .98) return this.frame('run', floor(this.ph * 19) % 19, 0, 0, clamp(rel, -.62, .62)); const row = f < .38 ? 2 : f < .98 ? 1 : 0, ok = this.frame('w', row * 16 + floor(this.ph * 16) % 16, fl); if (ok) return ok; }
     const br = .006 + .006 * sin(t * 2.6); if (a < .98) return this.frame('a', 0, 0, br, clamp(rel, -.62, .62)); const f0 = kid ? 7 : 0, last = kid ? 16 : 23; this.frame('t', Math.round(f0 + clamp(f / 1.3, 0, 1) * (last - f0)), fl, br);
   }
   /* lay the shadow on the ground, h below the feet; a = where the camera stands */
   shade(h, a) { const c = this.cast, s = this.m.scale, L = s.y * SUN.k, side = sin(a - Math.atan2(SUN.x, SUN.z)); c.visible = true; c.rotation.y = Math.atan2(-SUN.x, -SUN.z); const n = cos(a - Math.atan2(-SUN.x, -SUN.z)) < 0 ? -1 : 1; c.scale.set(max(.45, abs(cos(a - Math.atan2(-SUN.x, -SUN.z))) * .45 + .55) * s.x * n, 1, L); const o = -this.m.position.y * SUN.k * .0; c.position.set(SUN.x * (h * SUN.k - o) + SUN.x * this.m.position.y * SUN.k, -h + .025, SUN.z * (h * SUN.k - o) + SUN.z * this.m.position.y * SUN.k); c.material.uniforms.so.value = .42 * clamp(1 - h * .07, .25, 1); }
-  front(t) { this.frame('t', KIDS[this.n] ? 7 : 0, 0, .008 * sin(t * 2.6) + .008); }
+  front(t) { this._r = PI; this.frame('t', KIDS[this.n] ? 7 : 0, 0, .008 * sin(t * 2.6) + .008); }
 }
 /* head for buttons */
 export function face(cv, n) { const s = CHARS[n].t, im = sheetImg(n, 't'), i = KIDS[n] ? 7 : 0, g = cv.getContext('2d'), w = cv.width, z = s.cw * (KIDS[n] ? .74 : .82); g.clearRect(0, 0, w, w); g.drawImage(im, i % s.cols * s.cw + (s.cw - z) / 2, floor(i / s.cols) * s.ch + (KIDS[n] ? 4 : 0), z, z, 0, w * .06, w, w); }

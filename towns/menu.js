@@ -1,17 +1,18 @@
 // Start screens: title, character creator (same colours and looks as Squizy Sweet Run) and the world map of 30 towns.
-import { IDS, PARTS, OC, PAL, SPX, face } from './hero.js?v=dba96c17';
-import { THEMES, themeOf } from './themes.js?v=dba96c17';
-import { isOwner } from './owner.js?v=dba96c17';
+import { IDS, PARTS, OC, PAL, SPX, face } from './hero.js?v=2315e6cc';
+import { THEMES, themeOf } from './themes.js?v=2315e6cc';
+import { isOwner } from './owner.js?v=2315e6cc';
 const boss = isOwner();
 const $ = id => document.getElementById(id), { sin, cos, PI, min, max, hypot, floor } = Math, clamp = (v, a, b) => min(b, max(a, v));
 export const N = 30, townName = l => themeOf(l).town + (l > THEMES.length ? ' ' + (1 + ((l - 1) / THEMES.length | 0)) : '');
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 /* ---------- character creator ---------- */
-export function creator({ save, store, change, coin, sfx, paintPts }) {
+export function creator({ save, store, change, coin, sfx, paintPts, hats }) {
   let tab = 'h', tryK = null; save.own ||= [];
   const L = () => save.look ||= {};
   const draw = () => {
+    $('pick').classList.toggle('hats', tab === 'x'); if (tab === 'x') { [...$('tabs').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === tab)); $('sws').innerHTML = ''; for (const k of ['', ...Object.keys(hats.list)]) { const b = document.createElement('button'), has = !k || save.hats.includes(k); b.className = 'hatb' + (has ? '' : ' off'); b.setAttribute('aria-pressed', (save.hat || '') === k); if (k) b.append(hats.pic(k)); else b.textContent = 'No hat'; b.setAttribute('aria-label', k ? hats.list[k] + (has ? '' : ', not yours yet') : 'No hat'); b.onclick = () => { if (!has) { sfx.odd(); return; } save.hat = k; sfx.hop(); store(); draw(); }; $('sws').append(b); } $('spt').textContent = 'Every 7th parcel at the post office holds a hat'; $('spxr').innerHTML = ''; $('sel').innerHTML = 'Ready'; $('sel').classList.remove('off'); [...$('chs').children].forEach((b, i) => b.setAttribute('aria-pressed', IDS[i] === save.me)); change({ ...L() }); return; }
     const n = save.me, own = OC[n][PARTS.indexOf(tab)], cur = tryK || L()[tab] || own;
     [...$('chs').children].forEach((b, i) => b.setAttribute('aria-pressed', IDS[i] === n)); [...$('tabs').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === tab));
     $('sws').innerHTML = ''; for (const c of [own, ...PAL[tab].slice(0, 7)]) { const b = document.createElement('button'); b.style.background = c; b.setAttribute('aria-label', c === own ? 'Original colour' : 'Colour ' + c); b.setAttribute('aria-pressed', c === cur); b.onclick = () => { tryK = null; if (c === own) delete L()[tab]; else L()[tab] = c; sfx.hop(); store(); draw(); }; $('sws').append(b); }

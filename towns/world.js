@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { AT, FT } from './data.js?v=dba96c17';
-import { THEMES, themeOf } from './themes.js?v=dba96c17';
+import { AT, FT } from './data.js?v=2315e6cc';
+import { THEMES, themeOf } from './themes.js?v=2315e6cc';
 
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const { sin, cos, PI, abs, min, max, hypot, atan2 } = Math, TAU = PI * 2;
@@ -391,7 +391,7 @@ export function buildRoom(kind) {
   for (const s of [-1, 1]) B.add('cloth', box(.14, 2.1, .6, .06), post ? '#cfc4ff' : shop ? '#d9f7c9' : law ? '#ffcf9a' : '#ffd6e0', -5.82, 2.2, 1.9 + s * 1.35, 0, 0, 0, 1, 1, 1, 1.2);
   const beam = new THREE.MeshBasicMaterial({ color: '#ffd9a0', transparent: true, opacity: .3, blending: THREE.AdditiveBlending, depthWrite: false }); for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const s = new THREE.Shape([[0, 0], [.95, .3], [.95, 1.15], [0, .85]].map(p => new THREE.Vector2(...p))), m = new THREE.Mesh(new THREE.ShapeGeometry(s), beam); m.rotation.x = -PI / 2; m.position.set(-4.7 + a * 1.05, .03, 2.2 + b * .95 - a * .33); g.add(m); }
   // hanging lamps with real light
-  for (const [x, z, k] of [[law ? -.3 : -2.8, -1.7, 1], [2.9, -1.4, 1], [0, 3.6, 1]]) { B.add('soft', cyl(.02, .02, 2.2, 6), '#a0587a', x, 4.8, z); B.add('gloss', G('shadeG', () => new THREE.LatheGeometry([[.08, .5], [.2, .46], [.42, .2], [.52, 0], [.46, 0], [.36, .2], [.14, .42]].map(p => new THREE.Vector2(...p)), 24)), T[1], x, 3.62, z); B.add('glow', sph(12, 9), '#fff3c4', x, 3.64, z, 0, 0, 0, .2); const l = new THREE.PointLight('#ffcf8f', 17 * k, 10, 1.6); l.position.set(x, 3.2, z); g.add(l); }
+  for (const [x, z, k] of [[law ? -.3 : -2.8, -1.7, 1], [2.9, -1.4, 1], [0, 3.6, 1]]) { const o = z > 3 ? 1.35 : 0; B.add('soft', cyl(.02, .02, 2.2, 6), '#a0587a', x, 4.8 + o, z); B.add('gloss', G('shadeG', () => new THREE.LatheGeometry([[.08, .5], [.2, .46], [.42, .2], [.52, 0], [.46, 0], [.36, .2], [.14, .42]].map(p => new THREE.Vector2(...p)), 24)), T[1], x, 3.62 + o, z); B.add('glow', sph(12, 9), '#fff3c4', x, 3.64 + o, z, 0, 0, 0, .2); const l = new THREE.PointLight('#ffcf8f', 17 * k, 10, 1.6); l.position.set(x, 3.2, z); g.add(l); }
   const contactC = contact; if (bake || dine) {
   // counter: a lit glass case for the bakery and restaurant, wood elsewhere
   const food = kind === 'bakery' || kind === 'restaurant'; contact(-2.8, -2.3, 6, 2.4, .7);
@@ -528,3 +528,5 @@ export function buildRoom(kind) {
   boxes = [...base, ...boxes].map(([x, z, hw, hd]) => ({ rot: 0, h: 9, x, z, hw, hd })); const t = SPOTS[kind].talk;
   return { g, boxes, kind, boards, clerk: { x: keeper[0], z: keeper[1] }, talk: { x: t[0], z: t[1] } };
 }
+
+export { box, sph, cyl, tor, caneGeo, gumdrop, heartStar, G };

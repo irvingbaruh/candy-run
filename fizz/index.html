@@ -27,7 +27,8 @@ button:focus-visible{outline:4px solid #ffe95c;outline-offset:3px;border-radius:
 .ly{left:0;width:390px;pointer-events:none}
 canvas{left:0;top:0;width:390px;height:844px;pointer-events:none}
 .fr{border:0 solid #0000;border-width:20px 22px 21px;border-image:url(a/ui_cerceve.webp) 118 140 134 124/27px 32px 31px 29px/3px round;background:url(a/ui_dolgu.webp) center/cover padding-box,linear-gradient(#fad9e4,#fad9e4) center/calc(100% - 24px) calc(100% - 24px) no-repeat border-box;filter:drop-shadow(0 5px 5px #5a145a59)}
-.gp,.gw,.gy{border:0 solid #0000;display:flex;align-items:center;justify-content:center;gap:6px}
+.gp,.gw,.gy{width:max-content;padding-inline:1.5em;border:0 solid #0000;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.mid{left:50%;translate:-50% 0}.two{left:0;width:390px;display:flex;justify-content:center;align-items:center;gap:10px}
 .gp{border-image:url(a/ui_pembe.webp) 0 71 fill/0 1.15em/0 stretch;filter:drop-shadow(0 4px 3px #7a1f5a66);color:#fff;text-shadow:0 1px 3px #8d0f4fc0}
 .gw{border-image:url(a/ui_beyaz.webp) 0 76 fill/0 1.4em/0 stretch;filter:drop-shadow(0 4px 3px #7a1f5a59)}
 .gy{border-image:url(a/ui_sari.webp) 0 76 fill/0 1.2em/0 stretch;filter:drop-shadow(0 4px 3px #7a1f5a59)}
@@ -42,7 +43,7 @@ button:active:not(:disabled){transform:scale(.95)}
 #lvb{left:10px;top:12px;height:42px;padding:3px 17px 0 12px;font-size:17px;border:3px solid #ffd84a;border-radius:30px;background:linear-gradient(#9a4ce8,#6a25bb);color:#fff;display:flex;align-items:center;gap:4px}
 .col{top:84px;width:86px;height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .col small{font-size:13px;line-height:14px;color:#b5186a}.col div{display:flex;align-items:center;height:48px}
-#time{left:143px;top:64px;width:104px;height:40px;font-size:21px;padding-top:2px}
+#time{left:195px;translate:-50% 0;top:64px;min-width:104px;height:40px;font-size:21px;padding:2px 1.1em 0}
 #time.hot{animation:hot .5s ease-in-out infinite alternate}@keyframes hot{to{transform:scale(1.14)}}
 #score{left:125px;top:82px;width:140px;height:74px;border-radius:20px;padding-top:25px;font-size:34px;line-height:44px;text-align:center;box-shadow:0 0 0 3px #ffe95c,0 3px 5px 2px #781e5a59}
 .tl{top:768px;width:62px;height:62px}.tl img{filter:drop-shadow(0 2px 1px #5a003c73) drop-shadow(0 0 1.5px #fff)}
@@ -52,20 +53,20 @@ button:active:not(:disabled){transform:scale(.95)}
 #max.hot{animation:mx .35s ease-in-out infinite alternate}@keyframes mx{to{box-shadow:0 0 0 2px #fff,0 0 18px 8px #ff286ee0;transform:scale(1.1)}}
 #tip{left:50%;top:420px;transform:translateX(-50%);max-width:250px;padding:11px 16px 8px;border-radius:20px;background:#fff;box-shadow:0 0 0 3px #ff4fa3,0 8px 14px #5a2f8659;text-align:center;font-size:19px;line-height:23px;width:max-content}
 #say{left:0;top:330px;width:390px;text-align:center;pointer-events:none}
-#say img{width:350px;max-height:90px;object-fit:contain;animation:say 1.5s cubic-bezier(.2,1.6,.4,1) both}#say .gp{display:inline-flex;height:40px;padding:3px 26px 0;animation:say 1.5s .08s cubic-bezier(.2,1.6,.4,1) both}
+#say img{width:350px;max-height:90px;object-fit:contain;animation:say 1.5s cubic-bezier(.2,1.6,.4,1) both}#say .gp{display:inline-flex;height:44px;font-size:20px;padding:3px 1.5em 0;animation:say 1.5s .08s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes say{0%{transform:scale(.2) rotate(-12deg);opacity:0}25%{transform:scale(1.06) rotate(-3deg);opacity:1}35%,78%{transform:scale(1) rotate(-3deg);opacity:1}100%{transform:scale(1.05) translateY(-30px) rotate(-3deg);opacity:0}}
 /* screens */
 .scr{inset:0;z-index:5}.scr>*{position:absolute}
 .dim{background:#3d158073}
-#play{left:80px;top:712px;width:230px;height:74px;font-size:31px;padding-top:5px}
-.sm{height:46px;font-size:17px;padding-top:3px}
+#play{top:710px;min-width:220px;height:74px;font-size:31px;padding-top:5px}
+.sm{height:46px;font-size:17px;padding-top:3px;min-width:112px}
 .pan{left:14px;width:362px;border-width:27px 30px 30px;border-image-width:36px 42px 40px 38px}
 .ttl{left:0;width:390px;text-align:center;font-size:27px;color:#b5186a}
-#grid{left:52px;top:236px;width:286px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px 12px}
-#grid button{height:78px;border-radius:20px;color:#fff;font-size:28px;position:relative;padding:0 0 20px;box-shadow:inset 0 -6px 0 #0000002b,inset 0 3px 0 #ffffff73,0 0 0 3px #fff,0 4px 6px 2px #78285a55}
-#grid button i{position:absolute;left:0;right:0;bottom:7px;display:flex;justify-content:center;gap:1px}#grid i img{width:20px}#grid button:disabled{filter:grayscale(.75) brightness(1.08);opacity:.75}
-.hills{background:linear-gradient(#ff8fc4,#f0458f)}.falls{background:linear-gradient(#ffc05c,#f58012)}.sea{background:linear-gradient(#6fe3da,#1fa9b8)}.neon{background:linear-gradient(#a974ff,#5f25c8)}
-.rows{left:50px;width:290px}.rows div{display:flex;align-items:center;height:40px;font-size:19px}.rows span:first-child{width:46px;height:40px;display:flex;align-items:center;justify-content:center}.rows span:nth-child(2){flex:1;padding:4px 0 0 8px}.rows span:nth-child(3){width:44px;padding-top:4px;color:#8a5ab4;font-size:17px}.rows span:last-child{width:54px;padding-top:4px;text-align:right;color:#b5186a}
+#grid{left:46px;top:230px;width:298px;display:grid;grid-template-columns:repeat(3,1fr);gap:11px 12px}
+#grid button{height:92px;border-radius:20px;background:center/cover;color:#fff;position:relative;box-shadow:0 0 0 3px #fff,0 4px 6px 2px #78285a55}
+#grid b{position:absolute;left:-5px;top:-5px;min-width:32px;height:32px;padding:3px 6px 0;border-radius:16px;background:#6a25bb;box-shadow:0 0 0 2.5px #ffd84a;font-size:19px;line-height:28px}
+#grid i{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:1px}#grid i img{width:24px}#grid i svg{margin-bottom:22px;filter:drop-shadow(0 1px 3px #3d1580)}#grid button:disabled{filter:saturate(.45) brightness(.86);cursor:default}
+.rows{left:50px;width:290px}.rows div{display:flex;align-items:center;height:40px;font-size:19px}.rows span:first-child{width:46px;height:40px;display:flex;align-items:center;justify-content:center}.rows span:nth-child(2){flex:1;padding:4px 0 0 8px;font-size:18px;white-space:nowrap}.rows span:nth-child(3){width:44px;padding-top:4px;color:#8a5ab4;font-size:17px}.rows span:last-child{width:54px;padding-top:4px;text-align:right;color:#b5186a}
 .how{left:46px;top:246px;width:298px;display:grid;gap:9px;font-size:17px;line-height:20px}.how div{display:grid;grid-template-columns:112px 1fr;gap:10px;align-items:center}.how p{margin:0;display:flex;align-items:center;justify-content:center;height:46px;border-radius:16px;background:#ffffffa6}.how img{width:32px;height:32px}
 #friends{left:20px;top:636px;width:350px;display:flex;justify-content:space-between}#friends button{width:52px;height:52px;border-radius:50%;background:radial-gradient(#fff,#ffc3e4);box-shadow:0 0 0 3px #fff,0 3px 6px 2px #78285a4d;overflow:hidden;position:relative}#friends button[aria-pressed=true]{box-shadow:0 0 0 4px #ffd23f,0 0 0 6px #6a25bb}#friends i{position:absolute;left:-6px;top:3px;width:64px;height:135px;background-size:800% 100%}
 #load{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#ff9fcb;color:#fff;font-size:22px}#load img{width:min(70vw,300px)}#bar{width:234px;height:16px;border-radius:8px;background:#ffc6e0}#bar i{display:block;height:100%;width:4%;border-radius:8px;background:#ffd23f;transition:width .2s}
@@ -83,7 +84,7 @@ button:active:not(:disabled){transform:scale(.95)}
   <div class="who" id="me" style="left:0;top:680px"></div>
   <div id="hud">
     <button id="lvb" aria-label="Levels"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="lvn">Level 1</span></button>
-    <div class="gw" style="left:148px;top:12px;width:112px;height:42px;font-size:18px"><img src="a/coin.webp" alt="coins" width="27"><span id="coins" style="padding-top:3px">0</span></div>
+    <div class="gw" data-max="150" style="right:120px;top:12px;min-width:104px;height:42px;font-size:18px;padding-inline:1em"><img src="a/coin.webp" alt="coins" width="27"><span id="coins" style="padding-top:3px">0</span></div>
     <button class="rb" id="snd" aria-label="Sound" aria-pressed="true" style="left:280px;top:10px;width:46px;height:46px"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path class="w" d="M17 8.5a5 5 0 010 7"/></svg></button>
     <button class="rb" id="pau" aria-label="Pause" style="left:334px;top:10px;width:46px;height:46px"><svg width="21" height="21" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="5" y="3" width="5" height="18" rx="2.4"/><rect x="14" y="3" width="5" height="18" rx="2.4"/></svg></button>
     <div class="fr" style="left:8px;top:62px;width:374px;height:112px"></div>
@@ -106,15 +107,14 @@ button:active:not(:disabled){transform:scale(.95)}
     <img src="a/t_fizz.webp" alt="Fizz" style="left:127px;top:128px;width:136px">
     <div class="ink" style="left:60px;top:594px;width:270px;height:34px;padding-top:7px;border-radius:18px;text-align:center;font-size:17px">Pick your friend</div>
     <div id="friends"></div>
-    <button class="gp" id="play">Play</button>
-    <button class="gw sm" id="blv" style="left:60px;top:790px;width:126px">Levels</button>
-    <button class="gw sm" id="bhow" style="left:200px;top:790px;width:134px">How to play</button>
+    <button class="gp mid" id="play">Play</button>
+    <div class="two" style="top:788px"><button class="gw sm" id="blv">Levels</button><button class="gw sm" id="bhow">How to play</button></div>
   </section>
 
   <section class="scr dim" id="levels" hidden>
-    <div class="fr pan" style="top:150px;height:520px"></div><div class="ttl" style="top:194px">Pick a level</div>
+    <div class="fr pan" style="top:136px;height:564px"></div><div class="ttl" style="top:184px">Pick a world</div>
     <div id="grid"></div>
-    <button class="gp" data-go="home" style="left:120px;top:690px;width:150px;height:58px;font-size:23px;padding-top:4px">Back</button>
+    <button class="gp mid" data-go="home" style="top:716px;min-width:150px;height:58px;font-size:23px;padding-top:4px">Back</button>
   </section>
 
   <section class="scr dim" id="how" hidden>
@@ -127,14 +127,15 @@ button:active:not(:disabled){transform:scale(.95)}
       <div><p><img src="a/br.webp" alt=""><img src="a/fy.webp" alt=""><img src="a/cg.webp" alt=""></p><span>Bears and fruits float. Cubes sink</span></div>
       <div><p style="font-size:15px;text-align:center;line-height:17px">Drag, tap,<br>swipe down</p><span>Move, turn, drop. Arrow keys work too</span></div>
     </div>
-    <button class="gp" data-go="home" style="left:120px;top:690px;width:150px;height:58px;font-size:23px;padding-top:4px">Got it</button>
+    <button class="gp mid" id="hok" style="top:690px;min-width:150px;height:60px;font-size:24px;padding-top:4px">Got it</button>
   </section>
 
   <section class="scr dim" id="pause" hidden>
-    <div class="fr pan" style="top:270px;height:300px"></div><div class="ttl" style="top:318px">Paused</div>
-    <button class="gp" id="res" style="left:95px;top:364px;width:200px;height:62px;font-size:25px;padding-top:4px">Keep playing</button>
-    <button class="gw sm" id="again" style="left:112px;top:434px;width:166px">Start over</button>
-    <button class="gw sm" id="quit" style="left:112px;top:484px;width:166px">Levels</button>
+    <div class="fr pan" style="top:246px;height:352px"></div><div class="ttl" style="top:294px">Paused</div>
+    <button class="gp mid" id="res" style="top:338px;min-width:200px;height:62px;font-size:25px;padding-top:4px">Keep playing</button>
+    <button class="gw sm mid" id="phow" style="top:408px;min-width:172px">How to play</button>
+    <button class="gw sm mid" id="again" style="top:460px;min-width:172px">Start over</button>
+    <button class="gw sm mid" id="quit" style="top:512px;min-width:172px">Levels</button>
   </section>
 
   <section class="scr dim" id="end" hidden>
@@ -144,15 +145,14 @@ button:active:not(:disabled){transform:scale(.95)}
     <div class="fr pan" id="epan" style="top:372px;height:312px"></div>
     <div class="rows" id="er" style="top:410px"></div>
     <div class="ink" id="es" style="left:62px;top:612px;width:266px;height:44px;border-radius:18px;display:flex;align-items:center;justify-content:space-between;padding:3px 18px 0"><span style="font-size:19px;color:#ffe95c">SCORE</span><span id="ev" style="font-size:30px"></span></div>
-    <div class="gw" id="ec" style="left:128px;top:692px;width:134px;height:42px;font-size:19px"><img src="a/coin.webp" alt="coins" width="27"><span id="en" style="padding-top:3px"></span></div>
-    <button class="gy" id="more" style="left:72px;top:690px;width:246px;height:54px;font-size:19px;padding-top:4px"></button>
-    <button class="gp" id="next" style="left:148px;top:752px;width:216px;height:70px;font-size:28px;padding-top:5px">Next level</button>
-    <button class="gw" id="back" style="left:22px;top:759px;width:118px;height:58px;font-size:20px;padding-top:4px">Levels</button>
+    <div class="gw mid" id="ec" style="top:692px;min-width:120px;height:42px;font-size:19px"><img src="a/coin.webp" alt="coins" width="27"><span id="en" style="padding-top:3px"></span></div>
+    <button class="gy mid" id="more" style="top:690px;height:54px;font-size:19px;padding-top:4px"></button>
+    <div class="two" style="top:752px"><button class="gw" id="back" style="height:58px;font-size:20px;padding-top:4px">Levels</button><button class="gp" id="next" data-max="238" style="height:70px;font-size:27px;padding-top:5px">Next level</button></div>
   </section>
 </main>
-<script src="rules.js?v=2d72540f"></script>
+<script src="rules.js?v=e0ef3d5b"></script>
 <script>const $ = i => document.getElementById(i), ME = { n: 'boy' };</script>
-<script src="sfx.js?v=2d72540f"></script>
-<script src="game.js?v=2d72540f"></script>
+<script src="sfx.js?v=e0ef3d5b"></script>
+<script src="game.js?v=e0ef3d5b"></script>
 </body>
 </html>

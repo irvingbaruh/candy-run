@@ -79,19 +79,19 @@ function swim(g, tiers = [2, 1]) {
 // Falling pair: the second piece sits right, above, left or below the first
 const TURN = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const LEVELS = [
-  // w world, n colours, goal [tier, count], s seconds, v rows per second, rb pairs between rainbows, fill rows at the start
+  // every level is its own world. w world, n colours, goal [tier, count], s seconds, v rows per second, rb pairs between rainbows, fill rows at the start
   { w: 'hills', n: 3, goal: [1, 4], s: 75, v: 1.5, rb: 0 },
-  { w: 'hills', n: 3, goal: [2, 1], s: 100, v: 1.6, rb: 0 },
-  { w: 'hills', n: 3, goal: [2, 3], s: 130, v: 1.7, rb: 12 },
-  { w: 'falls', n: 4, goal: [1, 8], s: 90, v: 1.8, rb: 12 },
-  { w: 'falls', n: 4, goal: [2, 3], s: 160, v: 1.9, rb: 12 },
+  { w: 'choco', n: 3, goal: [2, 1], s: 100, v: 1.6, rb: 0 },
+  { w: 'ice', n: 3, goal: [2, 3], s: 130, v: 1.7, rb: 12 },
+  { w: 'eggs', n: 4, goal: [1, 8], s: 90, v: 1.8, rb: 12 },
+  { w: 'sea', n: 4, goal: [2, 3], s: 160, v: 1.9, rb: 12 },
   { w: 'falls', n: 3, goal: [3, 1], s: 190, v: 2.0, rb: 14 },
-  { w: 'sea', n: 4, goal: [2, 4], s: 165, v: 2.0, rb: 11, fill: 1 },
-  { w: 'sea', n: 4, goal: [1, 14], s: 105, v: 2.1, rb: 11, fill: 2 },
-  { w: 'sea', n: 3, goal: [3, 2], s: 280, v: 2.1, rb: 12 },
+  { w: 'jungle', n: 4, goal: [2, 4], s: 165, v: 2.0, rb: 11, fill: 1 },
+  { w: 'castle', n: 4, goal: [1, 14], s: 105, v: 2.1, rb: 11, fill: 2 },
+  { w: 'cream', n: 3, goal: [3, 2], s: 280, v: 2.1, rb: 12 },
   { w: 'neon', n: 4, goal: [2, 5], s: 170, v: 2.3, rb: 11, fill: 2 },
-  { w: 'neon', n: 4, goal: [3, 1], s: 240, v: 2.4, rb: 11 },
-  { w: 'neon', n: 4, goal: [3, 2], s: 320, v: 2.6, rb: 10, fill: 1 },
+  { w: 'night', n: 4, goal: [3, 1], s: 240, v: 2.4, rb: 11 },
+  { w: 'disco', n: 4, goal: [3, 2], s: 320, v: 2.6, rb: 10, fill: 1 },
 ];
 function colours(n, rnd) { let bag = []; return () => { if (!bag.length) { for (const c of 'rygp'.slice(0, n)) bag.push(c, c, c); bag.sort(() => rnd() - .5); } return bag.pop(); }; }
 function startFill(rows, pick) {   // a few cubes at the start, never a ready group

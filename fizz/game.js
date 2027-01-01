@@ -1,9 +1,13 @@
 // Squizy Fizz: drawing, input and the flow of a level. The rules live in rules.js.
 {
 const W = 390, H = 844, CELL = 46, X0 = 57, FLOOR = 690, SURF = 246, KINDS = { r: 'cfbm', y: 'cfbm', g: 'cfbm', p: 'cfbm' };
-const WORLDS = {
-  hills: { soda: '255,120,185', deep: '#f0458f' }, falls: { soda: '255,160,50', deep: '#f58012' },
-  sea: { soda: '70,214,214', deep: '#1fa9b8' }, neon: { soda: '150,90,255', deep: '#5f25c8', n: 'n' } };
+const WORLDS = {                          // soda = spill colour, d = which frosting drips, r = which cream ring
+  hills: { name: 'Lollipop Hills', soda: '255,120,185' }, choco: { name: 'Chocolate Sunset', soda: '206,132,72', d: 'c' },
+  ice: { name: 'Frozen Sundae', soda: '128,178,253' }, eggs: { name: 'Sunny Eggs', soda: '255,222,80' },
+  sea: { name: 'Bubblegum Bay', soda: '70,214,214' }, falls: { name: 'Soda Falls', soda: '255,160,50' },
+  jungle: { name: 'Jelly Jungle', soda: '163,222,77' }, castle: { name: 'Cookie Castle', soda: '255,146,122' },
+  cream: { name: 'Cookies & Cream', soda: '242,234,235', d: 'c' }, neon: { name: 'Neon Night', soda: '150,90,255', d: 'n', r: 'n' },
+  night: { name: 'Starry Candy', soda: '87,123,248', d: 'b', r: 'n' }, disco: { name: 'Candy Disco', soda: '248,80,200', d: 'p', r: 'n' } };
 const PEOPLE = ['boy', 'girl', 'man', 'c4', 'c5', 'c6'], CREW = [['c6', -6], ['boy', 62], ['man', 140], ['girl', 218], ['c4', 290]];
 const TOOL = [{ n: 'Straw', p: 60 }, { n: 'Extra time', p: 80 }, { n: 'Shuffle', p: 50 }];
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -29,7 +33,7 @@ const load = k => IMG[k] ||= new Promise((ok, no) => { const i = new Image(); i.
 const pic = k => IMG['#' + k];
 const kind = p => p.c === '*' ? 'rainbow' : 'cfbm'[p.t] + p.c;
 const PIECES = ['rainbow']; for (const c of 'rygp') for (const t of 'cfbm') PIECES.push(t + c);
-const worldPics = w => { const n = WORLDS[w].n || ''; return ['bg_' + w, 'gb_' + w, 'gf_' + w, `drip${n}_b`, `drip${n}_f`, 'ring' + n]; };
+const worldPics = w => { const { d = '', r = '' } = WORLDS[w]; return ['bg_' + w, 'gb_' + w, 'gf_' + w, 'splash_' + w, `drip${d}_b`, `drip${d}_f`, 'ring' + r]; };
 
 // ---------- stage and canvases
 const stage = $('stage'), mid = $('mid').getContext('2d'), fx = $('fx').getContext('2d'); let SC = 1, PX = 1;
@@ -42,13 +46,13 @@ function size() {
 addEventListener('resize', size); size();
 let world = '';
 function setWorld(w) {
-  if (world === w) return Promise.resolve(); world = w; const n = WORLDS[w].n || '';
+  if (world === w) return Promise.resolve(); world = w; const { d = '', r = '' } = WORLDS[w];
   return Promise.all(worldPics(w).map(load)).then(() => {
     if (world !== w) return;
     $('bg').src = src('bg_' + w); $('far').style.backgroundImage = `url(${src('bg_' + w)})`;
     const ly = (k, y = 176, h = 570) => `<img class="ly" src="${src(k)}" alt="" style="position:absolute;top:${y}px;height:${h}px">`;
-    $('glass').innerHTML = ly('gb_' + w) + ly('rays') + ly(`drip${n}_b`) + ly('straw');
-    $('front').innerHTML = ly('gf_' + w) + ly(`drip${n}_f`) + ly('ring' + n, 676, 96) + '<img class="mas" src="a/maskot.webp" alt="" style="position:absolute;left:44px;top:181px">';
+    $('glass').innerHTML = ly('gb_' + w) + ly('rays') + ly(`drip${d}_b`) + ly('straw');
+    $('front').innerHTML = ly('gf_' + w) + ly(`drip${d}_f`) + ly('ring' + r, 676, 96) + '<img class="mas" src="a/maskot.webp" alt="" style="position:absolute;left:44px;top:181px">';
   });
 }
 
@@ -201,7 +205,7 @@ function over(dt) {                        // above the frosting: marshmallows, 
     if (f.img) {                           // marshmallow
       const up = clamp(f.t / .62, 0, 1), y = f.t < .62 ? f.y0 + (232 - f.y0) * up * up : 232 - Math.sin(Math.min(1, (f.t - .62) / .7) * Math.PI / 2) * 42 - Math.max(0, f.t - 1.4) * 420, x = f.x0 + (195 - f.x0) * ease(clamp(f.t / 1, 0, 1)) * .55, s = f.t < .62 ? 46 + up * 50 : 96 + Math.sin(Math.min(1, (f.t - .62) / .3) * Math.PI) * 26;
       if (f.t < .62 && Math.random() < .7) fizz(x, y + 20, 2);
-      if (f.t > .56 && f.t < 1.5) { const q = (f.t - .56) / .94; c.save(); c.globalAlpha = clamp((1 - q) * 2.4, 0, 1); c.translate(x, 262); c.scale(.5 + ease(Math.min(1, q * 3)) * .6, Math.sin(Math.min(1, q * 1.15) * Math.PI) * 1.15 + .02); if (world !== 'hills') c.filter = { falls: 'hue-rotate(58deg) saturate(1.3) brightness(1.1)', sea: 'hue-rotate(205deg) brightness(1.1)', neon: 'hue-rotate(-65deg)' }[world]; c.drawImage(pic('splash'), -115, -112, 230, 150); c.restore(); }
+      if (f.t > .56 && f.t < 1.5) { const q = (f.t - .56) / .94; c.save(); c.globalAlpha = clamp((1 - q) * 2.4, 0, 1); c.translate(x, 262); c.scale(.5 + ease(Math.min(1, q * 3)) * .6, Math.sin(Math.min(1, q * 1.15) * Math.PI) * 1.15 + .02); c.drawImage(pic('splash_' + world), -115, -112, 230, 150); c.restore(); }
       c.save(); c.translate(x, y); c.rotate(Math.sin(f.t * 5) * .16); c.shadowColor = '#78145a70'; c.shadowBlur = 14 * PX; c.shadowOffsetY = 7 * PX; c.drawImage(pic(f.img), -s / 2, -s / 2, s, s); c.restore();
     } else if (f.spill) {
       c.fillStyle = `rgba(${WORLDS[world].soda},.93)`; f.y += f.vy * dt; f.vy += 620 * dt; f.x += f.vx * dt; c.beginPath(); c.ellipse(f.x, f.y, f.z, f.z * 1.25, 0, 0, 7); c.fill(); c.fillStyle = '#ffffffb5'; c.beginPath(); c.arc(f.x - f.z * .3, f.y - f.z * .4, f.z * .25, 0, 7); c.fill();
@@ -254,7 +258,7 @@ function hud() {
   TOOL.forEach((t, i) => { const b = $('t' + i), n = save.tools[i], e = b.lastElementChild; e.textContent = n || t.p; e.className = n ? '' : 'buy'; b.setAttribute('aria-label', n ? `${t.n}, ${n} left` : `${t.n}, costs ${t.p} coins`); });
   $('t0').classList.toggle('on', straw);
 }
-let sayT; function say(img, txt) { clearTimeout(sayT); tip(''); $('say').innerHTML = (img ? `<img src="${src(img)}" alt="">` : '') + (txt ? `<div><span class="gp">${txt}</span></div>` : ''); sayT = setTimeout(() => $('say').innerHTML = '', 1500); }
+let sayT; function say(img, txt) { clearTimeout(sayT); tip(''); $('say').innerHTML = (img ? `<img src="${src(img)}" alt="">` : '') + (txt ? `<div><span class="gp">${txt}</span></div>` : ''); fit(); sayT = setTimeout(() => $('say').innerHTML = '', 1500); }
 const TIPS = ['Drag sideways to move', 'Tap to turn it', 'Swipe down to drop', '3 alike make a fruit!'];
 function tip(t) { $('tip').hidden = !t; if (t) $('tip').textContent = t; }
 function tips() {
@@ -265,9 +269,10 @@ function tips() {
   tip('');
 }
 
+function fit() { for (const e of document.querySelectorAll('.gp,.gw,.gy')) { if (!e.offsetWidth) continue; e.style.fontSize = ''; const max = +e.dataset.max || 372; let z = parseFloat(getComputedStyle(e).fontSize); while (e.offsetWidth > max && z > 12) e.style.fontSize = --z + 'px'; } }
 // ---------- flow
 const SCR = ['home', 'levels', 'how', 'pause', 'end']; let paused = false;
-function show(id) { for (const s of SCR) $(s).hidden = s !== id; const m = id === 'home' || id === 'levels' || id === 'how'; $('hud').hidden = m; $('me').hidden = m; if (id === 'levels') grid(); if (id === 'home') people(); }
+function show(id) { for (const s of SCR) $(s).hidden = s !== id; const m = id === 'home' || id === 'levels' || (id === 'how' && mode === 'home'); $('hud').hidden = m; $('me').hidden = m; if (id === 'levels') grid(); if (id === 'home') people(); fit(); }
 function toHome(id = 'home') {
   mode = 'home'; paused = false; danger = false; straw = false; pieces.clear(); flies.length = 0; pair = null; tip(''); $('say').innerHTML = ''; SFX.ambient(0); SFX.mood(0); setWorld(LEVELS[nextLv() - 1].w).then(() => show(id)); show(id);
   const set = ['rygyrg', 'gyrpyr', 'prygrp', 'rgpyrg', 'yprgyp', 'gr ypr'], t = [0, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 0, 0]; let i = 0;
@@ -277,7 +282,7 @@ async function begin(i) {
   lv = i; L = LEVELS[i]; SFX.start(); await setWorld(L.w); show(''); pieces.clear(); flies.length = 0; dots.length = 0; beams.length = 0;
   pick = colours(L.n, Math.random); g = startFill(L.fill || 0, pick); g = g.map((col, c) => col.map((q, r) => { const p = mk(q.c, q.t); p.x = cellX(c); p.y = cellY(r) - 320 - r * 30; return p; }));
   script = i === 0 ? ['rr', 'yr', 'yy', 'gg'] : []; since = L.rb ? L.rb - 5 : 0; pts = 0; made = [0, 0, 0, 0]; rainbows = rainPts = 0; goalN = L.goal[1]; left = L.s; used = false; danger = false; straw = false; drops = 0; last = []; chain = 0; swam = true; pair = null; paused = false;
-  $('max').classList.remove('hot'); next = [draw2()]; hud(); clock(); SFX.ambient(.5); cheer(1); mode = 'gap'; wait = .7;
+  $('max').classList.remove('hot'); next = [draw2()]; hud(); clock(); SFX.ambient(.5); cheer(1); mode = 'gap'; wait = 1.3; say('', WORLDS[L.w].name); if (LEVELS[i + 1]) worldPics(LEVELS[i + 1].w).forEach(k => load(k).catch(() => 0));
 }
 function end(won, why) {
   $('et').src = src(won ? 't_sweet' : why === 'time' ? 't_time' : 't_over'); $('et').alt = won ? 'Sweet!' : why === 'time' ? "Time's up!" : 'Overflow!';
@@ -292,7 +297,7 @@ function end(won, why) {
   const v = [made[1], made[2], made[3]], made2 = [im('mr'), im('br'), im('fr')], sum = pts - rainPts, parts = [['mr', 'Marshmallows', v[2], v[2] * 200], ['br', 'Jelly bears', v[1], v[1] * 50], ['fr', 'Fruits', v[0], v[0] * 10]].filter(q => q[2]);
   const rows = parts.slice(0, 3).map(q => row(im(q[0]), q[1], 'x' + q[2], num(q[3]))), base = parts.reduce((s, q) => s + q[3], 0); if (pts - base) rows.push(row(im('rainbow'), 'Bonus', '', num(pts - base)));
   if (won) rows.push(row('<svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" stroke="#e02b84" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13.5" r="8"/><path d="M12 9.5v4l2.6 2M9.5 2.5h5" fill="none"/></svg>', 'Time left', sec + 's', num(tb)));
-  $('er').innerHTML = rows.join('') || '<p style="margin:0;text-align:center">So close! Try a slower start.</p>'; $('er').style.top = 410 + (5 - Math.max(1, rows.length)) * 18 + 'px'; $('ev').textContent = num(total); $('en').textContent = '+' + coins; $('ec').hidden = !won;
+  $('er').innerHTML = rows.join('') || '<p style="margin:0;text-align:center">No candies this time. Try again!</p>'; $('er').style.top = 410 + (5 - Math.max(1, rows.length)) * 18 + 'px'; $('ev').textContent = num(total); $('en').textContent = '+' + coins; $('ec').hidden = !won;
   const can = !won && !used; $('more').hidden = !can; if (can) { $('more').innerHTML = `${why === 'time' ? 'Get 30 more seconds' : 'Drink the top 4 rows'} <img src="a/coin.webp" alt="coins" width="24">60`; $('more').disabled = save.coins < 60; $('more').style.opacity = save.coins < 60 ? .55 : 1; $('more').dataset.why = why; }
   $('next').textContent = won ? (lv + 1 < LEVELS.length ? 'Next level' : 'Play again') : 'Try again'; $('next').dataset.go = won && lv + 1 < LEVELS.length ? lv + 1 : lv; show('end');
 }
@@ -349,11 +354,14 @@ addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('visibilitychange', () => document.hidden && pause());
 
 // ---------- buttons
-function grid() { const o = open(); $('grid').innerHTML = LEVELS.map((q, i) => `<button class="${q.w}" data-l="${i}" ${i < o ? '' : 'disabled'} aria-label="Level ${i + 1}, ${save.stars[i] || 0} stars">${i + 1}<i>${[0, 1, 2].map(s => `<img src="${src(s < (save.stars[i] || 0) ? 'star1' : 'star0')}" alt="">`).join('')}</i></button>`).join(''); }
+function grid() { const o = open(); $('grid').innerHTML = LEVELS.map((q, i) => `<button data-l="${i}" ${i < o ? '' : 'disabled'} aria-label="Level ${i + 1}, ${WORLDS[q.w].name}, ${save.stars[i] || 0} stars" style="background-image:url(a/th_${q.w}.webp)"><b>${i + 1}</b><i>${i < o ? [0, 1, 2].map(s => `<img src="${src(s < (save.stars[i] || 0) ? 'star1' : 'star0')}" alt="">`).join('') : '<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M6 10V8a6 6 0 0112 0v2h1a1 1 0 011 1v9a1 1 0 01-1 1H5a1 1 0 01-1-1v-9a1 1 0 011-1zm3 0h6V8a3 3 0 00-6 0z"/></svg>'}</i></button>`).join(''); }
 function people() { $('friends').innerHTML = PEOPLE.map(n => `<button data-n="${n}" aria-label="Friend ${PEOPLE.indexOf(n) + 1}" aria-pressed="${n === ME.n}"><i style="background-image:url(a/${n}_e.webp)"></i></button>`).join(''); $('play').textContent = save.stars.some(Boolean) ? 'Play level ' + nextLv() : 'Play'; }
 $('grid').onclick = e => { const b = e.target.closest('button'); if (b) begin(+b.dataset.l); };
 $('friends').onclick = e => { const b = e.target.closest('button'); if (!b) return; ME.n = save.me = b.dataset.n; keep(); SFX.coin(); SFX.vox('y', { gp: 0 }); people(); };
-$('play').onclick = () => begin(nextLv() - 1); $('blv').onclick = () => show('levels'); $('bhow').onclick = () => show('how');
+let after = null; const how = f => { after = f; $('hok').textContent = f && mode === 'home' ? 'Let’s play!' : 'Got it'; show('how'); };
+$('play').onclick = () => { if (save.seen) return begin(nextLv() - 1); SFX.start(); how(() => begin(nextLv() - 1)); };
+$('blv').onclick = () => show('levels'); $('bhow').onclick = () => how(null); $('phow').onclick = () => how(() => show('pause'));
+$('hok').onclick = () => { save.seen = 1; keep(); const f = after; after = null; f ? f() : show('home'); };
 for (const b of document.querySelectorAll('[data-go="home"]')) b.onclick = () => show('home');
 $('lvb').onclick = $('pau').onclick = pause; $('res').onclick = unpause; $('again').onclick = () => begin(lv); $('quit').onclick = $('back').onclick = () => toHome('levels');
 $('next').onclick = e => begin(+e.currentTarget.dataset.go); $('more').onclick = e => resume(e.currentTarget.dataset.why); [0, 1, 2].forEach(i => $('t' + i).onclick = () => tool(i));
@@ -362,7 +370,7 @@ document.head.insertAdjacentHTML('beforeend', '<style>@keyframes pop{0%{scale:0}
 
 // ---------- start
 {
-  const first = [...PIECES, 'bubble', 'splash', 'rays', 'straw', 'star1', 'star0', ...worldPics(LEVELS[nextLv() - 1].w)]; let n = 0;
+  const first = [...PIECES, 'bubble', 'rays', 'straw', 'star1', 'star0', ...worldPics(LEVELS[nextLv() - 1].w)]; let n = 0;
   const bar = $('bar').firstElementChild, one = k => load(k).then(() => bar.style.width = ++n / first.length * 100 + '%');
   Promise.all([...first.map(one), document.fonts.load('800 20px SqB').catch(() => 0)]).then(() => { toHome(); requestAnimationFrame(frame); $('load').remove(); ['t_marsh', 't_pop', 't_sweet', 't_over', 't_time'].forEach(k => load(k).catch(() => 0)); })
     .catch(k => { $('load').querySelector('span').textContent = 'Could not load the candy. Please reload.'; console.error('missing', k); });

@@ -1,7 +1,7 @@
 // Driving rules. A car lives in road coordinates: s = metres along the road, x = metres from the middle (right +), Y = height, psi = nose angle.
 // The whole state is a handful of numbers, so a live opponent can later be sent over the network as is.
-import { HW } from './track.js?v=c3a4140d';
-import { sin, cos, abs, min, max, sign, exp, clamp, random } from './core.js?v=c3a4140d';
+import { HW } from './track.js?v=bda9a692';
+import { sin, cos, abs, min, max, sign, exp, clamp, random } from './core.js?v=bda9a692';
 export const VMAX = 30, VBOOST = 43, G = 25;
 export const newCar = (id, s, x) => ({ id, s, x, psi: 0, v: 0, Y: 0, vy: 0, vx: 0, st: 0, air: 0, ground: true, boost: 0, slick: 0, stuck: 0, spin: 0, inv: 0, fall: 0, back: 0, drift: 0, dd: 0, shield: 0, item: null, coins: 0, done: 0, in: { steer: 0, gas: 0, brake: 0 }, k: 1, on: {} });
 export function step(c, T, dt, fx) {

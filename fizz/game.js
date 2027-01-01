@@ -368,6 +368,9 @@ $('blv').onclick = () => show('levels'); $('bhow').onclick = () => how(null); $(
 $('hok').onclick = () => { save.seen = 1; keep(); const f = after; after = null; f ? f() : show('home'); };
 for (const b of document.querySelectorAll('[data-go="home"]')) b.onclick = () => show('home');
 $('lvb').onclick = $('pau').onclick = pause; $('res').onclick = unpause; $('again').onclick = () => begin(lv); $('quit').onclick = $('back').onclick = () => toHome('levels');
+// leave the game: back to Squizy World, or to the start screen when the game runs on its own
+const leave = e => { const r = e.currentTarget.getBoundingClientRect(); let solo = false; try { solo = sessionStorage.getItem('sq_solo') === 'fizz'; } catch { } if (window.SQW?.go && !solo) SQW.go('world', r.x + r.width / 2, r.y + r.height / 2); else toHome(); };
+$('exit').onclick = $('exit2').onclick = leave;
 $('next').onclick = e => begin(+e.currentTarget.dataset.go); $('more').onclick = e => resume(e.currentTarget.dataset.why); [0, 1, 2].forEach(i => $('t' + i).onclick = () => tool(i));
 { const old = $('snd').onclick; $('snd').onclick = e => { old(e); $('snd').querySelector('.w').style.display = $('snd').getAttribute('aria-pressed') === 'true' ? '' : 'none'; }; }
 document.head.insertAdjacentHTML('beforeend', '<style>@keyframes pop{0%{scale:0}60%{scale:1.2}100%{scale:1;opacity:1}}</style>');

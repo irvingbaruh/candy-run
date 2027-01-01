@@ -8,7 +8,9 @@ const seeded=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imu
 // Böylece her ada tek çizim çağrısıdır ve telefon daha az yorulur.
 export const LAYERS=['biscuit','dough','cookie','waffle','oreo','sugar','shell','glaze'],LN=512;
 const arr=srgb=>{const t=new THREE.DataArrayTexture(new Uint8Array(4*LAYERS.length).fill(srgb?235:128).map((v,i)=>!srgb&&i%4==2?255:i%4==3?255:v),1,1,LAYERS.length);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
-export const U={tA:{value:arr(true)},tN:{value:arr(false)},uLava:{value:new THREE.Color('#a85a20')},uDeep:{value:new THREE.Color('#4a2010')},uRim:{value:new THREE.Color('#ffd9c0')},uT:{value:0},uCoat:{value:1}};
+export const U={tA:{value:arr(true)},tN:{value:arr(false)},uLava:{value:new THREE.Color('#a85a20')},uDeep:{value:new THREE.Color('#4a2010')},uRim:{value:new THREE.Color('#ffd9c0')},uT:{value:0},uCoat:{value:1},uDark:{value:0},uLamp:{value:new THREE.Vector4()}};
+// karanlık dünya: oyuncunun feneri ve kulenin ışığı
+export const LAMP='uniform float uDark;uniform vec4 uLamp;float lampAt(vec2 p){return max(smoothstep(8.6,3.4,distance(p,uLamp.xy)),.85*smoothstep(8.,2.5,distance(p,uLamp.zw)));}';
 export const ready=(async()=>{const img=n=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src='a/t_'+n+'.webp'});
  const c=document.createElement('canvas');c.width=c.height=LN;const g=c.getContext('2d',{willReadFrequently:true});
  for(const[suf,key,srgb]of[['','tA',true],['_n','tN',false]]){const all=new Uint8Array(LN*LN*4*LAYERS.length);
@@ -20,7 +22,7 @@ export function candyMat(kind,fogC){const hill=kind=='hill',near=kind=='near',m=
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aK;attribute float aO;varying vec4 vK;varying float vO;varying vec2 vU;varying vec3 vW;')
    .replace('#include <begin_vertex>','#include <begin_vertex>\nvK=vec4(floor(aK.x*255./16.),aK.y,aK.z*2.008,aK.w);vO=aO;vU=uv;vW=(modelMatrix*vec4(transformed,1.)).xyz;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-   uniform sampler2DArray tA,tN;uniform vec3 uLava,uDeep,uRim;uniform float uT,uCoat;${hill?'uniform vec3 uFog;':''}varying vec4 vK;varying float vO;varying vec2 vU;varying vec3 vW;
+   uniform sampler2DArray tA,tN;uniform vec3 uLava,uDeep,uRim;uniform float uT,uCoat;${LAMP}${hill?'uniform vec3 uFog;':''}varying vec4 vK;varying float vO;varying vec2 vU;varying vec3 vW;
    mat3 frameOf(vec3 e,vec3 n,vec2 uv){vec3 q0=dFdx(e),q1=dFdy(e);vec2 s0=dFdx(uv),s1=dFdy(uv);vec3 a=cross(q1,n),b=cross(n,q0);vec3 T=a*s0.x+b*s1.x,B=a*s0.y+b*s1.y;float d=max(dot(T,T),dot(B,B));float k=d==0.?0.:inversesqrt(d);return mat3(T*k,B*k,n);}`)
    .replace('#include <map_fragment>',`float lay=floor(vK.x+.5);vec3 tc=texture(tA,vec3(vU,lay)).rgb;${near?`float fine=smoothstep(15.,10.,length(vViewPosition));if(fine>0.){vec3 td=texture(tA,vec3(vU*3.7+.3,lay)).rgb;tc*=mix(1.,clamp(dot(td,vec3(.333))/max(.05,dot(tc,vec3(.333))),.55,1.5),.38*fine);}`:''}diffuseColor.rgb*=tc;`)
    .replace('#include <normal_fragment_maps>',`vec3 baseN=normal;{vec2 a=texture(tN,vec3(vU,lay)).xy*2.-1.;${near?'if(fine>0.)a+=(texture(tN,vec3(vU*3.7+.3,lay)).xy*2.-1.)*.55*fine;':''}normal=normalize(frameOf(-vViewPosition,normal,vU)*normalize(vec3(a*vK.z,1.)));}`)
@@ -30,7 +32,8 @@ export function candyMat(kind,fogC){const hill=kind=='hill',near=kind=='near',m=
     float up=nW.y*.5+.5;outgoingLight+=mix(uLava*.06,uRim*.11+.03,up)*vK.y*(.35+.65*pow(1.-nv,3.))*vO;}
    outgoingLight*=mix(vec3(.34,.2,.24),vec3(1.),vO);outgoingLight+=diffuseColor.rgb*vK.w*(.1+.25*(1.-nv)*(1.-nv));
    outgoingLight+=uRim*diffuseColor.rgb*pow(1.-nv,3.)*(.25+.5*vK.y)*vO;
-   ${hill?'outgoingLight=mix(uFog,outgoingLight,.36+.42*smoothstep(-.5,6.,vW.y));':`// lav ışığı alttan vurur, tabana yapışan sıvı dalgayla çıkar iner
+   ${hill?'outgoingLight=mix(uFog,outgoingLight,.36+.42*smoothstep(-.5,6.,vW.y));outgoingLight*=mix(vec3(1.),vec3(.5,.45,.7),uDark);':`if(uDark>0.)outgoingLight*=mix(vec3(1.),mix(vec3(.1,.08,.2),vec3(1.12,1.,.84),lampAt(vW.xz)),uDark);
+// lav ışığı alttan vurur, tabana yapışan sıvı dalgayla çıkar iner
    if(vW.y<1.6){outgoingLight+=uLava*(diffuseColor.rgb*.8+.1)*saturate(.55-.55*nW.y)*exp(-abs(vW.y)*3.)*1.5;
    if(vW.y<.22){float ln=.1+.03*sin(vW.x*8.+vW.z*3.)+.03*sin(vW.z*9.-uT*1.3);float k=smoothstep(ln+.03,ln-.01,vW.y)*smoothstep(-1.1,-.5,vW.y)*uCoat;vec3 c=mix(uDeep,uLava,.45+.4*saturate(nW.y+.4));c+=vec3(.9)*pow(saturate(1.-abs(vW.y-ln+.02)*26.),3.)*.35;outgoingLight=mix(outgoingLight,c,k);}}`}
    #include <opaque_fragment>`)};

@@ -1,20 +1,21 @@
+// Her dünyanın tek bir yeni zorluğu var: boing (iki kat uzağa fırlatan adalar), slide (kayan ada oranı), dark (karanlık), thief (yumurta çalan kuş)
 // Dünyalar: gökyüzü, lav, ufuktaki tatlı tepeler, aylar
 import * as THREE from 'three';
-import {MAT,U,add,merge,pill,torus,ball,candyMat,pre} from './isles.js';
+import {MAT,U,add,merge,pill,torus,ball,candyMat,pre,LAMP} from './isles.js';
 const {sin,cos,PI,abs,min,max,hypot,sqrt,floor}=Math;
 export const seeded=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // set: o dünyada çıkan ada türleri
 export const WORLDS=[
  {name:'Chocolate River',sky:['#8a7fd6','#f2a0b4','#ffd29c'],cloud:'#fff0e2',lava:[[.23,.085,.03],[.52,.24,.09],[.74,.45,.24],[.2,.11,.05]],splash:'#6b3214',glow:'#c06a2c',hill:0,caps:['white','pink','lemon'],moons:[],hemi:['#fff2e0','#8a4a2c',1.15],sun:['#fff0d8',2.1],hero:'#ffffff',ember:'#ffe0a8',
-  set:['donut','oreo','macaron','swirl','waffle','marsh','pancake','macaron']},
+  set:['donut','oreo','macaron','swirl','waffle','donut','pancake','macaron'],slide:0},
  {name:'Jellybean Swamp',sky:['#3a86c8','#86d6d2','#f6cfee'],cloud:'#ffffff',lava:[[.22,.04,.36],[.55,.14,.72],[.93,.52,.95],[.25,.12,.3]],splash:'#9a34c8',glow:'#b04ae0',hill:1,caps:['mint','lemon','pink'],moons:['donut'],hemi:['#eefcff','#7a3a9a',1.2],sun:['#fffbe8',2],hero:'#ffffff',ember:'#f7c8ff',
-  set:['beans','lolly','flan','oreo','marsh','beans','macaron','donut']},
+  set:['beans','lolly','flan','oreo','marsh','flan','beans','marsh'],boing:1,slide:0,twist:'Marshmallows and flans throw you twice as far!'},
  {name:'Honey Falls',sky:['#3a80e2','#8cc6f8','#fff0c4'],cloud:'#ffffff',lava:[[.62,.3,.0],[.95,.6,.02],[1,.86,.35],[.3,.24,.05]],splash:'#f0a010',glow:'#ffb52a',hill:2,caps:['lemon','white','lemon'],moons:['cookie','donut'],hemi:['#fffbe8','#a86a10',1.2],sun:['#fff4cc',2.15],hero:'#ffffff',ember:'#fff2b0',
-  set:['cookie','pancake','waffle','oreo','flan','swirl','cookie','lolly']},
- {name:'Caramel Night',sky:['#0b0a30','#2c2068','#8a5aa6'],cloud:'#5c4398',lava:[[.33,.11,.01],[.78,.38,.05],[1,.7,.24],[.3,.18,.05]],splash:'#c8660c',glow:'#ff9a2c',hill:3,caps:['syrup','syrup','caramel'],moons:['cookie','macaron'],hemi:['#b8aaff','#a0561c',1],sun:['#cfd0ff',1.35],hero:'#d8c8f2',ember:'#ffcf70',stars:1,
-  set:['macaron','oreo','cookie','marsh','pancake','beans','donut','flan']},
+  set:['cookie','pancake','waffle','oreo','macaron','swirl','cookie','lolly'],slide:.42,twist:'Islands slide! Time your jump'},
+ {name:'Caramel Night',sky:['#070620','#171040','#33205c'],cloud:'#3a2a70',lava:[[.33,.11,.01],[.78,.38,.05],[1,.7,.24],[.3,.18,.05]],splash:'#c8660c',glow:'#ff9a2c',hill:3,caps:['syrup','syrup','caramel'],moons:['cookie','macaron'],hemi:['#b8aaff','#a0561c',1],sun:['#cfd0ff',1.35],hero:'#d8c8f2',ember:'#ffcf70',stars:1,
+  set:['macaron','oreo','cookie','swirl','pancake','beans','donut','lolly'],slide:0,dark:1,twist:'It is dark! Follow the glowing eggs'},
  {name:'Strawberry Cosmos',sky:['#090520','#3b0f55','#d0468e'],cloud:'#8c2f7c',lava:[[.5,.02,.18],[.9,.14,.38],[1,.6,.72],[.3,.12,.18]],splash:'#e83468',glow:'#ff5a8c',hill:4,caps:['white','rose','blue'],moons:['macaron','donut','cookie'],hemi:['#ffc8ec','#a02050',1.05],sun:['#ffe0f4',1.6],hero:'#f6dcf0',ember:'#ffc0dc',stars:1,
-  set:['lolly','marsh','cookie','oreo','beans','swirl','flan','macaron']}];
+  set:['lolly','marsh','cookie','oreo','beans','swirl','flan','macaron'],boing:1,slide:.25,thief:1,twist:'Keep moving: the bird steals eggs!'}];
 
 export function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 let flReady;export const flLoaded=new Promise(ok=>flReady=ok);
@@ -52,7 +53,7 @@ const lavaMat=new THREE.ShaderMaterial({uniforms:{dir:{value:new THREE.Vector2(0
  vertexShader:`uniform float t,lip;uniform vec2 dir,org;varying vec3 w;varying float d,ba;varying vec2 fl;void main(){vec4 p=modelMatrix*vec4(position,1.);p.y+=.05*sin(p.x*1.3+t*1.6)+.04*sin(p.z*1.1-t*2.);fl=p.xz;ba=0.;
   float e=dot(p.xz-org,dir)-lip;if(e>0.){float a=min(e/4.,1.5708);ba=a/1.5708;p.xz+=dir*(4.*sin(a)-e);p.y-=4.*(1.-cos(a))+max(0.,e-6.283);}
   w=p.xyz;vec4 v=viewMatrix*p;d=-v.z;gl_Position=projectionMatrix*v;}`,
- fragmentShader:`uniform float t;uniform vec3 fogC,c1,c2,c3,sp,skyC,nextC;uniform sampler2D tx,tn;varying vec3 w;varying float d,ba;varying vec2 fl;uniform vec2 dir,off;
+ fragmentShader:`uniform float t;uniform vec3 fogC,c1,c2,c3,sp,skyC,nextC;uniform sampler2D tx,tn;varying vec3 w;varying float d,ba;varying vec2 fl;uniform vec2 dir,off;${LAMP}
  float hs(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
  void main(){vec2 W=fl-off;vec2 uv=W*.034;vec2 q=texture2D(tx,uv*.8+vec2(t*.007,-t*.005)).gb-.5;vec2 p=uv+q*.11+vec2(0,t*.009);
  vec3 A=texture2D(tn,p).rgb,B=texture2D(tn,p*2.2+vec2(-t*.009,t*.006)).rgb;float h=A.r*.88+B.r*.12;vec2 gr=((A.gb-.5)*.88+(B.gb-.5)*.22)*.25;float lod=smoothstep(34.,8.,d);
@@ -74,7 +75,7 @@ const lavaMat=new THREE.ShaderMaterial({uniforms:{dir:{value:new THREE.Vector2(0
  float s=max(dot(n,hv),0.);c+=mix(c3,vec3(1.),.6)*(pow(s,220.)*.7+pow(s,22.)*.05)+c3*ring*.6;
  // ıslak yüzey: gökyüzü yansıması kenara doğru artar
  float fr=pow(1.-max(dot(n,V),0.),3.);c=mix(c,skyC,fr*.2)+sp*smoothstep(.68,.9,h)*.5;
- c+=(c3*.5+.35)*smoothstep(.0,.25,ba)*smoothstep(.75,.25,ba)*.55;c=mix(c,nextC,smoothstep(-8.,-40.,w.y));gl_FragColor=vec4(mix(c,fogC,smoothstep(20.,64.,d)*(1.-.6*ba)),1.);}`});
+ c+=(c3*.5+.35)*smoothstep(.0,.25,ba)*smoothstep(.75,.25,ba)*.55;c=mix(c,nextC,smoothstep(-8.,-40.,w.y));c=mix(c,fogC,smoothstep(20.,64.,d)*(1.-.6*ba));if(uDark>0.){float l=lampAt(w.xz);c*=mix(vec3(1.),mix(vec3(.17,.14,.3),vec3(1.06,.98,.86),l),uDark);}gl_FragColor=vec4(c,1.);}`});Object.assign(lavaMat.uniforms,{uDark:U.uDark,uLamp:U.uLamp});
 export const lava=new THREE.Mesh(new THREE.PlaneGeometry(190,190,128,128).rotateX(-PI/2),lavaMat);lava.frustumCulled=false;lava.renderOrder=3;
 
 // ---------- ufuktaki tepeler: her dünyada başka bir tatlı ----------

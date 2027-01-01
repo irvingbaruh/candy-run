@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {BASE,MAT,NAMES,proto,heightAt,candyMat,ready,models,R0,rim,add,pill,torus,ball} from './isles.js';
+import {U,BASE,MAT,NAMES,proto,heightAt,candyMat,ready,models,R0,rim,add,pill,torus,ball} from './isles.js';
 import {SOCK,castle} from './castle.js';
 import {WORLDS,seeded,canvasTex,HORIZON,sky,lava,hills,vents,moons,wave,applyWorld,tickWorld,flLoaded,bakeSky,setFalls,falls as fallsG,BEND} from './world.js';
 const {sin,cos,PI,abs,min,max,hypot,atan2,sqrt,floor,round,exp}=Math;
@@ -39,7 +39,8 @@ const emberM=new THREE.PointsMaterial({map:glowTex,size:.13,transparent:true,opa
 function tickEmbers(dt){for(let k=0;k<EN;k++){let y=eP[k*3+1]+dt*(.25+k%5*.09);if(y>4.2)y=.05;eP[k*3+1]=y;eP[k*3]+=sin(T*.9+k)*dt*.16;for(const[j,c,h]of[[0,camP.x,15],[2,camP.z,15]]){const q=k*3+j;if(eP[q]<c-h)eP[q]+=h*2;else if(eP[q]>c+h)eP[q]-=h*2}}emberG.attributes.position.needsUpdate=true}
 
 // ---------- adalar ----------
-const JUMP=3.7,COL=3.2,ROW=1.85,REACH=4.8;
+const JUMP=3.7,COL=3.2,ROW=1.85,REACH=4.8,SUPER=8.6;
+const BOUNCY={marsh:1,flan:1},boing=i=>!!(i&&WORLDS[wn].boing&&BOUNCY[i.type]);
 let isles=new Map;
 const eggGeo=(()=>{const p=[];for(let i=0;i<=18;i++){const a=i/18*PI;p.push(new THREE.Vector2(max(.0001,sin(a)*.235*(1+.12*cos(a))),-cos(a)*.31))}return new THREE.LatheGeometry(p,24)})();
 const eggTex=canvasTex(256,128,(g,w,h)=>{g.fillStyle='#ffcf2e';g.fillRect(0,0,w,h);g.strokeStyle='#fff3a8';g.lineWidth=7;for(const y of[44,84]){g.beginPath();for(let x=0;x<=w;x+=4)g.lineTo(x,y+sin(x/w*PI*16)*7);g.stroke()}g.fillStyle='#ff9d1c';for(let x=8;x<w;x+=32){g.beginPath();g.arc(x,64,6,0,7);g.fill()}});
@@ -54,7 +55,7 @@ function makeEgg(beam){const e=new THREE.Group,m=new THREE.Mesh(eggGeo,eggMat);m
 function putEgg(i){if(i.egg||i.tower)return false;i.egg=makeEgg(true);let m=BASE;for(let a=0;a<9;a++)m=max(m,surf(i,a?cos(a*.785)*.18:0,a?sin(a*.785)*.18:0));i.eggY=m+.38;i.egg.position.y=i.eggY;i.top.add(i.egg);return true}
 function makeIsle(key,x,z,r,type,q={}){const R=seeded(key.length*131+round(x*97)^round(z*89)),g=new THREE.Group,top=new THREE.Group;g.add(top);type=type||'plaza';
  const P0=proto(type,q.tower?9:floor(R()*2),q.extra),ks=q.tower?1:r/R0,yaw=q.yaw??floor(R()*12)*PI/6,model=new THREE.Mesh(P0.near,CANDY);model.castShadow=model.receiveShadow=true;model.scale.set(ks,1,ks);model.rotation.y=yaw;top.add(model);
- const i={key,x,z,x0:x,z0:z,r,g,top,model,type,pr:P0,ks,yaw,cy:cos(yaw),sy:sin(yaw),stable:!!q.stable,off:0,bob:0,up:rnd(2.8,4.2)*(1-wn*.09),phase:rnd(0,9),tower:!!q.tower,egg:null,sq:0,sqv:0,rx:0,rz:0,stand:0,near:true};
+ const i={key,x,z,x0:x,z0:z,slide:q.slide||0,r,g,top,model,type,pr:P0,ks,yaw,cy:cos(yaw),sy:sin(yaw),stable:!!q.stable,off:0,bob:0,up:rnd(2.8,4.2)*(1-wn*.09),phase:rnd(0,9),tower:!!q.tower,egg:null,sq:0,sqv:0,rx:0,rz:0,stand:0,near:true};
  if(q.stable&&!q.tower){const e=new THREE.Mesh(rim(),CANDYF);e.scale.set(ks,1,ks);top.add(e)}
  if(q.egg)putEgg(i);
  if(wn==0&&T-t0<1&&z>-9&&abs(x)<5)i.phase=0; // oyunun başında yakındaki adalar tam süreyle başlar
@@ -74,8 +75,8 @@ function cell(c,k){const key=c+','+k;if(isles.has(key)||(c+k)&1)return;if(!exist
  const R=seeded(c*7349+k*9151+4+wn*101),start=c==0&&k==0;R();const x=c*COL+(R()-.5)*.25,z=-k*ROW+(R()-.5)*.25;
  for(const t of isles.values())if((t.tower||t.road)&&hypot(x-t.x,z-t.z)<t.r+1.7)return;
  // kurallar: her ada türü aynı davranır; bazıları hiç batmaz (açık renk kenarlı)
- const w=WORLDS[wn],stable=start||R()<.3-wn*.045;
- makeIsle(key,start?0:x,start?0:z,start?1.45:[1,1.15,1.3][floor(R()*3)],start?'waffle':w.set[floor(R()*w.set.length)],{stable,egg:!start&&R()<(stable?.14:.34)})}
+ const w=WORLDS[wn],stable=start||R()<.3-wn*.045,r=start?1.45:[1,1.15,1.3][floor(R()*3)],slide=!start&&r<1.2&&rand01(c,k+900)<w.slide*1.5?.5:0;
+ makeIsle(key,start?0:x,start?0:z,r,start?'waffle':w.set[floor(R()*w.set.length)],{stable,slide,egg:!start&&R()<(stable?.14:.34)})}
 function drop(i){scene.remove(i.g);isles.delete(i.key)}
 function stream(){const kp=round(-P.z/ROW),cp=round(P.x/COL);for(let k=kp-23;k<=kp+23;k++)for(let c=cp-11;c<=cp+11;c++)if(hypot((c-cp)*COL,(k-kp)*ROW)<31)cell(c,k);
  for(const i of isles.values())if(i!=tower&&i.road!=tower&&i!=P.on&&i!=P.to&&!(i.x==spawn.x&&i.z==spawn.z)&&hypot(i.x-P.x,i.z-P.z)>40)drop(i)}
@@ -113,9 +114,9 @@ const landAt=t=>t.tower?[t.x+sin(t.yaw)*t.r*.5,t.z+cos(t.yaw)*t.r*.5]:t.type=='d
 function guides(){const live=mode=='play'&&!trans&&!P.air&&!P.dead,t=live?aimed():null;
  hereRing.visible=false;if(live&&P.on&&!P.on.tower&&(!P.on.stable||P.on.stand>1.5))setRing(hereRing,P.on,1.3);
  aimRing.visible=arrow.visible=dots.visible=!!t;if(!t)return;
- const l=setRing(aimRing,t,1.32),top=BASE+max(t.off,-.3)+.05,[tx,tz]=landAt(t);
+ const l=setRing(aimRing,t,1.32),top=BASE+max(t.off,-.3)+.05,[tx,tz]=landAt(t),far=boing(P.on)&&hypot(tx-P.x,tz-P.z)>5&&!t.tower;
  arrow.material.map=ARROW[l.tone];arrow.position.set(t.x,(t.tower?2.2:top+1.25)+abs(sin(T*5))*.28,t.z);
- for(let d=0;d<12;d++){const u=.12+.88*(d+(T*2.2)%1)/12,s=(.5+u*.8)*sin(min(1,u*1.15)*PI*.9);dots.setMatrixAt(d,M4.compose(v1.set(lerp(P.x,tx,u),lerp(P.y+.25,top+.15,u)+sin(u*PI)*1.5,lerp(P.z,tz,u)),Q0,v2.setScalar(max(.01,s))));dots.setColorAt(d,C1.set(TONE[l.tone]))}
+ for(let d=0;d<12;d++){const u=.12+.88*(d+(T*2.2)%1)/12,s=(.5+u*.8)*sin(min(1,u*1.15)*PI*.9);dots.setMatrixAt(d,M4.compose(v1.set(lerp(P.x,tx,u),lerp(P.y+.25,top+.15,u)+sin(u*PI)*(far?3:1.5),lerp(P.z,tz,u)),Q0,v2.setScalar(max(.01,s))));dots.setColorAt(d,C1.set(far?'#ffe14a':TONE[l.tone]))}
  dots.instanceMatrix.needsUpdate=dots.instanceColor.needsUpdate=true}
 // ---------- harita ----------
 const mm=$('map'),mx=mm.getContext('2d');let mapFull=false,mapN=0;
@@ -192,13 +193,30 @@ function tickChain(dt){const l=trail[0];if(!l||hypot(P.x-l.x,P.z-l.z)>.06||abs(P
   const q=trail[min(trail.length-1,7+k*6)],s=((k%2)*2-1)*.3,tx=q.x+cos(camYaw)*s+sin(camYaw)*(.28+k*.2),tz=q.z-sin(camYaw)*s+cos(camYaw)*(.28+k*.2),ty=q.y+.34+abs(sin(T*5+k))*.13;
   if(!e.visible){e.visible=true;e.position.set(P.x,P.y+1.2,P.z)}const a=damp(9,dt);e.position.x+=(tx-e.position.x)*a;e.position.y+=(ty-e.position.y)*a;e.position.z+=(tz-e.position.z)*a;e.rotation.y=T*2+k})}
 
+// ---------- 5. dünya: yumurta hırsızı kuş. Aynı adada fazla beklersen dalar, taşıdığın bir yumurtayı yakındaki adaya bırakır ----------
+const birdTex=new THREE.TextureLoader().load('a/ptero0.webp');birdTex.colorSpace=THREE.SRGBColorSpace;const bird=new THREE.Sprite(new THREE.SpriteMaterial({map:birdTex,transparent:true,alphaTest:.15,fog:false}));bird.scale.set(2.5,2.25,1);bird.visible=false;scene.add(bird);
+const birdShadow=new THREE.Mesh(foamGeo,shadow.material);birdShadow.visible=false;scene.add(birdShadow);const loot=makeEgg();loot.visible=false;scene.add(loot);
+const DIVE=1.15;let thief=null;
+function thiefOff(){thief=null;bird.visible=birdShadow.visible=loot.visible=false}
+function tickThief(dt){if(!WORLDS[wn].thief){if(thief)thiefOff();return}
+ const h=thief||(thief={s:'fly',t:0,a:0,rest:4,x:P.x+9,y:6,z:P.z-9,px:0,pz:0});h.t+=dt;h.a+=dt*.9;h.rest-=dt;let tx,ty,tz,sp=3.2;
+ if(h.s=='fly'){tx=P.x-sin(camYaw)*2.6+cos(h.a)*3.6;tz=P.z-cos(camYaw)*2.6+sin(h.a)*3.2;ty=4.6+sin(h.a*2.3)*.4;
+  if(P.eggs>0&&h.rest<0&&P.on&&!P.on.tower&&P.on.stand>.9){h.s='dive';h.t=0;h.on=P.on;SFX.screech();say('The bird! Jump away!',1.1)}}
+ else if(h.s=='dive'){const u=min(1,h.t/DIVE);tx=P.x-sin(camYaw)*.5;tz=P.z-cos(camYaw)*.5;ty=lerp(4.4,1.9,u*u)+P.y;sp=5;
+  if(P.on!=h.on||P.dead||!P.eggs){h.s='fly';h.rest=3.5;if(!P.dead)SFX.whoosh()}
+  else if(u>=1){const c=[...isles.values()].filter(i=>!i.egg&&!i.tower&&i!=P.on&&i.off>-.5&&hypot(i.x-P.x,i.z-P.z)>3&&hypot(i.x-P.x,i.z-P.z)<9.5).sort((a,b)=>offAngle(a)-offAngle(b));
+   if(c.length){h.to=c[floor(Math.random()*min(4,c.length))];P.eggs--;h.s='carry';h.t=0;loot.visible=true;burst(8,P.x,P.y+1.1,P.z,.2,['#ffe14a','#fff'],{s:.05});SFX.pop();SFX.vox('o',{gp:0});say('It took an egg! Get it back',1.8);hud()}else h.s='fly'}}
+ else{tx=h.to.x;tz=h.to.z;ty=2.6;sp=3.4;if(hypot(h.x-tx,h.z-tz)<.5||h.t>3){loot.visible=false;h.s='fly';h.rest=7;if(isles.get(h.to.key)==h.to&&putEgg(h.to)){press(h.to,5);burst(12,h.to.x,1.1,h.to.z,.1,['#ffe14a','#fff6c0'],{s:.05});SFX.pop()}else P.eggs++,hud()}}
+ const k=damp(sp,dt),ox=h.x,oz=h.z;h.x+=(tx-h.x)*k;h.y+=(ty-h.y)*k;h.z+=(tz-h.z)*k;const side=(h.x-ox)*cos(camYaw)-(h.z-oz)*sin(camYaw);if(abs(side)>dt*.5)h.f=side>0?1:-1;const f=h.f||1,fr=floor(T*(h.s=='dive'?24:16))%12;
+ bird.visible=birdShadow.visible=true;bird.position.set(h.x,h.y,h.z);birdTex.repeat.set(f/4,1/3);birdTex.offset.set((fr%4+(f<0?1:0))/4,1-(floor(fr/4)+1)/3);birdShadow.position.set(h.x,.16,h.z);birdShadow.scale.set(1.8,1,1.1);loot.position.set(h.x,h.y-.75,h.z)}
+
 // ---------- oyun ----------
 const GOAL=5;let LINGER=3.6,trans=null,paused=false,P,mode='start',T=0,camYaw=0,yawT=0,sayT=0,turned=false,bank=0,falls=0,spawn={x:0,z:0},J={x:0,y:0},keys={},camP=new THREE.Vector3(),camY=0,shake=0,t0=0,ventT=2;
 const say=(s,d=1.6)=>{$('say').textContent=s;sayT=d};
 const world=(x,y)=>[x*cos(camYaw)-y*sin(camYaw),-x*sin(camYaw)-y*cos(camYaw)];
 function hud(){$('wname').textContent=`${wn+1}. ${WORLDS[wn].name}`;[...$('slots').children].forEach((e,k)=>e.className=k<bank?'full':k<bank+P.eggs?'carry':'');showVault()}
 function fresh(x,z,on){return{sq:0,hop:0,x,y:BASE,z,fx:0,fz:-1,air:false,on,to:null,walk:0,eggs:0,dead:0,vx:0,vy:0,vz:0,at:0,dur:1,y0:0,x0:0,z0:0}}
-function enter(n){setWorld(n);LINGER=3.6-n*.3;for(const i of[...isles.values()])drop(i);tower=null;bank=0;spawn={x:0,z:0};camYaw=yawT=0;trail.length=0;lockT=null;P=fresh(0,0,null);stream();P.on=isles.get('0,0');P.on.stable=true;P.y=ground(P.on,0,0);newTower(0);stream();camP.set(0,0,0);camY=0;hud()}
+function enter(n){thiefOff();setWorld(n);U.uDark.value=WORLDS[n].dark||0;LINGER=3.6-n*.3;for(const i of[...isles.values()])drop(i);tower=null;bank=0;spawn={x:0,z:0};camYaw=yawT=0;trail.length=0;lockT=null;P=fresh(0,0,null);stream();P.on=isles.get('0,0');P.on.stable=true;P.y=ground(P.on,0,0);newTower(0);stream();camP.set(0,0,0);camY=0;hud()}
 function reset(){setFalls(null);hills.position.y=0;$('hud').classList.remove('ride');mapOpen(false);letGo();paused=false;trans=null;$('fall').style.opacity=0;falls=0;t0=T;enter(0)}
 function foothold(i,x,z){const c=ground(i,x,z);let hi=c,sum=c,n=1;for(let a=0;a<6;a++){const h=ground(i,x+cos(a*1.047)*.11,z+sin(a*1.047)*.11);if(h>-1){sum+=h;n++;hi=max(hi,h)}}return(hi+sum/n)/2}
 function die(){if(P.dead)return;UI.task('splash');P.dead=1.5;P.air=false;P.on=P.to=null;splash(P.x,P.z);shake=.5;falls++;SFX.splash();SFX.vox('o',{gp:0});say(P.eggs?`Splash! ${P.eggs} egg${P.eggs>1?'s':''} lost`:'Splash!');P.eggs=0;hud()}
@@ -207,10 +225,10 @@ function respawn(){P.x=spawn.x;P.z=spawn.z;stream();const s=isleAt(spawn.x,spawn
 function isleAt(x,z,slack=1.06){let best=null,bd=1e9;for(const i of isles.values()){const d=hypot(x-i.x,z-i.z);if(d<i.r*slack&&d<bd){bd=d;best=i}}return best}
 // hedef: yalnız baktığın yöndeki ada; seçilen hedef, belirgin şekilde başkasına dönene kadar değişmez
 let lockT=null;
-const reachable=i=>{const d=hypot(i.x-P.on.x,i.z-P.on.z);return i!=P.on&&d>=2.2&&d<=(i.tower?7.4:REACH)&&isles.get(i.key)==i||i==tower&&i!=P.on&&d>=2.2&&d<=7.4};
+const reachable=i=>{const d=hypot(i.x-P.on.x,i.z-P.on.z);return i!=P.on&&d>=2.2&&d<=(i.tower?7.4:boing(P.on)?SUPER:REACH)&&isles.get(i.key)==i||i==tower&&i!=P.on&&d>=2.2&&d<=7.4};
 const offAngle=i=>{let a=atan2(-(i.x-P.on.x),-(i.z-P.on.z))-yawT;return abs(atan2(sin(a),cos(a)))};
 function aimed(){if(!P.on)return lockT=null;let best=null,bs=1e9;const CONE=40*PI/180;
- for(const i of isles.values()){if(!reachable(i))continue;const a=offAngle(i);if(a>CONE)continue;const sc=a+hypot(i.x-P.on.x,i.z-P.on.z)*.02-(i.tower?.15:0);if(sc<bs){bs=sc;best=i}}
+ for(const i of isles.values()){if(!reachable(i))continue;const a=offAngle(i);if(a>CONE)continue;const dd=hypot(i.x-P.on.x,i.z-P.on.z),sc=a+(boing(P.on)?-min(dd,7.8)*.09:dd*.02)-(i.tower?.15:0)+(i.off<-.5?.3:0);if(sc<bs){bs=sc;best=i}}
  if(lockT&&lockT!=best&&isles.get(lockT.key)==lockT&&reachable(lockT)&&offAngle(lockT)<CONE+.12&&(!best||offAngle(lockT)<offAngle(best)+.2))best=lockT;
  return lockT=best}
 // ekranda dokunulan ada
@@ -220,11 +238,11 @@ function tapped(px,py){if(!P||!P.on||P.air||P.dead||mode!='play')return null;let
   tapV.set(i.x,BASE,i.z).applyMatrix4(cam.matrixWorldInverse);const rad=i.r/max(1,-tapV.z)*innerHeight/(2*Math.tan(cam.fov*PI/360)),d=hypot(px-x,py-y)/max(34,rad*1.25);if(d<1&&d<bs){bs=d;best=i}}return best}
 function jump(pick){if(mode!='play'||paused||trans||P.air||P.dead)return;const t=pick||aimed();
  P.to=t;if(t){t.sure=timeLeft(t).tone=='go'&&t.off>-.3?1:0;const[a,b]=landAt(t);P.fx=a-P.x;P.fz=b-P.z}else{P.fx=-sin(camYaw)*JUMP;P.fz=-cos(camYaw)*JUMP}
- const d=hypot(P.fx,P.fz)||1;P.gx=P.x+P.fx;P.gz=P.z+P.fz;P.fx/=d;P.fz/=d;P.dur=.82;P.vx=P.vz=0;P.air=true;P.at=0;P.x0=P.x;P.z0=P.z;P.y0=P.y;press(P.on,-4);burst(5,P.x,P.y,P.z,.12,'#fff3dc',{s:.04,up:1.2});P.on=null;
+ const d=hypot(P.fx,P.fz)||1;P.gx=P.x+P.fx;P.gz=P.z+P.fz;P.fx/=d;P.fz/=d;const far=boing(P.on)&&d>5&&!(t&&t.tower);P.dur=far?1.15:.82;P.high=far?3.4:1.7;if(boing(P.on))SFX.boing();if(far)SFX.boost();P.vx=P.vz=0;P.air=true;P.at=0;P.x0=P.x;P.z0=P.z;P.y0=P.y;press(P.on,-4);burst(5,P.x,P.y,P.z,.12,'#fff3dc',{s:.04,up:1.2});P.on=null;
  yawT+=angle(atan2(-P.fx,-P.fz)-yawT);SFX.jump();UI.task('jump');if(pick)UI.task('air');SFX.vox('j',{p:.55,gp:1.6})}
 function land(){const i=P.to||isleAt(P.x,P.z,1.12);P.to=null;P.air=false;if(!i||!i.sure&&ground(i,P.x,P.z)<.04)return die();
  P.on=i;i.sure=0;const d=hypot(P.x-i.x,P.z-i.z);if(d>i.r*.92){P.x=i.x+(P.x-i.x)/d*i.r*.92;P.z=i.z+(P.z-i.z)/d*i.r*.92}
- P.y=ground(i,P.x,P.z);P.vy=0;P.sq=-.16;press(i,7);shake=max(shake,.05);burst(10,P.x,P.y+.03,P.z,.2,'#fff3dc',{s:.045,v:1.4,up:1.5,l:.4});SFX.land();
+ P.y=ground(i,P.x,P.z);P.vy=0;P.sq=-.16;press(i,boing(i)?12:7);if(boing(i))SFX.boing();shake=max(shake,.05);burst(10,P.x,P.y+.03,P.z,.2,'#fff3dc',{s:.045,v:1.4,up:1.5,l:.4});SFX.land();
  for(let a=0;a<8;a++)emit(i.x+cos(a*.785)*i.r*1.05,.1,i.z+sin(a*.785)*i.r*1.05,cos(a*.785)*.7,1.5,sin(a*.785)*.7,.5,.07,splashCol)}
 
 function update(dt){if(paused||mapFull&&mode=='play')return;T+=dt;tickWorld(T);tickParts(dt);tickEmbers(dt);if(mode!='play'){if(mode=='start')yawT=camYaw+=dt*.05;tickIsles(dt);return}
@@ -235,8 +253,8 @@ function update(dt){if(paused||mapFull&&mode=='play')return;T+=dt;tickWorld(T);t
   if(!ax&&P.on&&lockT&&lockT!=P.on&&offAngle(lockT)<.7)yawT+=angle(atan2(-(lockT.x-P.on.x),-(lockT.z-P.on.z))-yawT)*min(1,dt*5)}else if(!turned){yawT+=PI;turned=true}}
  const m=max(0,J.y);tickIsles(dt);
  if(P.dead){if((P.dead-=dt)<=0)respawn()}
- else if(P.air){P.at+=dt;const u=min(1,P.at/P.dur);if(!P.to&&hypot(J.x,J.y)>.25){const[a,b]=world(J.x,J.y);P.vx+=a*5*dt;P.vz+=b*5*dt;P.gx+=P.vx*dt;P.gz+=P.vz*dt}P.x=lerp(P.x0,P.gx,u);P.z=lerp(P.z0,P.gz,u);
-  const t=P.to||isleAt(P.x,P.z,1.12),gy=t?max(0,ground(t,P.x,P.z)):0;P.y=lerp(P.y0,gy,u)+sin(u*PI)*1.7;if(u>=1)land()}
+ else if(P.air){P.at+=dt;const u=min(1,P.at/P.dur);if(!P.to&&hypot(J.x,J.y)>.25){const[a,b]=world(J.x,J.y);P.vx+=a*5*dt;P.vz+=b*5*dt;P.gx+=P.vx*dt;P.gz+=P.vz*dt}else if(P.to&&P.to.slide)[P.gx,P.gz]=landAt(P.to);P.x=lerp(P.x0,P.gx,u);P.z=lerp(P.z0,P.gz,u);
+  const t=P.to||isleAt(P.x,P.z,1.12),gy=t?max(0,ground(t,P.x,P.z)):0;P.y=lerp(P.y0,gy,u)+sin(u*PI)*P.high;if(u>=1)land()}
  else{const i=P.on;
   if(m>.25){const[a,b]=world(0,1),ah=ground(i,P.x+a*.22,P.z+b*.22),rise=ah>-1?ah-ground(i,P.x,P.z):0,v=2.2*min(1,m)*clamp(1-max(0,rise)*1.6,.5,1.1);
    if(rise>.15&&P.hop<=0){P.hop=.24;press(i,1.2)}P.fx=a;P.fz=b;P.x+=a*v*dt;P.z+=b*v*dt;P.walk+=dt*1.3;
@@ -249,7 +267,7 @@ function update(dt){if(paused||mapFull&&mode=='play')return;T+=dt;tickWorld(T);t
   if(gy<.04)die();
   else{if(i.egg&&hypot(P.x-i.x,P.z-i.z)<.75){i.top.remove(i.egg);i.egg=null;P.eggs++;burst(16,i.x,P.y+.5,i.z,.15,['#ffe14a','#fff6c0','#ffb21f'],{s:.06,up:3});SFX.pop(true);SFX.coin();say('+1 golden egg',1);UI.earn(2);UI.task('egg');hud()}
    if(i.tower&&!trans)deliver(i)}}
- P.sq*=Math.pow(.0004,dt);tickChain(dt);{const k=round(-P.z/ROW)*1000+round(P.x/COL);if(k!=lastCell){lastCell=k;stream()}}
+ P.sq*=Math.pow(.0004,dt);tickChain(dt);tickThief(dt);{const k=round(-P.z/ROW)*1000+round(P.x/COL);if(k!=lastCell){lastCell=k;stream()}}
  if((ventT-=dt)<0){ventT=rnd(2.5,5);const near=vents.map(v=>[v,abs(angle(atan2(-v[0],-v[2])-camYaw))]).filter(q=>q[1]<.5);if(near.length){const v=near[floor(Math.random()*near.length)][0];for(let k=0;k<16;k++)emit(camP.x+v[0],v[1],camP.z+v[2],rnd(-1.6,1.6),rnd(4,8),rnd(-1.6,1.6),rnd(1.2,2),rnd(.18,.4),splashCol,7);SFX.erupt(.35)}}
  if(!P.dead&&P.on&&!P.on.tower&&P.on.stand>LINGER&&sayT<=0)say('Jump! It is sinking!',.5);
  if(sayT>0&&(sayT-=dt)<=0)$('say').textContent=''}
@@ -265,12 +283,13 @@ const clock=s=>`${floor(s/60)}:${String(floor(s%60)).padStart(2,'0')}`;
 function tickIsles(dt){let fn=0;const tt=T-t0;
  for(const i of isles.values()){let[off,warn]=cycle(i,tt);const held=P&&i==P.on&&!i.tower&&mode=='play';i.stand=held?i.stand+dt:max(0,i.stand-dt*1.6);
   if(i.stand>LINGER){warn=true;const q=max(0,i.stand-LINGER-1.1);off=min(off,-.05-1.9*min(1,q/.7)**2)}
-  i.off=off;
+  i.off=off;if(i.slide&&!(trans&&!trans.swapped)){const nx=i.x0+sin(tt*.95+i.phase)*i.slide;if(P&&i==P.on&&mode=='play')P.x+=nx-i.x;i.x=nx;i.g.position.x=nx}
+  if(WORLDS[wn].boing&&BOUNCY[i.type]&&!(P&&i==P.on))i.sqv+=sin(T*5+i.phase)*dt*9;
   // lav dalgasıyla birlikte yüzer ve eğilir
   const w=i.tower?0:1;i.bob=wave(i.x,i.z,T)*w*.8;const wx=.05*1.3*cos(i.x*1.3+T*1.6)*w,wz=.04*1.1*cos(i.z*1.1-T*2)*w;
   i.sqv+=(-i.sq*190-i.sqv*11)*dt;i.sq=clamp(i.sq+i.sqv*dt,-.24,.16);const on=P&&i==P.on&&!i.tower,k=on?(i.type=='beans'?.2:.1)/i.r:0;i.rz+=((on?-(P.x-i.x)*k:0)+wx-i.rz)*min(1,dt*6);i.rx+=((on?(P.z-i.z)*k:0)-wz-i.rx)*min(1,dt*6);
   i.top.scale.y=1+i.sq;i.top.rotation.x=i.rx;i.top.rotation.z=i.rz;i.top.position.y=off+i.bob;i.top.position.x=warn?sin(T*45)*.045:0;
-  if(!i.tower&&!i.bent&&fn<130){const gone=off<-.5,red=warn||gone,p=i.r*3.1*(red?1+.07*sin(T*13):1+.03*sin(T*2+i.phase));foams.setMatrixAt(fn,M4.compose(v1.set(i.x,.12+i.bob*.5,i.z),Q0,v2.set(p,1,p)));foams.setColorAt(fn++,red?C1.copy(FR).multiplyScalar(sin(T*13)<-.5?.6:1):FC)}
+  if(!i.tower&&!i.bent&&fn<130){const gone=off<-.5,red=warn||gone,p=i.r*3.1*(red?1+.07*sin(T*13):1+.03*sin(T*2+i.phase));foams.setMatrixAt(fn,M4.compose(v1.set(i.x,.12+i.bob*.5,i.z),Q0,v2.set(p,1,p)));foams.setColorAt(fn++,red?C1.copy(FR).multiplyScalar(sin(T*13)<-.5?.6:1):FC);if(U.uDark.value>0&&P){const l=max(.1,1-clamp((hypot(i.x-P.x,i.z-P.z)-3.6)/5,0,1));foams.getColorAt(fn-1,C1);foams.setColorAt(fn-1,C1.multiplyScalar(lerp(1,l,U.uDark.value)))}}
   if(i.egg){i.egg.position.y=i.eggY+sin(T*3+i.phase)*.07;i.egg.rotation.y=T*1.5}
   }
  foams.count=fn;foams.instanceMatrix.needsUpdate=foams.instanceColor.needsUpdate=true;
@@ -289,15 +308,15 @@ function waterfall(dt){const r=trans,t=r.t+=dt,f=$('fall');
   // adalar kenara gelince yüzeyle birlikte bükülüp dökülür
   for(const i of isles.values()){const ex=i.x-r.x,ez=i.z-r.z,s=ex*r.dx+ez*r.dz;let ox=0,oy=0,an=0;
    if(i==r.home){ox=r.px;oy=r.py;an=min(.55,T1*.8)}else{const e=s+T1*(9+i.phase*.4)-r.lip;if(T1>0)ox=T1*(9+i.phase*.4);if(e>0){const b=min(e/BEND,PI/2);ox+=BEND*sin(b)-e+max(0,e-5)*.25;oy=-BEND*(1-cos(b))-max(0,e-BEND*PI/2);an=b*.8+e*.02}}
-   i.bent=an>0||ox!=0;i.g.position.set(i.x+r.dx*ox,oy,i.z+r.dz*ox);i.g.quaternion.setFromAxisAngle(v1.set(r.dz,0,-r.dx),an);i.g.visible=oy>-45&&(i==r.home||T1<.1||v1.set(i.x+r.dx*ox,oy,i.z+r.dz*ox).distanceTo(cam.position)>6.5)}
+   i.bent=an>0||ox!=0;i.g.position.set(i.x+r.dx*ox,oy,i.z+r.dz*ox);i.g.quaternion.setFromAxisAngle(v1.set(r.dz,0,-r.dx),an);i.g.visible=oy>-45&&(i==r.home||T1<.1||v1.set(i.x+r.dx*ox,oy,i.z+r.dz*ox).distanceTo(cam.position)>8.2)}
   hills.position.y=-max(0,57-r.lip)*1.7;setFalls(r,wn+1);
   if(Math.random()<dt*40*u){const s=rnd(-14,14);emit(r.x+r.dx*(r.lip+2)-r.dz*s,-.4,r.z+r.dz*(r.lip+2)+r.dx*s,r.dx*3+rnd(-1,1),rnd(1,4),r.dz*3+rnd(-1,1),1.1,rnd(.08,.22),splashCol,9)}
   f.style.opacity=clamp((T1-DROPT+.55)/.5,0,1);
   if(T1>DROPT){r.swapped=true;r.t=0;setFalls(null);hills.position.y=0;$('fall').style.setProperty('--c',WORLDS[wn+1].sky[2]);enter(wn+1);P.air=true;P.at=.4;r.h=13;camY=12}}
  else{const u=min(1,t/ARRIVE);f.style.opacity=clamp(1-t/.55,0,1);r.h=13*(1-u*u);P.y=ground(P.on,P.x,P.z)+r.h;
-  if(u>=1){trans=null;P.air=false;P.y=ground(P.on,P.x,P.z);P.sq=-.24;press(P.on,12);shake=.6;f.style.opacity=0;$('hud').classList.remove('ride');SFX.splash();SFX.land();SFX.party();burst(40,P.x,.1,P.z,1.5,splashCol,{v:3.4,up:6.5,l:1.1,s:.17});say(`World ${wn+1}: ${WORLDS[wn].name}`,2.6)}}}
+  if(u>=1){trans=null;P.air=false;P.y=ground(P.on,P.x,P.z);P.sq=-.24;press(P.on,12);shake=.6;f.style.opacity=0;$('hud').classList.remove('ride');SFX.splash();SFX.land();SFX.party();burst(40,P.x,.1,P.z,1.5,splashCol,{v:3.4,up:6.5,l:1.1,s:.17});say(WORLDS[wn].twist,3.6)}}}
 let sx_=0,lastCell=null;
-function draw(dt=1/60){if(!P)return;
+function draw(dt=1/60){if(!P)return;U.uLamp.value.set(P.x,P.z,tower?tower.x:999,tower?tower.z:999);if(trans&&!trans.swapped&&U.uDark.value>0)U.uDark.value=max(0,U.uDark.value-dt*.7);
  if(mode=='play'){const d=angle(yawT-camYaw);camYaw+=d*damp(9,dt);sx_+=(clamp(d,-.5,.5)*.05-sx_)*damp(6,dt)}else sx_*=.9;
  const lead=P.air?.5:0;if(!P.dead&&!(trans&&trans.tau>0&&!trans.swapped)){const a=damp(5.6,dt);camP.x+=(P.x-sin(camYaw)*lead-camP.x)*a;camP.z+=(P.z-cos(camYaw)*lead-camP.z)*a;camY+=((trans?(trans.swapped?trans.h*.95:0):P.air?max(0,P.y-BASE)*.3:0)-camY)*damp(trans?9:5,dt)}
  shake*=Math.pow(.02,dt);

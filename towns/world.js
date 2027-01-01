@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { AT, FT } from './data.js?v=2315e6cc';
-import { THEMES, themeOf } from './themes.js?v=2315e6cc';
+import { AT, FT } from './data.js?v=d0d7bc58';
+import { THEMES, themeOf } from './themes.js?v=d0d7bc58';
+import { plan } from './case.js?v=d0d7bc58';
 
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const { sin, cos, PI, abs, min, max, hypot, atan2 } = Math, TAU = PI * 2;
@@ -72,13 +73,17 @@ export function makeLayout(level) {
   // the quest: who holds the map, who hides the key, which house has no door
   const roles = level === 1 ? { map: 'post', key: 'bakery', spot: 'table' } : (() => { const k = Object.keys(SHOPS).sort(() => R() - .5); return { map: k[0], key: k[1], spot: pick(['table', 'cooler', 'restroom']) }; })();
   const doorless = pick(houses.filter(h => h.street && h.street.ring === nRings - 1 && h.no > 2 && h.no % 2 === 0)); doorless.doorless = true;
-  const type = level % 2 ? 'map' : 'bear', quest = { type };
+  const type = ['cake', 'map', 'bear'][level % 3], quest = { type };
   const free = (x, z, r) => { if (hypot(x, z) > edge - 1) return false; for (const b of boxes) { const l = toLocal(b, x, z); if (abs(l.x) < b.hw + r && abs(l.z) < b.hd + r + (b.shop ? 2.2 : 0)) return false; } return true; };
+  const spot = (r0, r1, far) => { for (let i = 0; i < 6000; i++) { const t = rr(0, TAU), r = rr(r0, r1), x = sin(t) * r, z = cos(t) * r, d = sdf(x, z); if (d > 1.25 && d < 2.6 && free(x, z, 1.5) && (!far || hypot(x - far.x, z - far.z) > 30)) { let a = 0, bd = 9; for (let k = 0; k < 24; k++) { const q = k / 24 * TAU, e = sdf(x + sin(q) * 2.2, z + cos(q) * 2.2); if (e < bd) { bd = e; a = q; } } return { x, z, rot: a }; } } throw new Error('no quest spot'); };
   if (type === 'bear') { // jelly bear in a side street, caged hen, three purple house numbers
-    const spot = (r0, r1, far) => { for (let i = 0; i < 6000; i++) { const t = rr(0, TAU), r = rr(r0, r1), x = sin(t) * r, z = cos(t) * r, d = sdf(x, z); if (d > 1.25 && d < 2.6 && free(x, z, 1.5) && (!far || hypot(x - far.x, z - far.z) > 30)) { let a = 0, bd = 9; for (let k = 0; k < 24; k++) { const q = k / 24 * TAU, e = sdf(x + sin(q) * 2.2, z + cos(q) * 2.2); if (e < bd) { bd = e; a = q; } } return { x, z, rot: a }; } } throw new Error('no quest spot'); };
     quest.bear = spot(26, edge - 5); boxes.push({ ...quest.bear, hw: .95, hd: .8, h: 2.3, q: 1 }); quest.cage = spot(22, edge - 5, quest.bear); boxes.push({ ...quest.cage, hw: 1.35, hd: 1.35, h: 3.2, q: 1 });
     quest.torch = level === 2 ? 'restaurant' : pick(['restaurant', 'bakery']); const seen = {}; quest.purple = [...houses].sort(() => R() - .5).filter(h => h.street && h !== doorless && h.no < 10 && !seen[h.no] && (Object.keys(seen).length < 3) && !Object.values(seen).includes(h.street) && (seen[h.no] = h.street)); quest.purple.forEach(h => h.purple = true); quest.code = quest.purple.map(h => h.no).sort((a, b) => a - b);
     quest.mapShop = 'post';
+  }
+  if (type === 'cake') { // who ate the cake? a table in the square, a witness in a side street, four suspects
+    let c = null; for (const r of [10.6, 11.2, 10, 11.8]) for (let i = 0; i < 40 && !c; i++) { const t = (i % 2 ? 1 : -1) * (.5 + (i >> 1) * .14), x = sin(t) * r, z = cos(t) * r; if (free(x, z, 2.5)) c = { x, z, rot: atan2(-x, 12.8 - z), hd: 2, cake: 1 }; }
+    Object.assign(quest, plan(R)); quest.cake = c; boxes.push({ ...c, hw: 1.8, hd: 1.8, h: 2, q: 1 }); quest.snow = { ...spot(26, edge - 5), hd: .8 }; boxes.push({ ...quest.snow, hw: .8, hd: .8, h: 3, q: 1 });
   }
   const pads = [], coins = [], bolts = [], props = [];
   pads.push({ x: 0, z: 8.6, r: 1.35, v: 13, kind: 'marsh' });

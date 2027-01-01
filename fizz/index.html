@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fizz"><meta name="theme-color" content="#ff8fc4">
+<meta name="description" content="Drop candy into a glass of soda, merge it up to a marshmallow and do not overflow.">
+<meta property="og:type" content="website"><meta property="og:title" content="Squizy Fizz"><meta property="og:description" content="Drop candy into a glass of soda, merge it up to a marshmallow and do not overflow."><meta property="og:url" content="https://squizy.playablecloud.com/fizz/"><meta property="og:image" content="https://squizy.playablecloud.com/world/og/fizz.jpg"><meta name="twitter:card" content="summary_large_image">
+<script src="/world/sq.js?v=46c9cd8f"></script>
+<title>Squizy Fizz</title>
+<meta name="claude:search" content="Squizy Fizz is a falling-candy merge puzzle played inside a glass of soda. The player drops pairs of coloured candy cubes; three alike become a fruit, three fruits a jelly bear, three jelly bears a marshmallow that floats out of the glass. Bright candy-world look with frosting, sprinkles and four soda worlds. Falling block puzzle, merge game, match three.">
+<style>
+@font-face{font-family:SqB;font-weight:800;src:url(a/b800.woff2)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#f58fc0;color-scheme:light}
+body{font:800 18px/1.15 SqB,'Baloo 2',system-ui,sans-serif;color:#5a2f86;user-select:none;-webkit-user-select:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #ffe95c;outline-offset:3px;border-radius:30px}
+[hidden]{display:none!important}
+#far{position:fixed;inset:-30px;background:center/cover;filter:blur(14px) saturate(1.1)}
+#stage{position:absolute;left:50%;top:50%;width:390px;height:844px;overflow:hidden;transform-origin:0 0}
+#stage.wide{border-radius:26px;box-shadow:0 12px 50px #3d158088}
+#stage>*{position:absolute}
+.ly{left:0;width:390px;pointer-events:none}
+canvas{left:0;top:0;width:390px;height:844px;pointer-events:none}
+.fr{border:0 solid #0000;border-width:20px 22px 21px;border-image:url(a/ui_cerceve.webp) 118 140 134 124/27px 32px 31px 29px/3px round;background:url(a/ui_dolgu.webp) center/cover padding-box,linear-gradient(#fad9e4,#fad9e4) center/calc(100% - 24px) calc(100% - 24px) no-repeat border-box;filter:drop-shadow(0 5px 5px #5a145a59)}
+.gp,.gw,.gy{border:0 solid #0000;display:flex;align-items:center;justify-content:center;gap:6px}
+.gp{border-image:url(a/ui_pembe.webp) 0 71 fill/0 1.15em/0 stretch;filter:drop-shadow(0 4px 3px #7a1f5a66);color:#fff;text-shadow:0 1px 3px #8d0f4fc0}
+.gw{border-image:url(a/ui_beyaz.webp) 0 76 fill/0 1.4em/0 stretch;filter:drop-shadow(0 4px 3px #7a1f5a59)}
+.gy{border-image:url(a/ui_sari.webp) 0 76 fill/0 1.2em/0 stretch;filter:drop-shadow(0 4px 3px #7a1f5a59)}
+button:active:not(:disabled){transform:scale(.95)}
+.rb{display:flex;align-items:center;justify-content:center;background:url(a/ui_yuvar.webp) center/100% 100%;filter:drop-shadow(0 4px 3px #7a1f5a73)}
+.ink{background:linear-gradient(#8f4be8,#5f25b8);box-shadow:0 0 0 3px #ffe95c;color:#fff}
+.mas{width:48px;height:46px;animation:bob 1.5s ease-in-out infinite alternate}
+@keyframes bob{from{transform:rotate(-5deg)}to{transform:translateY(-6px) rotate(3deg)}}
+.who{width:110px;height:231px;background-size:800% 100%;background-repeat:no-repeat;filter:drop-shadow(0 5px 6px #460a5073)}
+/* HUD */
+#hud>*{position:absolute}#hud{left:0;top:0;width:390px;height:844px;pointer-events:none}#hud button{pointer-events:auto}
+#lvb{left:10px;top:12px;height:42px;padding:3px 17px 0 12px;font-size:17px;border:3px solid #ffd84a;border-radius:30px;background:linear-gradient(#9a4ce8,#6a25bb);color:#fff;display:flex;align-items:center;gap:4px}
+.col{top:84px;width:86px;height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.col small{font-size:13px;line-height:14px;color:#b5186a}.col div{display:flex;align-items:center;height:48px}
+#time{left:143px;top:64px;width:104px;height:40px;font-size:21px;padding-top:2px}
+#time.hot{animation:hot .5s ease-in-out infinite alternate}@keyframes hot{to{transform:scale(1.14)}}
+#score{left:125px;top:82px;width:140px;height:74px;border-radius:20px;padding-top:25px;font-size:34px;line-height:44px;text-align:center;box-shadow:0 0 0 3px #ffe95c,0 3px 5px 2px #781e5a59}
+.tl{top:768px;width:62px;height:62px}.tl img{filter:drop-shadow(0 2px 1px #5a003c73) drop-shadow(0 0 1.5px #fff)}
+.tl b{position:absolute;right:-6px;top:-8px;min-width:25px;height:25px;padding:2px 6px 0;border-radius:13px;background:#5f25b8;box-shadow:0 0 0 2.5px #fff;color:#fff;font-size:15px;line-height:24px}
+.tl b.buy{background:#ffd23f;color:#5a2f86;font-size:13px}.tl.on{animation:hot .4s ease-in-out infinite alternate}
+#max{left:6px;top:252px;height:23px;padding:3px 9px 0;border-radius:12px;background:#d30f55;box-shadow:0 0 0 2px #fff;color:#fff;font-size:13px;line-height:18px}
+#max.hot{animation:mx .35s ease-in-out infinite alternate}@keyframes mx{to{box-shadow:0 0 0 2px #fff,0 0 18px 8px #ff286ee0;transform:scale(1.1)}}
+#tip{left:50%;top:420px;transform:translateX(-50%);max-width:250px;padding:11px 16px 8px;border-radius:20px;background:#fff;box-shadow:0 0 0 3px #ff4fa3,0 8px 14px #5a2f8659;text-align:center;font-size:19px;line-height:23px;width:max-content}
+#say{left:0;top:330px;width:390px;text-align:center;pointer-events:none}
+#say img{width:350px;max-height:90px;object-fit:contain;animation:say 1.5s cubic-bezier(.2,1.6,.4,1) both}#say .gp{display:inline-flex;height:40px;padding:3px 26px 0;animation:say 1.5s .08s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes say{0%{transform:scale(.2) rotate(-12deg);opacity:0}25%{transform:scale(1.06) rotate(-3deg);opacity:1}35%,78%{transform:scale(1) rotate(-3deg);opacity:1}100%{transform:scale(1.05) translateY(-30px) rotate(-3deg);opacity:0}}
+/* screens */
+.scr{inset:0;z-index:5}.scr>*{position:absolute}
+.dim{background:#3d158073}
+#play{left:80px;top:712px;width:230px;height:74px;font-size:31px;padding-top:5px}
+.sm{height:46px;font-size:17px;padding-top:3px}
+.pan{left:14px;width:362px;border-width:27px 30px 30px;border-image-width:36px 42px 40px 38px}
+.ttl{left:0;width:390px;text-align:center;font-size:27px;color:#b5186a}
+#grid{left:52px;top:236px;width:286px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px 12px}
+#grid button{height:78px;border-radius:20px;color:#fff;font-size:28px;position:relative;padding:0 0 20px;box-shadow:inset 0 -6px 0 #0000002b,inset 0 3px 0 #ffffff73,0 0 0 3px #fff,0 4px 6px 2px #78285a55}
+#grid button i{position:absolute;left:0;right:0;bottom:7px;display:flex;justify-content:center;gap:1px}#grid i img{width:20px}#grid button:disabled{filter:grayscale(.75) brightness(1.08);opacity:.75}
+.hills{background:linear-gradient(#ff8fc4,#f0458f)}.falls{background:linear-gradient(#ffc05c,#f58012)}.sea{background:linear-gradient(#6fe3da,#1fa9b8)}.neon{background:linear-gradient(#a974ff,#5f25c8)}
+.rows{left:50px;width:290px}.rows div{display:flex;align-items:center;height:40px;font-size:19px}.rows span:first-child{width:46px;height:40px;display:flex;align-items:center;justify-content:center}.rows span:nth-child(2){flex:1;padding:4px 0 0 8px}.rows span:nth-child(3){width:44px;padding-top:4px;color:#8a5ab4;font-size:17px}.rows span:last-child{width:54px;padding-top:4px;text-align:right;color:#b5186a}
+.how{left:46px;top:246px;width:298px;display:grid;gap:9px;font-size:17px;line-height:20px}.how div{display:grid;grid-template-columns:112px 1fr;gap:10px;align-items:center}.how p{margin:0;display:flex;align-items:center;justify-content:center;height:46px;border-radius:16px;background:#ffffffa6}.how img{width:32px;height:32px}
+#friends{left:20px;top:636px;width:350px;display:flex;justify-content:space-between}#friends button{width:52px;height:52px;border-radius:50%;background:radial-gradient(#fff,#ffc3e4);box-shadow:0 0 0 3px #fff,0 3px 6px 2px #78285a4d;overflow:hidden;position:relative}#friends button[aria-pressed=true]{box-shadow:0 0 0 4px #ffd23f,0 0 0 6px #6a25bb}#friends i{position:absolute;left:-6px;top:3px;width:64px;height:135px;background-size:800% 100%}
+#load{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#ff9fcb;color:#fff;font-size:22px}#load img{width:min(70vw,300px)}#bar{width:234px;height:16px;border-radius:8px;background:#ffc6e0}#bar i{display:block;height:100%;width:4%;border-radius:8px;background:#ffd23f;transition:width .2s}
+@media (prefers-reduced-motion:reduce){.mas,#time.hot,#max.hot,.tl.on{animation:none}}
+</style>
+</head>
+<body>
+<div id="far"></div>
+<div id="load"><img src="a/logo.webp" alt="Squizy"><span>Pouring the soda</span><div id="bar"><i></i></div></div>
+<main id="stage">
+  <img class="ly" id="bg" alt="" style="top:0;height:844px">
+  <div id="glass" class="ly" style="top:0;height:844px"></div>
+  <canvas id="mid"></canvas>
+  <div id="front" class="ly" style="top:0;height:844px"></div>
+  <div class="who" id="me" style="left:0;top:680px"></div>
+  <div id="hud">
+    <button id="lvb" aria-label="Levels"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="lvn">Level 1</span></button>
+    <div class="gw" style="left:148px;top:12px;width:112px;height:42px;font-size:18px"><img src="a/coin.webp" alt="coins" width="27"><span id="coins" style="padding-top:3px">0</span></div>
+    <button class="rb" id="snd" aria-label="Sound" aria-pressed="true" style="left:280px;top:10px;width:46px;height:46px"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path class="w" d="M17 8.5a5 5 0 010 7"/></svg></button>
+    <button class="rb" id="pau" aria-label="Pause" style="left:334px;top:10px;width:46px;height:46px"><svg width="21" height="21" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="5" y="3" width="5" height="18" rx="2.4"/><rect x="14" y="3" width="5" height="18" rx="2.4"/></svg></button>
+    <div class="fr" style="left:8px;top:62px;width:374px;height:112px"></div>
+    <div class="col" style="left:33px"><small>GOAL</small><div><img id="gi" alt="" width="40" height="40"><span id="gn" style="font-size:19px;padding:4px 0 0 3px;white-space:nowrap"></span></div></div>
+    <div class="col" style="left:271px"><small>NEXT</small><div id="nx"></div></div>
+    <div class="ink" id="score">0</div>
+    <div class="gp" id="time"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13.5" r="8"/><path d="M12 9.5v4l2.6 2M9.5 2.5h5"/></svg><span id="tt">1:15</span></div>
+    <div id="max">MAX</div>
+    <button class="rb tl" id="t0" style="left:140px"><img src="a/i_straw.webp" alt="" width="19" height="46"><b></b></button>
+    <button class="rb tl" id="t1" style="left:222px"><img src="a/i_hourglass.webp" alt="" width="31" height="41"><b></b></button>
+    <button class="rb tl" id="t2" style="left:304px"><img src="a/i_shuffle.webp" alt="" width="45" height="37"><b></b></button>
+    <div id="tip" hidden></div>
+    <div id="say"></div>
+  </div>
+
+  <canvas id="fx"></canvas>
+
+  <section class="scr" id="home" hidden>
+    <img src="a/logo.webp" alt="Squizy" style="left:65px;top:60px;width:260px">
+    <img src="a/t_fizz.webp" alt="Fizz" style="left:127px;top:128px;width:136px">
+    <div class="ink" style="left:60px;top:594px;width:270px;height:34px;padding-top:7px;border-radius:18px;text-align:center;font-size:17px">Pick your friend</div>
+    <div id="friends"></div>
+    <button class="gp" id="play">Play</button>
+    <button class="gw sm" id="blv" style="left:60px;top:790px;width:126px">Levels</button>
+    <button class="gw sm" id="bhow" style="left:200px;top:790px;width:134px">How to play</button>
+  </section>
+
+  <section class="scr dim" id="levels" hidden>
+    <div class="fr pan" style="top:150px;height:520px"></div><div class="ttl" style="top:194px">Pick a level</div>
+    <div id="grid"></div>
+    <button class="gp" data-go="home" style="left:120px;top:690px;width:150px;height:58px;font-size:23px;padding-top:4px">Back</button>
+  </section>
+
+  <section class="scr dim" id="how" hidden>
+    <div class="fr pan" style="top:150px;height:524px"></div><div class="ttl" style="top:200px">How to play</div>
+    <div class="how">
+      <div><p><img src="a/cr.webp" alt=""><img src="a/cr.webp" alt=""><img src="a/cr.webp" alt=""></p><span>3 alike make 1 fruit</span></div>
+      <div><p><img src="a/fr.webp" alt=""><img src="a/fr.webp" alt=""><img src="a/fr.webp" alt=""></p><span>3 fruits make 1 jelly bear</span></div>
+      <div><p><img src="a/br.webp" alt=""><img src="a/br.webp" alt=""><img src="a/br.webp" alt=""></p><span>3 bears make a marshmallow. It floats out!</span></div>
+      <div><p><img src="a/cr.webp" alt=""><img src="a/rainbow.webp" alt=""><img src="a/cr.webp" alt=""></p><span>Rainbow is every colour. 2 alike pop it</span></div>
+      <div><p><img src="a/br.webp" alt=""><img src="a/fy.webp" alt=""><img src="a/cg.webp" alt=""></p><span>Bears and fruits float. Cubes sink</span></div>
+      <div><p style="font-size:15px;text-align:center;line-height:17px">Drag, tap,<br>swipe down</p><span>Move, turn, drop. Arrow keys work too</span></div>
+    </div>
+    <button class="gp" data-go="home" style="left:120px;top:690px;width:150px;height:58px;font-size:23px;padding-top:4px">Got it</button>
+  </section>
+
+  <section class="scr dim" id="pause" hidden>
+    <div class="fr pan" style="top:270px;height:300px"></div><div class="ttl" style="top:318px">Paused</div>
+    <button class="gp" id="res" style="left:95px;top:364px;width:200px;height:62px;font-size:25px;padding-top:4px">Keep playing</button>
+    <button class="gw sm" id="again" style="left:112px;top:434px;width:166px">Start over</button>
+    <button class="gw sm" id="quit" style="left:112px;top:484px;width:166px">Levels</button>
+  </section>
+
+  <section class="scr dim" id="end" hidden>
+    <img id="et" alt="" style="left:35px;top:62px;width:320px;height:92px;object-fit:contain">
+    <div id="stars" style="left:0;top:154px;width:390px;height:108px"></div>
+    <div id="crew" style="left:0;top:216px;width:390px;height:164px;overflow:hidden"></div>
+    <div class="fr pan" id="epan" style="top:372px;height:312px"></div>
+    <div class="rows" id="er" style="top:410px"></div>
+    <div class="ink" id="es" style="left:62px;top:612px;width:266px;height:44px;border-radius:18px;display:flex;align-items:center;justify-content:space-between;padding:3px 18px 0"><span style="font-size:19px;color:#ffe95c">SCORE</span><span id="ev" style="font-size:30px"></span></div>
+    <div class="gw" id="ec" style="left:128px;top:692px;width:134px;height:42px;font-size:19px"><img src="a/coin.webp" alt="coins" width="27"><span id="en" style="padding-top:3px"></span></div>
+    <button class="gy" id="more" style="left:72px;top:690px;width:246px;height:54px;font-size:19px;padding-top:4px"></button>
+    <button class="gp" id="next" style="left:148px;top:752px;width:216px;height:70px;font-size:28px;padding-top:5px">Next level</button>
+    <button class="gw" id="back" style="left:22px;top:759px;width:118px;height:58px;font-size:20px;padding-top:4px">Levels</button>
+  </section>
+</main>
+<script src="rules.js?v=2d72540f"></script>
+<script>const $ = i => document.getElementById(i), ME = { n: 'boy' };</script>
+<script src="sfx.js?v=2d72540f"></script>
+<script src="game.js?v=2d72540f"></script>
+</body>
+</html>

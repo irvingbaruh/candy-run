@@ -1,0 +1,1 @@
+{"name": "Fizz", "short_name": "Fizz", "start_url": "/fizz/?app=1", "scope": "/fizz/", "display": "fullscreen", "background_color": "#d81e74", "theme_color": "#ff8fc4", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}

@@ -26,7 +26,7 @@ paintMe();
 function count(to){$('sCoin').textContent=to.toLocaleString('en-US');const el=$('coin');if(still){el.textContent=to.toLocaleString('en-US');return}
   const t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/900);el.textContent=Math.round(to*(1-Math.pow(1-p,3))).toLocaleString('en-US');if(p<1)requestAnimationFrame(step);else{$('coinBox').classList.add('up');setTimeout(()=>$('coinBox').classList.remove('up'),200)}};requestAnimationFrame(step)}
 function progress(k,text,p){$('p_'+k).textContent=text;const b=$('b_'+k);setTimeout(()=>b.style.width=Math.round(p*100)+'%',500)}
-const COVER=new Set(['run','racing','towns','lava']);   // kendi geniş kapağı olanlar (c/<oyun>-wide.jpg)
+const COVER=new Set(['run','racing','towns','lava','fizz']);   // kendi geniş kapağı olanlar (c/<oyun>-wide.jpg)
 function paintName(n){$('meName').firstChild.textContent=n||'Sign in';$('whoName').textContent=n||'Player';$('acc').textContent=n?'My account':'Sign in to save your coins'}
 let srv=null;   // hesaptaki kayıt (yeni cihazda Run'ın yıldızları buradan gelir)
 function paintData(){
@@ -37,8 +37,9 @@ function paintData(){
   const r=ls('squizy_race')||{},rl=Object.values(r.place||{}).filter(q=>q>0&&q<=3).length;progress('racing',`Track ${Math.min(30,(r.lv|0)+1)} of 30`,rl/30);
   const tw=ls('squizy-towns')||{},lv=Math.max(1,tw.level|0);progress('towns',`Town ${Math.min(30,lv)} of 30`,(lv-1)/30);
   $('p_lava').textContent='Jump the islands';$('b_lava').parentNode.style.visibility='hidden';
-  const played=new Set(ls('sq_played')||[]);if(done)played.add('run');if(rl)played.add('racing');if(lv>1)played.add('towns');
-  $('sLv').textContent=done+rl+lv-1;$('sGames').textContent=`${played.size} of ${Object.keys(SQW.GAMES).length-1}`;
+  const fz=((ls('squizy_fizz')||{}).stars||[]).filter(Boolean).length;progress('fizz',`Level ${Math.min(12,fz+1)} of 12`,fz/12);
+  const played=new Set(ls('sq_played')||[]);if(done)played.add('run');if(rl)played.add('racing');if(lv>1)played.add('towns');if(fz)played.add('fizz');
+  $('sLv').textContent=done+rl+lv-1+fz;$('sGames').textContent=`${played.size} of ${Object.keys(SQW.GAMES).length-1}`;
   paintName(SQW.accName());paintHero();
 }
 // büyük kart: en son oynanan oyun

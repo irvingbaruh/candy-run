@@ -10,6 +10,7 @@ SQ = os.path.join(ROOT, 'world', 'sq.js')
 COIN = {
     'racing': (r"if \(!IDS\.includes\(save\.me\)\)", "window.SQW?.wallet(save, 'coins'); ", False),
     'towns': (r"save\.pts \|= 0;", " window.SQW?.wallet(save, 'pts');", True),
+    'fizz': (r"const nextLv = ", "window.SQW?.wallet(save, 'coins');\n", False),
 }
 SITE = 'https://squizy.playablecloud.com'
 def share(g):   # linki paylaşınca çıkan görsel

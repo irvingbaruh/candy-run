@@ -16,11 +16,13 @@ const num = n => n.toLocaleString('en-US');
 
 // ---------- saved progress (this browser only)
 const KEY = 'squizy_fizz', read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-const save = Object.assign({ coins: 200, stars: [], best: [], tools: [2, 1, 1], me: null, seen: 0 }, read(KEY));
+const stored = read(KEY), save = Object.assign({ coins: 200, stars: [], best: [], tools: [2, 1, 1], me: null, seen: 0 }, stored);
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } };
 { const t = read('sq_me_at'); if (t && t !== save.meAt && PEOPLE.includes(read('sq_me'))) { save.me = read('sq_me'); save.meAt = t; keep(); } }
 if (!PEOPLE.includes(save.me)) { const m = read('sq_me'); save.me = PEOPLE.includes(m) ? m : 'boy'; }
 ME.n = save.me;
+// Squizy World: one purse for every game. On its first connection only coins earned here move over, not the 200 a new player used to start with
+if (window.SQW) { if (!read('sq_imp_fizz')) save.coins = stored && !stored.purse ? Math.max(0, (stored.coins | 0) - 200) : 0; window.SQW?.wallet(save, 'coins'); save.purse = 1; keep(); }   // purse: this save is already connected, so a second device does not add its coins again
 const nextLv = () => { const i = LEVELS.findIndex((_, k) => !save.stars[k]); return i < 0 ? LEVELS.length : i + 1; };   // first level not finished yet
 // the owner sees every level open, as in the other Squizy games (same hashed list as racing/owner.js; it only opens levels)
 const hash53 = (s, d = 7) => { let a = 0xdeadbeef ^ d, b = 0x41c6ce57 ^ d; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return 4294967296 * (2097151 & b) + (a >>> 0); };

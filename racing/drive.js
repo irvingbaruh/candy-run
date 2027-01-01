@@ -1,13 +1,13 @@
 // Driving rules. A car lives in road coordinates: s = metres along the road, x = metres from the middle (right +), Y = height, psi = nose angle.
 // The whole state is a handful of numbers, so a live opponent can later be sent over the network as is.
-import { HW } from './track.js?v=3b046a76';
-import { sin, cos, abs, min, max, sign, exp, clamp, random } from './core.js?v=3b046a76';
+import { HW } from './track.js?v=5e2bae36';
+import { sin, cos, abs, min, max, sign, exp, clamp, random } from './core.js?v=5e2bae36';
 export const VMAX = 30, VBOOST = 43, G = 25;
 export const newCar = (id, s, x) => ({ id, s, x, psi: 0, v: 0, Y: 0, vy: 0, vx: 0, st: 0, air: 0, ground: true, boost: 0, slick: 0, stuck: 0, spin: 0, inv: 0, fall: 0, back: 0, drift: 0, dd: 0, shield: 0, item: null, coins: 0, done: 0, in: { steer: 0, gas: 0, brake: 0 }, k: 1, on: {} });
 export function step(c, T, dt, fx) {
   const I = c.in; for (const k of ['boost', 'slick', 'stuck', 'spin', 'inv', 'shield']) c[k] = max(0, c[k] - dt);
-  if (c.back > 0) { c.back -= dt; c.v = 0; const g = T.ground(c.s, c.x); c.Y = g + max(0, c.back - .15) * 6.5; if (c.back <= 0) { c.Y = g; c.ground = true; c.vy = 0; c.v = 13; c.inv = 2; fx('land', c); } return; }
-  if (c.fall > 0) { c.fall += dt; c.vy -= G * dt; c.Y += c.vy * dt; c.s += c.v * dt; c.x += c.vx * dt; c.v *= exp(-.6 * dt); if (c.fall > 1.15) { const g = T.gaps.find(g => c.s > g.a - 6 && c.s < g.b + 6); if (g) c.s = g.b + 5; c.s = min(c.s, T.len - 20); c.x = 0; c.psi = c.vx = c.vy = 0; c.fall = 0; c.back = 1.15; c.slick = c.stuck = c.boost = c.drift = 0; fx('back', c); } return; }
+  if (c.back > 0) { c.back -= dt; c.v = 0; const g = T.ground(c.s, c.x); c.Y = g + max(0, c.back - .15) * 6.5; if (c.back <= 0) { c.Y = g; c.ground = true; c.vy = 0; c.v = c.float ? 20 : 13; c.inv = 2; fx('land', c); } return; }
+  if (c.fall > 0) { c.fall += dt; c.vy -= G * dt; c.Y += c.vy * dt; c.s += c.v * dt; c.x += c.vx * dt; c.v *= exp(-.6 * dt); if (c.fall > (c.float ? .42 : 1.15)) { const g = T.gaps.find(g => c.s > g.a - 6 && c.s < g.b + 6); if (g) c.s = g.b + 5; c.s = min(c.s, T.len - 20); c.x = 0; c.psi = c.vx = c.vy = 0; c.fall = 0; c.back = c.float ? .45 : 1.15; c.slick = c.stuck = c.boost = c.drift = 0; fx('back', c); } return; }
   c.st += (clamp(I.steer, -1, 1) - c.st) * min(1, dt * 10);
   const sl = T.slope(c.s), k = T.k(c.s), fast = c.v / VMAX; let vm = VMAX * c.k, a = 0;
   // drift: hold the brake while turning, let go for a small push

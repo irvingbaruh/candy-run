@@ -526,7 +526,8 @@ if (who !== 'boy') { A.boy_a = `/a/${who}_a.webp`; A.boy_b = `/a/${who}_b.webp`;
 let hatKit = null;
 function heroFrame(g, sheet, f) {   // draws with the feet at 0,0
   const H = HERO[who], k = HK * H[1], h = H[0], base = H[3 + (sheet === 'b' ? 7 : 0) + FR[sheet].indexOf(f)];
-  g.drawImage(sheet === 'a' ? IMG.boy_a : IMG.boy_b, (f % 8) * 256, (f / 8 | 0) * h, 256, h, -H[2] * k, -base * k, 256 * k, h * k);
+  const cut = window.SQW?.hat?.() && hatKit?.rect?.(who, sheet, f)?.c || 0;   // hair hidden under the hat
+  g.drawImage(sheet === 'a' ? IMG.boy_a : IMG.boy_b, (f % 8) * 256, (f / 8 | 0) * h + cut, 256, h - cut, -H[2] * k, (cut - base) * k, 256 * k, (h - cut) * k);
   const on = window.SQW?.hat?.(); if (!on) return;
   if (!hatKit) { hatKit = {}; SQW.hatKit().then(q => { hatKit = q; }).catch(() => {}); }
   const r = hatKit.rect?.(who, sheet, f); if (!r) return;

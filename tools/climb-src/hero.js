@@ -12,9 +12,9 @@ const C=[129,235];let HP=[128,157],HIP=[[101,302],[154,302]],SHD=[[95,173],[163,
 const E=()=>new T.BufferGeometry(),legs=[add(E(),8),add(E(),8)],tor=add(E(),9);
 const AR=12,arms=[0,1].map(s=>{const g=E(),I=[];for(let j=0;j<AR;j++){const a=j*2;I.push(a,a+2,a+1,a+1,a+2,a+3)}g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array((AR+1)*6),3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array((AR+1)*4),2));g.setIndex(I);return add(g,10)}),head=add(E(),11);
 // şapka: ortak dolabın arkadan görünüşü
-const hatM=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:tex('hatsb.webp'),transparent:true,depthTest:false,depthWrite:false}));hatM.renderOrder=11.5;hatM.visible=false;hatM.frustumCulled=false;hero.add(hatM);const HN=['cowboy','party','crown','wizard'];let hatO=null;
+const hatM=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:tex('hatsb2.webp'),transparent:true,depthTest:false,depthWrite:false}));hatM.renderOrder=11.5;hatM.visible=false;hatM.frustumCulled=false;hero.add(hatM);const HN=['cowboy','party','crown','wizard'];let hatO=null;
 export function dress(n,img,hat){const R=CH[n];HP=R.hp;HIP=R.hip;SHD=R.shd;LEG=R.leg*K;map.image=img;map.needsUpdate=true;
- const set=(m,g)=>{m.geometry.dispose();m.geometry=m.s.geometry=g};set(legs[0],quad(R.legL,HIP[0]));set(legs[1],quad(R.legR,HIP[1]));set(tor,quad(R.tor,C));set(head,quad(R.head,HP));
+ const set=(m,g)=>{m.geometry.dispose();m.geometry=m.s.geometry=g};set(legs[0],quad(R.legL,HIP[0]));set(legs[1],quad(R.legR,HIP[1]));set(tor,quad(R.tor,C));const H=R.head,ct=R.cut&&HN.includes(hat)?Math.max(0,R.cut-H.o[1]):0;set(head,quad({r:[H.r[0],H.r[1]+ct,H.r[2],H.r[3]-ct],o:[H.o[0],H.o[1]+ct]},HP));   // şapkanın altında kalan saç çizilmez
  const [u0,v0,u1,v1]=uvr(R.arm.r);for(const s of[0,1]){const U=arms[s].geometry.attributes.uv;for(let j=0;j<=AR;j++){const v=v0+(v1-v0)*j/AR;U.setXY(j*2,s?u0:u1,v);U.setXY(j*2+1,s?u1:u0,v)}U.needsUpdate=true}
  const i=HN.indexOf(hat);hatM.visible=i>=0;if(i>=0){const[x,y,s]=R.hat;hatO=[(x+s/2-HP[0])*K,-(y+s/2-HP[1])*K,s*K];const U=hatM.geometry.attributes.uv;U.setXY(0,i/4,1);U.setXY(1,(i+1)/4,1);U.setXY(2,i/4,0);U.setXY(3,(i+1)/4,0);U.needsUpdate=true}}
 export const ARM=104*K;export let LEG=98*K;

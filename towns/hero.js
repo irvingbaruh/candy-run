@@ -1,6 +1,6 @@
 // The six Squizy characters: original drawings on a plane, seen from every side, with Squizy's own colour system.
 import * as THREE from 'three';
-import { CHARS, HEAD } from './data.js?v=4779bf0e';
+import { CHARS, HEAD } from './data.js?v=946801b1';
 const { sin, cos, PI, abs, min, max, floor } = Math, clamp = (v, a, b) => min(b, max(a, v));
 export const IDS = ['boy', 'girl', 'man', 'c4', 'c5', 'c6'], KIDS = { c4: 1, c5: 1, c6: 1 }, PARTS = ['h', 't', 'b', 's'];
 export const OC = { boy: ['#17c3a6', '#e8323f', '#31549f', '#e8323f'], man: ['#261c1b', '#ff9a1f', '#2c3f78', '#12848f'], girl: ['#a3262f', '#8a4fe0', '#f4efe8', '#8a4fe0'], c4: ['#36201a', '#d6664c', '#367875', '#d16a45'], c5: ['#242221', '#c5bf47', '#28293c', '#c39b34'], c6: ['#b4592a', '#30895f', '#979092', '#2f784b'] };
@@ -43,8 +43,10 @@ const blob = (() => { const c = document.createElement('canvas'); c.width = c.he
 const SFS = `uniform sampler2D X;varying vec2 q,t;uniform float so;void main(){float a=0.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)a+=texture2D(X,q+vec2(float(i),float(j))*.0016).a;gl_FragColor=vec4(.23,.05,.17,smoothstep(.1,.9,a/9.)*so*mix(1.,.45,t.y));}`, SG = new THREE.PlaneGeometry(1, 1); SG.translate(0, .5, 0); SG.rotateX(-PI / 2);
 export const SUN = { x: .735, z: -.678, k: .74 }; // direction and length of shadows on flat ground
 const TALL = 1.72, geo = new THREE.PlaneGeometry(1, 1, 22, 34); geo.translate(0, .5, 0);
-/* hats: half the head's width and how far below the top of the hair the brim sits */
-const HW = { boy: .5, girl: .43, man: .42, c4: .5, c5: .52, c6: .52 }, DROP = { boy: .2, girl: .11, man: .12, c4: .17, c5: .13, c6: .15 };
+/* hats: RING = how wide the band is, DROP = how far below the top of the hair it sits (the same fit as world/hats.js); hair above the band is not drawn.
+   On the site the picture from Squizy World's closet is used (24 angles, with the shadow on the forehead), elsewhere the model itself. */
+const RING = { boy: .57, girl: .44, man: .42, c4: .465, c5: .567, c6: .55 }, DROP = { boy: .278, girl: .214, man: .126, c4: .265, c5: .167, c6: .22 };
+let hatP = null, hatQ = null; const hatLoad = () => hatP ||= (window.SQW?.hatKit ? SQW.hatKit() : Promise.reject()).then(K => { const t = new THREE.Texture(K.img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; hatQ = { K, t }; }).catch(() => 0);
 export class Hero {
   constructor(n) {
     this.o = new THREE.Group(); this.u = { X: { value: none }, K: { value: none }, Z: { value: none }, cell: { value: new THREE.Vector4() }, flip: { value: 0 }, yaw: { value: 0 }, hasZ: { value: 0 }, on: { value: 0 }, TM: heroTime, dim: { value: 1 }, TC: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, MD: { value: [1, 1, 1, 1] } };
@@ -57,9 +59,13 @@ export class Hero {
     const s = CHARS[this.n][k], t = store[this.n + k]; if (!t?.map) return false; const u = this.u; u.X.value = t.map; u.K.value = t.mask || none; if (!t.mask) u.on.value = 0; u.hasZ.value = t.z && yaw ? 1 : 0; if (t.z) u.Z.value = t.z; u.yaw.value = yaw; u.flip.value = flip ? 1 : 0;
     const q = TALL / (k === 'a' && i === 0 && s.sh0 ? s.sh0 / .97 : s.sh); u.cell.value.set((i % s.cols * s.cw + 1) / s.W, 1 - (floor(i / s.cols) * s.ch + s.ch - 1) / s.H, (s.cw - 2) / s.W, (s.ch - 2) / s.H);
     this.m.scale.set(s.cw * q * (1 + sq * .4), s.ch * q * (1 - sq), 1); this.m.position.y = -s.base * q; const r = this._r ?? 0; this._r = null;
-    if (this.hat) { const H = HEAD[this.n], x = H[k][i * 2] * (flip ? -1 : 1), y = H[k][i * 2 + 1], g = this.hat, z = HW[this.n]; g.visible = y > 0; const e = yaw ? yaw * .1 : 0; g.scale.set(z / this.m.scale.x, z / this.m.scale.y, z); g.position.set(x + e, y - DROP[this.n] / this.m.scale.y, 0); g.children[0].rotation.set(.04, r + PI, 0); } return true;
+    if (this.hat) { const H = HEAD[this.n], x = H[k][i * 2] * (flip ? -1 : 1), y = H[k][i * 2 + 1], g = this.hat, M = this.m.scale, b = y - (DROP[this.n] - (this.n === 'c4' && k === 'a' ? .05 : 0)) / M.y; g.visible = y > 0; const e = yaw ? yaw * .1 : 0;
+      const c = y > 0 && this.n !== 'c4' ? clamp(1 - b - .012, 0, .4) : 0; u.cell.value.w *= 1 - c; M.y *= 1 - c; const B = b / (1 - c), z = RING[this.n] * (k === 't' || k === 'w' ? 1 + .1 * abs(sin(r)) : 1), o = g.children[0];
+      if (this.hk) { g.scale.set(2.4 * z / M.x, 2.4 * z / M.y, 1); g.position.set(x + e, B + .5 * z / M.y, .03); this.turnHat(r + PI); } else { g.scale.set(z / 1.1 / M.x, z / 1.1 / M.y, z / 1.1); g.position.set(x + e, B, 0); o.rotation.set(.1, r + PI, 0); } } return true;
   }
-  wear(mesh) { if (this.hat) this.m.remove(this.hat); this.hat = null; if (mesh) { this.hat = new THREE.Group(); this.hat.add(mesh); this.m.add(this.hat); } }
+  wear(mesh) { if (this.hat) this.m.remove(this.hat); if (this.hk) { const o = this.hat.children[0]; o.geometry.dispose(); o.material.dispose(); } this.hat = this.hk = null; this.src = mesh; if (!mesh) return; const k = mesh.userData.hat; this.hat = new THREE.Group(); this.m.add(this.hat);
+    if (k && hatQ) { this.hk = k; const o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: hatQ.t, transparent: true, alphaTest: .02, depthWrite: false, toneMapped: false })); o.renderOrder = 1; this.hat.add(o); } else { this.hat.add(mesh); if (k) hatLoad().then(() => { if (hatQ && this.src === mesh) this.wear(mesh); }); } }
+  turnHat(a) { const o = this.hat.children[0], [x, y, w] = hatQ.K.cell(this.hk, a), W = hatQ.K.W, H = hatQ.K.H, u = o.geometry.attributes.uv, id = x + y * 9999; if (o.cell === id) return; o.cell = id; u.setXY(0, x / W, 1 - y / H); u.setXY(1, (x + w) / W, 1 - y / H); u.setXY(2, x / W, 1 - (y + w) / H); u.setXY(3, (x + w) / W, 1 - (y + w) / H); u.needsUpdate = true; }
   /* rel: where the character looks, measured from the camera's own direction (0 = away from us, half turn = at us) */
   view(rel, moving, t, speed = 1) {
     this._r = rel; const a = abs(rel), f = PI - a, kid = KIDS[this.n], fl = rel > 0;

@@ -21,7 +21,7 @@ const who=()=>CN[LOOK.c];
 const IM={},wait={};
 const pic=(n,ext='webp')=>wait[n]||(wait[n]=new Promise(ok=>{const i=new Image();i.onload=()=>{IM[n]=i;ok(i)};i.onerror=()=>{delete wait[n];ok(null)};i.src=`a/${n}.${ext}`}));
 const loadChar=n=>Promise.all([n+'_t',n+'_t_m','p_'+n,'p_'+n+'_m'].map(x=>pic(x)));
-let HI=null;pic('hats').then(i=>HI=i);
+let HI=null;pic('hats2').then(i=>HI=i);
 
 // ---------- renk ve özel boyalar ----------
 const rgb=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));
@@ -47,12 +47,12 @@ const lookOf=()=>{const o={};for(const k of PARTS)if(LOOK[k])o[k]=LOOK[k];return
 // ---------- şapkalar (çizim) ----------
 function star(g,x,y,r,col){g.fillStyle=col;g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?r*.45:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fill()}
 // ortak şapka görseli: sayfadaki kareye, başın üstüne
-function hatTo(g,k,n,sh,i,ang,ox,oy,s){const r=HI&&SQHATS.rect(n,sh,i);if(!r)return;const c=SQHATS.cell(k,ang);g.drawImage(HI,c[0],c[1],c[2],c[3],ox+r.x*s,oy+r.y*s,r.s*s,r.s*s)}
+function hatTo(g,k,n,sh,i,ang,ox,oy,s){const r=HI&&SQHATS.rect(n,sh,i);if(!r)return;if(r.c)g.clearRect(ox,oy-2,r.w*s,r.c*s+2);const c=SQHATS.cell(k,ang);g.drawImage(HI,c[0],c[1],c[2],c[3],ox+r.x*s,oy+r.y*s,r.s*s,r.s*s)}
 // önden / dönen kare (seçim ekranı, mağaza, bitiş)
 const tmp=document.createElement('canvas');tmp.width=340;tmp.height=640;
 function front(g,n,i,x,y,h,look,out,k){const M=FT[n],im=dye(n,'_t',look,out);if(!im)return;const t=tmp.getContext('2d',{willReadFrequently:true});
  t.clearRect(0,0,340,640);const dx=170-M.cw/2,dy=640-M.ch;t.drawImage(im,(i%8)*M.cw+1,Math.floor(i/8)*M.ch+1,M.cw-2,M.ch-2,dx,dy,M.cw,M.ch);
- if(k)hatTo(t,k,n,'t',i,-i/TURNS(n)*Math.PI*2,dx,dy,1);
+ if(k)hatTo(t,k,n,'t',i,SQHATS.yaw(n,i),dx,dy,1);
  const s=h/M.sh;g.drawImage(tmp,x-170*s,y-(640-M.base)*s,340*s,640*s)}
 
 // ---------- mağaza ----------

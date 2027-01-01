@@ -1,8 +1,8 @@
 // "Who is lying?": the gingerbread king has lost his crown. Every shopkeeper says what they did last night. Go there, look with your own eyes, and find the one whose story is not true.
 import * as THREE from 'three';
-import { Batch, toWorld, streetAt, box, sph, cyl, tor, caneGeo, gumdrop, heartStar, G } from './world.js?v=4779bf0e';
-import { hatMesh, photo } from './tools.js?v=4779bf0e';
-import { face } from './hero.js?v=4779bf0e';
+import { Batch, toWorld, streetAt, box, sph, cyl, tor, caneGeo, gumdrop, heartStar, G } from './world.js?v=946801b1';
+import { hatMesh, photo } from './tools.js?v=946801b1';
+import { face } from './hero.js?v=946801b1';
 const { sin, cos, PI, min, max, abs, hypot, atan2 } = Math, $ = id => document.getElementById(id);
 export const FOUR = ['bakery', 'grocery', 'post', 'restaurant'];
 const WHO = { bakery: 'baker', grocery: 'grocer', post: 'mail keeper', restaurant: 'cook' }, NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'], HUE = { blue: '#3fa2f2', green: '#55c95a', pink: '#ff74b0', yellow: '#ffcf33' };

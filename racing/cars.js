@@ -1,8 +1,8 @@
 // The six candy cars. Each is built from soft, toy-like shapes: paint = body colour, trim = second colour, rest = fixed candy colours.
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { sin, cos, PI, abs, hypot, floor, TAU, rng } from './core.js?v=bda9a692';
-import { kindId, skinVertex, skinHead, skinColor, skinNormal, skinFinish, skinUniforms, shade } from './candy.js?v=bda9a692';
+import { sin, cos, PI, abs, hypot, floor, TAU, rng } from './core.js?v=075d3df5';
+import { kindId, skinVertex, skinHead, skinColor, skinNormal, skinFinish, skinUniforms, shade } from './candy.js?v=075d3df5';
 export const CARS = [
   { id: 'donut', name: 'Donut Buggy', body: '#ff5f9e', trim: '#ffd24a' },
   { id: 'choco', name: 'Choco Jeep', body: '#7a4226', trim: '#ffb347' },

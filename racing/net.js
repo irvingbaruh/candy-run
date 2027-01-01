@@ -1,6 +1,6 @@
 // Rooms for racing with friends. Players talk through one live channel (Supabase Realtime, the same one Squizy Run uses); nothing is stored anywhere.
 // Who is who: every player has an order number. The lowest one in the room is the host: picks the level, starts the race and drives the robots. If the host leaves, the next one takes over.
-import { badN } from './names.js?v=bda9a692';
+import { badN } from './names.js?v=075d3df5';
 const LOCAL = /^(localhost|127\.)/.test(location.hostname), C = { url: 'https://vgqpsieqwmgbedgmxemu.supabase.co', key: 'sb_publishable_D5miVXNF2B3gzxZFRCepfw_x95FFlSw' };
 export const CAN = LOCAL || /(^|\.)playablecloud\.com$/.test(location.hostname), MAXP = 5;
 const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 10), AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

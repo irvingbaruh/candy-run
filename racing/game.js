@@ -1,16 +1,16 @@
 // Squizy Racing: screens, race flow, camera, items. Uses the shared Squizy toolkit (core.js, data.js, sound.js).
 import * as THREE from 'three';
-import { hatNow, hatLoad, sin, cos, PI, abs, min, max, floor, sign, exp, random, TAU, clamp, lerp, sst, hypot, load, Boards, Sparks, Rider, legColours, IDS, FRONT, sheet, sheets, portrait, uvOf, aspect, icon, fogU } from './core.js?v=bda9a692';
-import { AT, CHARS } from './data.js?v=bda9a692';
-import { TRACKS, WORLDS, NL, HW, ROLL, makeTrack, buildWorld } from './track.js?v=bda9a692';
-import { CARS, PAINT, SPECIAL, cssOf, plain, tickPaint, Car, bigDonut } from './cars.js?v=bda9a692';
-import { VMAX, newCar, step, bump, drive } from './drive.js?v=bda9a692';
-import { paintMap } from './map.js?v=bda9a692';
-import { isOwner } from './owner.js?v=bda9a692';
-import { SFX, who } from './sound.js?v=bda9a692';
-import * as Shop from './shop.js?v=bda9a692';
-import { N, on, now as roomNow, send, isHost, hostId, num, ready, phase } from './net.js?v=bda9a692';
-import * as Room from './room.js?v=bda9a692';
+import { hatNow, hatLoad, sin, cos, PI, abs, min, max, floor, sign, exp, random, TAU, clamp, lerp, sst, hypot, load, Boards, Sparks, Rider, legColours, IDS, FRONT, sheet, sheets, portrait, uvOf, aspect, icon, fogU } from './core.js?v=075d3df5';
+import { AT, CHARS } from './data.js?v=075d3df5';
+import { TRACKS, WORLDS, NL, HW, ROLL, makeTrack, buildWorld } from './track.js?v=075d3df5';
+import { CARS, PAINT, SPECIAL, cssOf, plain, tickPaint, Car, bigDonut } from './cars.js?v=075d3df5';
+import { VMAX, newCar, step, bump, drive } from './drive.js?v=075d3df5';
+import { paintMap } from './map.js?v=075d3df5';
+import { isOwner } from './owner.js?v=075d3df5';
+import { SFX, who } from './sound.js?v=075d3df5';
+import * as Shop from './shop.js?v=075d3df5';
+import { N, on, now as roomNow, send, isHost, hostId, num, ready, phase } from './net.js?v=075d3df5';
+import * as Room from './room.js?v=075d3df5';
 const $ = i => document.getElementById(i), cv = $('c'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
 const view = v => { const b = document.body; b.classList.remove('load', 'home', 'menu', 'race', 'over'); b.classList.add(v); };
 const KEY = 'squizy_race', save = (() => { const d = { me: 'boy', car: 0, body: null, trim: null, lv: 0, coins: 0, best: {}, place: {}, own: {}, all: 0, v: 1 }; try { return { ...d, ...JSON.parse(localStorage[KEY] || '{}') }; } catch (e) { return d; } })(), store = () => { try { localStorage[KEY] = JSON.stringify(save); } catch (e) { } };

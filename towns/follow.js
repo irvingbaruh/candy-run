@@ -1,8 +1,8 @@
 // "Follow the stranger": somebody takes the jelly at night. Keep behind him, hide whenever he looks back, and learn his secret.
 import * as THREE from 'three';
-import { Batch, toWorld, toLocal, box, sph, cyl, tor, gumdrop, heartStar, G } from './world.js?v=4779bf0e';
-import { Hero } from './hero.js?v=4779bf0e';
-import { hatMesh } from './tools.js?v=4779bf0e';
+import { Batch, toWorld, toLocal, box, sph, cyl, tor, gumdrop, heartStar, G } from './world.js?v=946801b1';
+import { Hero } from './hero.js?v=946801b1';
+import { hatMesh } from './tools.js?v=946801b1';
 const { sin, cos, PI, min, max, abs, hypot, atan2 } = Math, $ = id => document.getElementById(id), clamp = (v, a, b) => min(b, max(a, v)), wrap = a => { a = (a + PI) % (2 * PI); return (a < 0 ? a + 2 * PI : a) - PI; };
 const COL = [['red', '#ff4a6e', 523], ['yellow', '#ffce2e', 659], ['green', '#4fcf5a', 784], ['blue', '#3fa8f5', 1047]], SX = [-1.95, -.65, .65, 1.95];
 export function planFollow(R, level) { const n = 4 + (level > 10) + (level > 20), t = []; while (t.length < n) { const k = R() * 4 | 0; if (k !== t.at(-1)) t.push(k); } return { tune: t, from: ['bakery', 'grocery', 'post'][R() * 3 | 0] }; }

@@ -41,11 +41,11 @@ function paintMe(){for(const i of ['meImg','meImg2','navMe'])$(i).src=`a/${me}_h
   for(const p of AV){p.style.setProperty('--pr',RATIO[me]);p.style.backgroundImage=`url(/a/${me}_e.webp)`}
   for(const b of $('chs').children)b.setAttribute('aria-pressed',b.dataset.c===me);paintCloset()}
 // şapka: hangi karede baş neredeyse oraya konur (world/hats.js)
-const hatCss=(n,f,k)=>{const r=SQHATS.rect(n,'e',f);return`left:${(r.x/r.w*100).toFixed(2)}%;top:${(r.y/r.h*100).toFixed(2)}%;width:${(r.s/r.w*100).toFixed(2)}%;${k?`background-image:url(k/hat_${k}.webp)`:''}`};
-function putHat(f){const k=SQW.hat();for(const p of AV){const s=hatCss(me,f,k),h=p.firstElementChild;if(h.dataset.s!==s){h.dataset.s=s;h.style.cssText=s}}}
+const hatCss=(n,f,k)=>{const r=SQHATS.rect(n,'e',f);return`left:${(r.x/r.w*100).toFixed(2)}%;top:${(r.y/r.h*100).toFixed(2)}%;width:${(r.s/r.w*100).toFixed(2)}%;${k?`background-image:url(k/h2_${k}.webp)`:''}`};
+function putHat(f){const k=SQW.hat();for(const p of AV){const H=p.clientHeight,s=hatCss(me,f,k)+`;--h:${H}`,h=p.firstElementChild;if(h.dataset.s!==s){h.dataset.s=s;h.style.cssText=s;const r=SQHATS.rect(me,'e',f);p.style.paddingTop=k?(H*r.c/r.h).toFixed(1)+'px':0}}}
 // dolap: bir kez al, şapkayı çizen her oyunda tak. Yeni bir oyun şapkayı çizmeye başlayınca HATGAMES'e ekle
 const HATGAMES=['run','racing','towns','lava','fizz','blast','climb'],CAL={c5:4,c6:4};
-const bust=k=>{const f=CAL[me]||0;return`<span class="bust" style="aspect-ratio:${RATIO[me]};background-image:url(/a/${me}_e.webp);background-position:${f/7*100}% 0"><i class="ht" style="${hatCss(me,f,k)}"></i></span>`};
+const bust=k=>{const f=CAL[me]||0,r=SQHATS.rect(me,'e',f);return`<span class="bust" style="padding-top:${(62*r.c/r.w).toFixed(2)}%;aspect-ratio:${RATIO[me]};background-image:url(/a/${me}_e.webp);background-position:${f/7*100}% 0"><i class="ht" style="${hatCss(me,f,k)}"></i></span>`};
 const names=l=>l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0];
 function paintCloset(){
   const H=SQW.HATS,h=SQW.hats(),foc=document.activeElement&&document.activeElement.dataset.h;

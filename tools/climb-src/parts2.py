@@ -73,6 +73,6 @@ V=Image.new('RGB',(1280,900),(120,150,190))
 for i,w in enumerate(S):V.paste(w,(i%2*640,i//2*300),w)
 V.save('/tmp/s/p.jpg')
 # arkadan şapkalar
-h=Image.open('/home/claude/candy-run/world/k/hats.webp').convert('RGBA');W=Image.new('RGBA',(576,144),(0,0,0,0))
+h=Image.open('/home/claude/candy-run/world/k/hats2.webp').convert('RGBA');W=Image.new('RGBA',(576,144),(0,0,0,0))
 for i,k in enumerate(['cowboy','party','crown','wizard']):W.paste(h.crop((0,(i*2+1)*144,144,(i*2+1)*144+144)),(i*144,0))
-W.save('g/a/hatsb.webp',quality=90);W2=Image.new('RGB',W.size,(120,150,190));W2.paste(W,(0,0),W);W2.save('/tmp/s/q.jpg')
+W.save('g/a/hatsb2.webp',quality=90);W2=Image.new('RGB',W.size,(120,150,190));W2.paste(W,(0,0),W);W2.save('/tmp/s/q.jpg')

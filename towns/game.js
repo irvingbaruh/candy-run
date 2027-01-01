@@ -1,18 +1,18 @@
 // Squizy Sweet Towns: player, camera, quest, rooms, tube ride.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { AT } from './data.js?v=4779bf0e';
-import { Hero, IDS, loadSheet, loadAll, sheetsOf, onLoad, heroTime } from './hero.js?v=4779bf0e';
-import { creator, worldMap, N as TOWNS } from './menu.js?v=4779bf0e';
-import { themeOf } from './themes.js?v=4779bf0e';
-import { VOICES, SAY } from './voice.js?v=4779bf0e';
-import { caseKit, caseLines, snowLines } from './case.js?v=4779bf0e';
-import { timeKit, timeLines } from './time.js?v=4779bf0e';
-import { followKit, followLines, COOK } from './follow.js?v=4779bf0e';
-import { lieKit, lieLines, KING } from './liar.js?v=4779bf0e';
-import { addr, keyTalk, keyGoal, thingMesh, emptyRoom, SEARCH } from './keys.js?v=4779bf0e';
-import { kit, drawPics, pic, hatMesh, TOOLS, HATS } from './tools.js?v=4779bf0e';
-import { makeLayout, buildTown, buildRoom, initMaterials, toWorld, toLocal, streetAt, groundY, atlasPlane, boardMat, Batch, Boards, donut, eggMesh, M, SHOPS, SPOTS, rng } from './world.js?v=4779bf0e';
+import { AT } from './data.js?v=946801b1';
+import { Hero, IDS, loadSheet, loadAll, sheetsOf, onLoad, heroTime } from './hero.js?v=946801b1';
+import { creator, worldMap, N as TOWNS } from './menu.js?v=946801b1';
+import { themeOf } from './themes.js?v=946801b1';
+import { VOICES, SAY } from './voice.js?v=946801b1';
+import { caseKit, caseLines, snowLines } from './case.js?v=946801b1';
+import { timeKit, timeLines } from './time.js?v=946801b1';
+import { followKit, followLines, COOK } from './follow.js?v=946801b1';
+import { lieKit, lieLines, KING } from './liar.js?v=946801b1';
+import { addr, keyTalk, keyGoal, thingMesh, emptyRoom, SEARCH } from './keys.js?v=946801b1';
+import { kit, drawPics, pic, hatMesh, TOOLS, HATS } from './tools.js?v=946801b1';
+import { makeLayout, buildTown, buildRoom, initMaterials, toWorld, toLocal, streetAt, groundY, atlasPlane, boardMat, Batch, Boards, donut, eggMesh, M, SHOPS, SPOTS, rng } from './world.js?v=946801b1';
 
 const $ = id => document.getElementById(id), { sin, cos, PI, abs, min, max, hypot, atan2, floor, exp } = Math;
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, wait = ms => new Promise(r => setTimeout(r, ms));

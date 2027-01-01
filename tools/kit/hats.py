@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Ortak dolabın şapka görselleri: world/k/hat_<ad>.webp (önden, platform ve 2D oyunlar) ve world/k/hats.webp
+"""Ortak dolabın şapka görselleri: world/k/h2_<ad>.webp (önden, platform ve 2D oyunlar) ve world/k/hats2.webp
 (bütün şapkalar, 24 açıdan: 12 sütun, şapka başına 2 satır; 3D oyunlar). Kullanım: python3 tools/kit/hats.py <three paketi klasörü>
-Ölçü: kare 2.4 kafa eni, siper hizası karenin altından 0.7/2.4. 0. açı önden, sonra 15'er derece."""
+Ölçü: kare 2.4 halka çapı, halkanın yan hizası karenin altından 0.7/2.4. 0. açı önden, sonra 15'er derece."""
 import asyncio, base64, http.server, io, math, os, sys, threading
 from PIL import Image
 from playwright.async_api import async_playwright
@@ -18,7 +18,7 @@ async def main():
             im = Image.open(io.BytesIO(base64.b64decode((await g.evaluate('a=>shot(...a)', [k, yaw, tilt, z * 2])).split(',')[1]))).convert('RGBA'); return im.resize((z, z), Image.LANCZOS)
         N = await g.evaluate('names'); print(N); A = Image.new('RGBA', (Z * 12, Z * 2 * len(N)))
         for i, k in enumerate(N):
-            (await shot(k, 0, .10, 400)).save(os.path.join(OUT, f'hat_{k}.webp'), quality=90, method=6)
-            for a in range(24): A.paste(await shot(k, a * math.pi / 12, .12, Z), (a % 12 * Z, (i * 2 + a // 12) * Z))
-        A.save(os.path.join(OUT, 'hats.webp'), quality=86, method=6); await b.close()
+            (await shot(k, 0, .2, 400)).save(os.path.join(OUT, f'h2_{k}.webp'), quality=90, method=6)
+            for a in range(24): A.paste(await shot(k, a * math.pi / 12, .2, Z), (a % 12 * Z, (i * 2 + a // 12) * Z))
+        A.save(os.path.join(OUT, 'hats2.webp'), quality=86, method=6); await b.close()
 asyncio.run(main())

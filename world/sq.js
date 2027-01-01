@@ -257,8 +257,8 @@ function hatSync(){
 try{hatSync()}catch(e){}
 const hat=()=>hats().on;   // takılı şapka ('' = yok). Çizim için: world/hats.js
 // şapkayı çizmek isteyen oyun için: SQW.hatKit().then(({rect,cell,img})=>...). Yalnızca şapka takılıysa çağır
-let kit=null;const hatKit=()=>kit||(kit=Promise.all([window.SQHATS||new Promise((ok,no)=>{const s=document.createElement('script');s.src='/world/hats.js?v=2';s.onload=()=>ok(window.SQHATS);s.onerror=no;root.appendChild(s)}),
-  new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='/world/k/hats.webp'})]).then(([h,img])=>({...h,img})).catch(e=>{kit=null;throw e}));
+let kit=null;const hatKit=()=>kit||(kit=Promise.all([window.SQHATS||new Promise((ok,no)=>{const s=document.createElement('script');s.src='/world/hats.js?v=3';s.onload=()=>ok(window.SQHATS);s.onerror=no;root.appendChild(s)}),
+  new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='/world/k/hats2.webp'})]).then(([h,img])=>({...h,img})).catch(e=>{kit=null;throw e}));
 function wear(k){const h=hats();h.on=h.own[k]?k:'';ls('sq_hats',h);return h}
 function buyHat(k){const h=hats(),q=HATS[k];if(!q||h.own[k]||(PURSE().coin|0)<q.p)return false;move('spend',q.p,'lava');h.own[k]=1;h.on=k;ls('sq_hats',h);return true}
 async function push(g,at,tries=2){   // true: başka cihazdan yeni kayıt geldi

@@ -34,7 +34,7 @@ button.b3:active{transform:translateY(3px) scale(.97)}.b3.y{background:#1db06a;b
 .hero .art{position:absolute;inset:11px;border-radius:30px;background:#5a2390 50% 45%/cover;overflow:hidden}
 .hero .art::after{content:"";position:absolute;inset:0;border-radius:30px;background:linear-gradient(90deg,#1b0636cc,#1b063677 40%,#1b063600 72%);box-shadow:inset 0 8px 16px #30084a99,inset 0 -4px 10px #30084a66}
 .hero .t{position:absolute;left:40px;bottom:34px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;max-width:56%}.hero small{color:#ffd84a;font-size:13px}.hero .h{font-size:30px;line-height:1.08;text-shadow:0 2px 4px #0006}.hero .s{font-size:13px;margin-bottom:9px}.hero .b3{--h:56px;animation:beat 2.4s ease-in-out infinite}
-.pop{position:absolute;z-index:3;right:18px;bottom:14px;width:calc(var(--ph)*var(--pr));height:var(--ph);--ph:min(282px,calc(100% + 30px));background-repeat:no-repeat;background-size:800% 100%}
+.pop{position:absolute;z-index:3;right:30px;bottom:14px;width:calc(var(--ph)*var(--pr));height:var(--ph);--ph:min(282px,calc(100% + 30px));background-repeat:no-repeat;background-size:800% 100%}
 .sh{position:absolute;z-index:2;right:30px;bottom:18px;width:104px;height:20px;border-radius:50%;background:radial-gradient(#2a054a99,#2a054a00 70%)}
 h2{font-size:21px;display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 12px;scroll-margin-top:10px}h2 span{font-size:13px;color:#6d2f9c}
 .gift{display:flex;align-items:center;gap:8px;padding:12px 14px 14px}.gift>img{height:82px;margin:-16px 0 -6px -6px;transform-origin:50% 90%}.gift.on>img{animation:wig 1.8s ease-in-out infinite}.gift>div{flex:1;min-width:0}.gift b{display:block;font-size:18px}.gift small{color:#7a2f96;font-size:12px;display:block}
@@ -51,7 +51,7 @@ h2{font-size:21px;display:flex;justify-content:space-between;align-items:baselin
 .who{display:flex;align-items:center;gap:12px}.who .face{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#fff,#ffb3dc);box-shadow:inset 0 4px 7px #b0408066,0 3px 5px #7a1f8a33;overflow:hidden;position:relative;flex:none}.face img{position:absolute;left:2px;width:60px;top:4px}.who b{display:block;font-size:20px}.who button{color:#7a2f96;font-size:13px;text-decoration:underline;min-height:28px}
 .stats div{display:flex;justify-content:space-between;align-items:center;padding:7px 0 5px;border-bottom:2px solid #7a2ba81a;color:#7a2f96}.stats b{color:#4a1677;font-size:16px}
 .chs{display:grid;grid-template-columns:repeat(6,minmax(0,52px));justify-content:space-between;gap:8px;margin-top:14px}.chs button{aspect-ratio:1;border-radius:16px;background:radial-gradient(circle at 50% 25%,#fff,#ffc3e4);overflow:hidden;position:relative;box-shadow:inset 0 -3px 5px #c0559055,0 3px 5px #7a1f8a33;transition:transform .2s cubic-bezier(.3,1.8,.5,1)}.chs img{position:absolute;left:0;width:100%;top:3px}.chs button[aria-pressed=true]{box-shadow:0 0 0 4px #ff3d8b,0 5px 8px #7a1f8a44;transform:scale(1.08)}
-.ht{position:absolute;aspect-ratio:1;background:50%/contain no-repeat;pointer-events:none}.ht:not([style*=url]){display:none}
+.av,.bust{background-clip:content-box!important;background-origin:border-box!important;box-sizing:border-box}.ht{position:absolute;aspect-ratio:1;background:50%/contain no-repeat;pointer-events:none}.ht:not([style*=url]){display:none}
 .show{position:relative;height:330px;border-radius:50px;box-shadow:0 11px 15px #5a146650}.show .bg{position:absolute;inset:11px;border-radius:30px;background:url(/a/back.webp) 50% 90%/auto 150%;box-shadow:inset 0 8px 16px #30084a77,inset 0 -4px 10px #30084a44}.show .pop{--ph:198px;left:50%;right:auto;margin-left:calc(var(--ph)*var(--pr)*-.5);bottom:34px;cursor:pointer}.show .sh{left:50%;right:auto;margin-left:-60px;width:120px;bottom:24px}.show .fr{z-index:4}
 #closet .chs{margin:18px 2px 20px}.hats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}.hc{padding:11px 11px 14px;text-align:center}.hc .pic,.dlg .pic.hp{aspect-ratio:1.06;background:url(/a/back.webp) 50% 74%/340%}.hc>b{display:block;font-size:16px;margin:9px 0 7px}.hc .b3{--h:42px;min-width:104px}.b3 img{height:1.5em}
 .bust{position:absolute;left:50%;top:38%;width:62%;transform:translateX(-50%);background-repeat:no-repeat;background-size:800% 100%}.hint{color:#7a2f96;font-size:13px;margin:-6px 4px 12px}
@@ -84,7 +84,7 @@ h2{font-size:21px;display:flex;justify-content:space-between;align-items:baselin
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
-<script src="/world/sq.js?v=86ac3bf3"></script></head><body>
+<script src="/world/sq.js?v=e598e83b"></script></head><body>
 <div class="wrap">
 <header class="top"><span class="brand"><img src="/a/logo.webp" alt="Squizy"><span>World</span></span><nav class="menu" aria-label="Sections"><button type="button" data-to="home">Home</button><button type="button" data-to="games">Games</button><button type="button" data-to="friends">Friends</button><button type="button" data-to="closet">My closet</button></nav><span class="sp"></span><div class="chip coin" id="coinBox" title="Your coins"><img src="k/coin.webp" alt=""><span id="coin">0</span></div><button type="button" class="chip snd" id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="#7a2ba8"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5a9 9 0 0 1 0 14" stroke="#7a2ba8" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><button type="button" class="chip me"><img id="meImg" src="a/boy_h.webp" alt=""><span id="meName">Sign in<small></small></span></button></header>
 <main class="cols" id="cols">
@@ -102,5 +102,5 @@ h2{font-size:21px;display:flex;justify-content:space-between;align-items:baselin
 <p class="note"><button type="button" id="add">Add Squizy World to your home screen</button></p>
 </div>
 <nav class="nav pn w" aria-label="Sections"><button type="button" data-to="home"><img src="k/ev.webp" alt=""><span>Home</span></button><button type="button" data-to="games"><img src="k/kup.webp" alt=""><span>Games</span></button><button type="button" data-to="friends"><span class="tw"><img src="a/girl_h.webp" alt=""><img src="a/c4_h.webp" alt=""></span><span>Friends</span></button><button type="button" data-to="closet"><img id="navMe" src="a/boy_h.webp" alt=""><span>Me</span></button></nav>
-<script src="hats.js?v=7590e07c"></script><script src="lobby.js?v=7590e07c"></script>
+<script src="hats.js?v=f9c8c9b8"></script><script src="lobby.js?v=f9c8c9b8"></script>
 </body></html>

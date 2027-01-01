@@ -59,12 +59,15 @@ function headOf(cv,key,h){if(heads[key])return heads[key];const g=cv.getContext(
  let sx=0,n=0;for(let y=top;y<Math.min(rows,top+h*.09);y++)for(let x=0;x<96;x++)if(d[(y*96+x)*4+3]>120){sx+=x;n++}
  return heads[key]={x:x0+sx/n,y:top,w:h*.21}}
 // oyundaki karakter karesine şapka
-function hatOn(g,cv,key,h){const k=save.eq.hat;if(!k)return;const q=headOf(cv,key,h);if(q)hat(g,k,q.x,q.y,q.w)}
+// Squizy World'ün şapkası (world/hats.js): başın yerini bilir, altında kalan saçı siler; yüklenene kadar çizim şapka görünür
+let kit=null,FH={};const hatKit=()=>{if(!kit&&window.SQW&&SQW.hatKit){kit={};SQW.hatKit().then(q=>{kit=q;ver++}).catch(()=>{});for(const k of['party','cowboy','wizard','crown']){const i=new Image();i.onload=()=>{FH[k]=i;ver++;if(screen!='home')paintShop()};i.src='/world/k/h2_'+k+'.webp'}}return kit&&kit.rect?kit:null};
+function kitHat(g,K,k,n,s,i,x,y,q,a){const r=K.rect(n,s,i);if(!r)return;if(r.c)g.clearRect(x,y-2,r.w*q,r.c*q+2);const c=K.cell(k,a);g.drawImage(K.img,c[0],c[1],c[2],c[3],x+r.x*q,y+r.y*q,r.s*q,r.s*q)}
+function hatOn(g,cv,key,h){const k=save.eq.hat;if(!k)return;const K=hatKit();if(K){const n=who(),i=+key.slice(n.length),r=K.rect(n,'run',i);if(r){const z=h/r.h;kitHat(g,K,k,n,'run',i,cv.width/2-r.w*z/2,cv.height-4-h,z,Math.PI)}return}const q=headOf(cv,key,h);if(q)hat(g,k,q.x,q.y,q.w)}
 // önden / dönen kare (seçim ekranı, mağaza, bitiş)
 const tmp=document.createElement('canvas');tmp.width=340;tmp.height=640;
 function front(g,n,i,x,y,h,look,out,k){const M=FT[n],im=dye(n,'_t',look,out);if(!im)return;const t=tmp.getContext('2d',{willReadFrequently:true});
  t.clearRect(0,0,340,640);const dx=170-M.cw/2,dy=640-M.ch;t.drawImage(im,(i%8)*M.cw+1,Math.floor(i/8)*M.ch+1,M.cw-2,M.ch-2,dx,dy,M.cw,M.ch);
- if(k){const q=headOf(tmp,n+'_t'+i,M.sh);if(q)hat(t,k,q.x,q.y,q.w)}
+ if(k){const K=hatKit();if(K)kitHat(t,K,k,n,'t',i,dx,dy,1,K.yaw(n,i));else{const q=headOf(tmp,n+'_t'+i,M.sh);if(q)hat(t,k,q.x,q.y,q.w)}}
  const s=h/M.sh;g.drawImage(tmp,x-170*s,y-(640-M.base)*s,340*s,640*s)}
 
 // ---------- mağaza ----------
@@ -87,7 +90,7 @@ function petFrame(k,i){i%=12;const key=k+i;if(pets[key])return pets[key];const i
  if(k=='goldp'){g.globalCompositeOperation='source-atop';g.fillStyle='#ffc21fb0';g.fillRect(0,0,w,h)}return pets[key]=c}
 const prev={};
 function preview(k){if(prev[k])return prev[k];const q=ITEMS[k],c=document.createElement('canvas');c.width=c.height=150;const g=c.getContext('2d');let ready=true;
- if(q.s=='hat')hat(g,k,75,88-(k=='crown'?0:k=='cowboy'?6:-12),k=='cowboy'?94:k=='crown'?108:100);
+ if(q.s=='hat'&&hatKit(),q.s=='hat'&&FH[k])g.drawImage(FH[k],75-58,88-82-(k=='crown'?-22:k=='cowboy'?-14:0),116,116);else if(q.s=='hat')hat(g,k,75,88-(k=='crown'?0:k=='cowboy'?6:-12),k=='cowboy'?94:k=='crown'?108:100);
  if(q.s=='trail')[[34,116,17],[62,90,22],[96,66,27],[118,32,20]].forEach(([x,y,r],n)=>bit(g,k,x,y,r,n+(k=='rain'?0:1)));
  if(q.s=='outfit'){if(IM[who()+'_t'])front(g,who(),0,75,146,142,lookOf(),k);else ready=false}
  if(q.s=='pet'){const f=petFrame(k,0);if(f){const s=Math.min(142/f.width,130/f.height);g.drawImage(f,75-f.width*s/2,75-f.height*s/2,f.width*s,f.height*s)}else ready=false}
@@ -140,7 +143,7 @@ let T=0,last=0;
 function podium(id,suf){const c=$(id),w=c.clientWidth,h=c.clientHeight,n=who();if(!w||h<60||!IM[n+'_t'])return;const d=Math.min(2,devicePixelRatio||1);if(c.width!=Math.round(w*d)||c.height!=Math.round(h*d)){c.width=w*d;c.height=h*d}
  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);const x=w/2,y=h*.86,R=Math.min(w*.28,h*.34);
  g.fillStyle='#fff';g.beginPath();g.ellipse(x,y,R,R*.27,0,0,7);g.fill();g.fillStyle='#ff8cc8';g.beginPath();g.ellipse(x,y-4,R*.9,R*.22,0,0,7);g.fill();
- const frames=TURNS(n),i=Math.floor(T*7)%frames,o=save.eq.outfit;front(g,n,i,x,y-4,h*.74,lookOf(),o,save.eq.hat);
+ const frames=TURNS(n),i=Math.floor(T*7)%frames,o=save.eq.outfit;front(g,n,i,x,y-4,h*(save.eq.hat?.64:.74),lookOf(),o,save.eq.hat);
  const p=save.eq.pet&&petFrame(save.eq.pet,Math.floor(T*16));if(p){const s=h*.17/p.height;g.drawImage(p,Math.min(w-p.width*s,x+R*.7),h*.2+Math.sin(T*3)*6,p.width*s,p.height*s)}}
 const TURNS=n=>FT[n].cw>250?17:24;
 function loop(now){requestAnimationFrame(loop);T+=Math.min(.05,(now-last)/1000||0);last=now;if(screen=='pick')podium('pod');if(screen=='end')podium('epod')}

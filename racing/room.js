@@ -1,5 +1,5 @@
 // "Play with friends": the invitation, the waiting room and the result of a race between friends.
-import { N, CAN, MAXP, enter, leave, all, isHost, hostId, hi, setLv, cleanName, launch } from './net.js?v=bda9a692';
+import { N, CAN, MAXP, enter, leave, all, isHost, hostId, hi, setLv, cleanName, launch } from './net.js?v=075d3df5';
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 let X, busy = 0, link = null, note = '', lvWant = null, lookT = 0;
 export const COL = ['#d81e74', '#6a3fd0', '#1b7fd0', '#16855a', '#c4600f'];

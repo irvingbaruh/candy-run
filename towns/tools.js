@@ -1,7 +1,7 @@
 // Everything coins and luck bring to the towns: nine tools, hidden chests, the daily parcel and hats.
 import * as THREE from 'three';
-import { AT } from './data.js?v=4779bf0e';
-import { Batch, donut, toWorld, toLocal, rng, SPOTS, SHOPS, box, sph, cyl, tor, caneGeo, gumdrop, heartStar, G } from './world.js?v=4779bf0e';
+import { AT } from './data.js?v=946801b1';
+import { Batch, donut, toWorld, toLocal, rng, SPOTS, SHOPS, box, sph, cyl, tor, caneGeo, gumdrop, heartStar, G } from './world.js?v=946801b1';
 const { sin, cos, PI, abs, min, max, hypot, atan2, floor } = Math, $ = id => document.getElementById(id), clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, wrap = a => { a = (a + PI) % (2 * PI); return (a < 0 ? a + 2 * PI : a) - PI; };
 const GUM = ['#ff4d74', '#ffd23f', '#5ccc47', '#29b8dc', '#b061f0', '#ff8a3c'];
 
@@ -49,7 +49,7 @@ const hatM = {
   crown: B => { B.add('gold', cyl(.56, .52, .26, 32), '#ffd23f', 0, .08, 0); B.add('cloth', sph(18, 9), '#e02b84', 0, .16, 0, 0, 0, 0, .48, .26, .48); for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; B.add('gold', G('spike', () => new THREE.ConeGeometry(.15, .36, 4)), '#ffd23f', sin(a) * .5, .36, cos(a) * .5, 0, a, 0, 1, 1, .5); B.add('gloss', sph(9, 7), GUM[i % 6], sin(a) * .5, .56, cos(a) * .5, 0, 0, 0, .065); B.add('gloss', sph(9, 7), GUM[(i + 2) % 6], sin(a) * .55, .08, cos(a) * .55, 0, 0, 0, .07); } },
   wizard: B => { B.add('soft', cyl(.98, .98, .07, 36), '#5b35c4', 0, 0, 0); B.add('soft', G('wiz', () => { const g = new THREE.CylinderGeometry(.04, .56, 1.25, 26, 6); g.translate(0, .62, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) + max(0, y - .5) ** 2 * .7); } g.computeVertexNormals(); return g; }), '#6b42dc'); B.add('gloss', cyl(.555, .575, .13, 30), '#ffd23f', 0, .1, 0); for (const [a, y, s] of [[0, .42, .8], [.9, .66, .55], [-.8, .36, .6], [2.6, .5, .8], [-2.4, .75, .5], [1.9, .3, .6]]) { const r = .56 - y * .4 + .015; B.add('gold', heartStar(5, .13, .055), '#ffd23f', sin(a) * r + max(0, y - .5) ** 2 * .7, y, cos(a) * r, 0, a, 0, s, s, .3); } },
 };
-export const hatMesh = k => { const g = make(hatM[k]); g.traverse(o => { o.castShadow = o.receiveShadow = false; }); return g; };
+export const hatMesh = k => { const g = make(hatM[k]); g.traverse(o => { o.castShadow = o.receiveShadow = false; }); g.userData.hat = k; return g; };
 
 /* ---------- pictures of the models for buttons ---------- */
 let pics = {}; const MODEL = { lens: mLens, rocket: mRocket, skate: mSkate, pad: mPad, balloon: mBalloon, dog: mDog, parcel: mParcel, chest: mChest }, TURN = { skate: [.5, -.9], dog: [.12, .62], pad: [.4, .6], parcel: [.35, .6], chest: [.35, .5], rocket: [.1, .4, -.5], lens: [0, .25], balloon: [0, 0] };
@@ -61,7 +61,7 @@ export function drawPics(rend, env, A) {
   lab = { rend, env };
   const S = new THREE.Scene(), c = new THREE.PerspectiveCamera(22, 1, .1, 50), z = 168, bx = new THREE.Box3(), v = new THREE.Vector3(), s = new THREE.Vector3(), pr = rend.getPixelRatio(), w = innerWidth, h = innerHeight; S.environment = env; S.background = new THREE.Color('#fff'); S.add(new THREE.HemisphereLight('#ffffff', '#ffd9ec', 1)); const l = new THREE.DirectionalLight('#fff4e0', 2); l.position.set(-3, 6, 5); S.add(l); rend.setPixelRatio(1); rend.setSize(z, z, false);
   const shot = (o, r) => { const g = new THREE.Group(); g.add(o); g.rotation.set(r[0], r[1], r[2] || 0, 'ZXY'); S.add(g); g.updateMatrixWorld(true); bx.setFromObject(g); bx.getCenter(v); bx.getSize(s); const d = max(s.x, s.y) * .54 / Math.tan(11 * PI / 180) + s.z / 2; c.position.set(v.x, v.y, v.z + d); c.lookAt(v); rend.render(S, c); const k = document.createElement('canvas'); k.width = k.height = z; k.getContext('2d').drawImage(rend.domElement, 0, 0); S.remove(g); o.traverse(m => m.geometry?.dispose()); return k; };
-  for (const k in MODEL) pics[k] = shot(MODEL[k](), TURN[k]); for (const k in HATS) pics['h_' + k] = shot(hatMesh(k), [.25, .45]);
+  for (const k in MODEL) pics[k] = shot(MODEL[k](), TURN[k]); for (const k in HATS) { pics['h_' + k] = shot(hatMesh(k), [.25, .45]); if (window.SQW?.hatKit) { const im = new Image(); im.onload = () => { const q = pics['h_' + k], g = q.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, z, z); g.drawImage(im, 6, 22, 388, 360, 2, 6, z - 4, (z - 4) * .93); }; im.src = '/world/k/h2_' + k + '.webp'; } }
   for (const k of ['bolt', 'magnet', 'rainbow', 'coin']) { const [x, y, a, b, two] = AT[k], q = document.createElement('canvas'), t = z * .92 / max(a, b); q.width = q.height = z; const g = q.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, z, z); g.drawImage((two ? A[1] : A[0]).image, x, y, a, b, (z - a * t) / 2, (z - b * t) / 2, a * t, b * t); pics[k] = q; }
   rend.setPixelRatio(pr); rend.setSize(w, h, false);
 }

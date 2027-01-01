@@ -65,7 +65,7 @@ def stamp():
                 return f'{m[1]}{src}?v={sq if src == "/world/sq.js" else digest([os.path.join(os.path.dirname(f), src)])}{m[3]}' \
                     if os.path.dirname(f) != d else f'{m[1]}{src}?v={sq if src == "/world/sq.js" else v}{m[3]}'
             write(f, re.sub(r'(<script[^>]*?\ssrc=")([^"?]+\.js)(?:\?v=[0-9a-f]+)?(")', ver, read(f)))
-HATS = {'racing', 'fizz', 'blast'}   # ortak dolaptaki şapkayı SQW.hatKit ile çizen oyunlar
+HATS = {'racing', 'fizz', 'blast', 'towns', 'lava'}   # ortak dolaptaki şapkayı SQW.hatKit ile çizen oyunlar
 args = sys.argv[1:]
 if args[:1] == ['--yeni']: args = [add_game(args[1:])]
 GAMES = registry()

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="claude:search" content="Sweet Blast is a fifteen-level candy shooter set in the Squizy world. You tap jelly bears coming down a candy factory conveyor to throw candy at them, slide to collect more candy, bounce on jelly molds to break fruit bubbles for power-ups, and protect a cake.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sweet Blast"><meta name="theme-color" content="#3ccf95">
+<meta name="description" content="Throw candy at the jelly bears before they melt your five-layer cake.">
+<meta property="og:type" content="website"><meta property="og:title" content="Squizy Sweet Blast"><meta property="og:description" content="Throw candy at the jelly bears before they melt your five-layer cake."><meta property="og:url" content="https://squizy.playablecloud.com/blast/"><meta property="og:image" content="https://squizy.playablecloud.com/world/og/blast.jpg"><meta name="twitter:card" content="summary_large_image">
+<script src="/world/sq.js?v=202ed04c"></script>
+<title>Squizy Sweet Blast</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f6cfe0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{display:flex;align-items:flex-end;justify-content:center;height:100dvh}
+#stage{position:relative;font-family:SB,"Baloo 2",system-ui,sans-serif;--u:.5px}
+canvas{display:block;touch-action:none}
+#way{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(#5fb4dc,#d9a86a 18%,#4b1f8c 62%,#a9d6ee 72%,#7a4526 84%,#e88aa4 95%)}
+#isl img{position:absolute;display:block;max-width:none}
+.bob{animation:bo 5.2s infinite ease-in-out;animation-delay:var(--d);transform-origin:50% 90%}
+.sgt{position:absolute;display:grid;place-items:center;margin:0;color:#fff;font-size:calc(var(--u)*23);line-height:1;text-align:center;text-shadow:0 2px 0 #0004,0 0 8px #0003;pointer-events:none;transform:rotate(2deg);z-index:5}
+.sgt.s3{color:#9ff8ff;text-shadow:0 0 10px #35f0ff}
+.sgt.s5{color:#5b2b00;text-shadow:0 1px 0 #ffe9a8}
+#way button{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;color:#5a2f86;z-index:2;transition:transform .12s}
+#way button:active{transform:translate(-50%,-50%) scale(.92)}
+.nd::after{content:"";position:absolute;inset:0 -22% -46%}
+.nd .obj{position:absolute;left:50%;bottom:5%;width:104%;transform:translateX(-50%);animation:ob 2.8s infinite ease-in-out;animation-delay:var(--d);filter:drop-shadow(0 5px 4px #3d158055)}
+.nd .obj img{display:block;width:100%}
+.nd b{position:absolute;left:50%;top:72%;transform:translate(-50%,-50%);min-width:42px;height:42px;padding:3px 6px 0;border-radius:21px;background:#fff;color:#c62375;font-size:26px;line-height:36px;text-align:center;box-shadow:0 0 0 3px #e02b84,0 4px 6px #3d158066}
+.nd.lock b{top:78%;display:grid;place-items:center;padding:0;color:#a8783c;box-shadow:0 0 0 3px #d8b98a,0 4px 6px #5a2f0055}
+.nd .lk{width:22px;height:22px}
+.nd em{position:absolute;left:50%;bottom:calc(var(--u)*-31);transform:translateX(-50%);display:flex;z-index:1;font-style:normal;font-size:calc(var(--u)*23);line-height:1}
+.nd u{text-decoration:none;color:#ffffffd0;-webkit-text-stroke:3px #5a2f86;paint-order:stroke fill;margin:0 -1px}
+.nd u:nth-child(2){transform:translateY(4px)}
+.nd u.on{color:#ffd21f}
+.nd.now::before{content:"";position:absolute;left:50%;bottom:calc(var(--u)*-31);width:calc(var(--u)*132);height:calc(var(--u)*88);margin-left:calc(var(--u)*-66);border-radius:50%;border:6px solid #ffe14a;box-shadow:0 0 18px 6px #ffe14acc,inset 0 0 14px 2px #ffe14a88;animation:np 1.2s infinite ease-in-out}
+#mapme{position:absolute;width:calc(var(--u)*150);transform:translate(-50%,-78%) scaleX(var(--f,1));z-index:3;pointer-events:none;filter:drop-shadow(0 6px 4px #3d158066)}
+.glt{position:absolute;width:12px;height:12px;pointer-events:none;background:radial-gradient(closest-side,#fff,#fff0);animation:gl 3.8s infinite ease-in-out}
+.bln{z-index:4;animation:bl 8s infinite ease-in-out}
+.fog{position:absolute;inset:0;pointer-events:none;z-index:4}
+.hz{position:absolute;left:0;right:0;background:linear-gradient(#fff0,#fff7fb99 16%,#fff7fb99 84%,#fff0)}
+.cq,.cr{animation:cq 15s infinite ease-in-out;animation-delay:var(--d)}
+.cr{animation-name:cr}
+#way .wlk{z-index:5;justify-items:center;gap:8px}
+.wlk i{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#fff;color:#8d5fc8;box-shadow:0 0 0 4px #c9a5f0,0 8px 14px #3d158055}
+.wlk svg{width:34px}
+.wlk span{padding:3px 16px;border-radius:16px;background:#fff;font-size:20px;white-space:nowrap;box-shadow:0 4px 10px #3d158033}
+@keyframes ob{50%{transform:translateX(-50%) translateY(-5px)}}
+@keyframes np{50%{transform:scale(1.1);opacity:.55}}
+@keyframes bo{0%,100%{transform:rotate(-3deg)}50%{transform:translate(4px,-3px) rotate(4deg)}}
+@keyframes gl{0%,55%,100%{transform:scale(0);opacity:0}78%{transform:scale(1);opacity:.95}}
+@keyframes bl{0%,100%{transform:translate(-5px,0) rotate(-1.5deg)}50%{transform:translate(6px,-9px) rotate(1.5deg)}}
+@keyframes cq{50%{transform:translateX(14px)}}
+@keyframes cr{50%{transform:translateX(-16px)}}
+
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(26*var(--u));background:rgba(70,20,90,.38);text-align:center;color:#fff}
+.ov[hidden],[hidden]{display:none!important}
+.card{width:calc(610*var(--u));box-sizing:border-box;padding:calc(40*var(--u)) calc(34*var(--u));border-radius:calc(60*var(--u));background:linear-gradient(#fff6fb,#ffd9ee);border:calc(9*var(--u)) solid #fff;box-shadow:0 calc(16*var(--u)) 0 rgba(90,26,96,.35);color:#5a2f86;display:flex;flex-direction:column;align-items:center;gap:calc(22*var(--u))}
+h1{margin:0;font-size:calc(92*var(--u));line-height:1;color:#ffe44d;-webkit-text-stroke:calc(16*var(--u)) #5a2490;paint-order:stroke fill;font-weight:800}
+h2{margin:0;font-size:calc(52*var(--u));line-height:1.1;color:#d92d86}
+p{margin:0;font-size:calc(31*var(--u));line-height:1.35}
+.ov button{font:inherit;font-size:calc(52*var(--u));color:#fff;cursor:pointer;border:calc(7*var(--u)) solid #fff;border-radius:calc(80*var(--u));padding:calc(20*var(--u)) calc(80*var(--u)) calc(14*var(--u));background:linear-gradient(#ff7fc0,#d62f88);box-shadow:0 calc(10*var(--u)) 0 #8d1d5c}
+.ov button:active{transform:translateY(calc(6*var(--u)));box-shadow:0 calc(4*var(--u)) 0 #8d1d5c}
+button:focus-visible{outline:4px solid #ffe44d;outline-offset:3px}
+.stars{font-size:calc(100*var(--u));line-height:1;color:#e3c7da;letter-spacing:calc(10*var(--u))}
+.stars span{color:#ffc21c}
+.ov button.alt{font-size:calc(38*var(--u));padding:calc(10*var(--u)) calc(60*var(--u)) calc(6*var(--u));background:linear-gradient(#8a5fd0,#5b33a0);box-shadow:0 calc(8*var(--u)) 0 #38206b}
+#map{position:fixed;inset:0;z-index:5;background:linear-gradient(#3b1a78,#e88aa4);font-family:SB,"Baloo 2",system-ui,sans-serif}
+#worlds{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#way{background:linear-gradient(#cfe0f0,#6b4a3c 14%,#3b1a78 27%,#3b1a78 38%,#bfe3f2 46%,#bfe3f2 55%,#b9773c 64%,#b9773c 74%,#e88aa4 84%)!important}
+#way button{font:inherit;border:0;padding:0;margin:0;background:none;box-shadow:none;border-radius:0}
+.chip{position:fixed;z-index:9;top:max(10px,env(safe-area-inset-top));padding:6px 14px 3px;border-radius:30px;background:#fff;color:#5a2f86;font:18px SB,"Baloo 2",system-ui,sans-serif;box-shadow:0 4px 0 #8d5fc8;white-space:nowrap}
+#total{right:12px;color:#d9860a}
+#title{left:12px;color:#d92d86;border:0;background:#fff;box-shadow:0 4px 0 #8d5fc8;padding:6px 14px 3px;cursor:pointer}
+.ov.top{position:fixed;z-index:10;font-family:SB,"Baloo 2",system-ui,sans-serif}
+.ov.top .card{position:relative}
+#cX{position:absolute;right:calc(-16*var(--u));top:calc(-22*var(--u));width:calc(86*var(--u));height:calc(86*var(--u));padding:0;font-size:calc(58*var(--u));line-height:1}
+#toast{top:auto;bottom:70px;left:50%;transform:translateX(-50%);z-index:12}
+
+</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="c" aria-label="Sweet Blast game"></canvas>
+<div class="ov" id="menu"><div class="card">
+<h1>SWEET<br>BLAST</h1>
+<p>Tap a bear to throw candy at it.<br>Slide to walk and grab more candy.<br>Every jelly gives you a power:<br>step on it and jump!<br>Every bear that gets through<br>melts one layer of your cake!</p>
+<p id="load">Loading…</p>
+<button id="play" hidden>PLAY</button>
+</div></div>
+<div class="ov" id="end" hidden><div class="card">
+<h2 id="endT"></h2><div id="stars" class="stars"></div><p id="endS"></p>
+<button id="again">PLAY AGAIN</button>
+<button id="toMap" class="alt">MAP</button>
+</div></div>
+</div>
+<div id="map" hidden>
+<div id="worlds"></div>
+<div id="total" class="chip"></div>
+<button id="title" class="chip" aria-label="Back to the start screen">◀ SWEET BLAST</button>
+</div>
+<div class="ov top" id="card" hidden><div class="card">
+<button id="cX" aria-label="Close">×</button>
+<p id="cW"></p><h2 id="cT"></h2><div id="cS" class="stars"></div><p id="cB"></p>
+<button id="cGo">PLAY</button>
+</div></div>
+<div id="toast" class="chip" hidden></div>
+
+<script src="game.js?v=a5a5e697"></script>
+</body>
+</html>

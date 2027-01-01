@@ -14,6 +14,7 @@ const GAMES=/*GAMES*/{
 "towns":{"name":"Sweet Towns","url":"/towns/","c":["#ffab2e","#d0620a"],"anchor":"play","plays":["wgo"],"pts":"#pts,#spc","saves":["squizy-towns"],"desc":"Walk around a town made of candy, ask for clues and solve its mystery."},
 "lava":{"name":"Lava Jump","url":"/lava/","c":["#2fb7ee","#0d6cae"],"anchor":"go","plays":["sel","again"],"pts":".purse b","saves":["squizy_lava_coins","squizy_lava","sq_hats"],"desc":"Jump across sinking candy islands, carry golden eggs to the tower and ride the waterfall."},
 "fizz":{"name":"Fizz","url":"/fizz/","c":["#ff8fc4","#d81e74"],"anchor":"play","plays":["play"],"pts":"#coins","saves":["squizy_fizz"],"desc":"Drop candy into a glass of soda, merge it up to a marshmallow and do not overflow."},
+"blast":{"name":"Sweet Blast","url":"/blast/","c":["#3ccf95","#0f7f5c"],"anchor":"play","plays":["cGo","again"],"saves":["squizy_blast"],"desc":"Throw candy at the jelly bears before they melt your five-layer cake."},
 "world":{"name":"Squizy World","url":"/world/","c":["#ff7ac0","#7b2fc4"]}
 }/*END*/;
 const seg=location.pathname.split('/').filter(Boolean)[0]||'',me=GAMES[seg]?seg:'world';

@@ -13,7 +13,7 @@ $('snd').onclick=()=>{sound=!sound;ls('sq_snd',sound?1:0);paintSnd();beep(520)};
 
 // ---- oyun kartları: liste sq.js'ten gelir. Yeni oyun eklenince kart kendiliğinden çıkar
 // kapak: c/<oyun>-wide.jpg, yoksa /<oyun>/cover.jpg
-const IDS=Object.keys(GAMES).filter(g=>g!=='world'),grid=$('grid'),NEW=new Set(['lava','fizz']);
+const IDS=Object.keys(GAMES).filter(g=>g!=='world'),grid=$('grid'),NEW=new Set(['lava','fizz','blast']);
 const COV={},cover=(g,el)=>{const set=u=>{COV[g]=u;el.style.backgroundImage=`url(${u}),linear-gradient(160deg,${GAMES[g].c[0]},${GAMES[g].c[1]})`};if(COV[g])return set(COV[g]);
   const u=`c/${g}-wide.jpg`,i=new Image();i.onload=()=>set(u);i.onerror=()=>set(`/${g}/cover.jpg`);i.src=u};
 // her oyunun ilerlemesi: yazı, oran (0..1, yoksa null), biten bölüm
@@ -22,6 +22,7 @@ const PROG={
   racing(){const r=ls('squizy_race')||{},n=Object.values(r.place||{}).filter(q=>q>0&&q<=3).length;return{t:`Track ${Math.min(30,(r.lv|0)+1)} of 30`,p:n/30,n}},
   towns(){const l=Math.max(1,(ls('squizy-towns')||{}).level|0);return{t:`Town ${Math.min(30,l)} of 30`,p:(l-1)/30,n:l-1}},
   fizz(){const n=((ls('squizy_fizz')||{}).stars||[]).filter(Boolean).length;return{t:`Level ${Math.min(12,n+1)} of 12`,p:n/12,n}},
+  blast(){const n=((ls('squizy_blast')||{}).stars||[]).filter(Boolean).length;return{t:`Level ${Math.min(15,n+1)} of 15`,p:n/15,n}},
   lava(){return{t:'Jump the islands',p:null,n:0}}};
 const prog=g=>PROG[g]?PROG[g]():{t:'',p:null,n:0};
 const known=new Set([...Object.keys(PROG)]);
@@ -42,7 +43,7 @@ function paintMe(){for(const i of ['meImg','meImg2','navMe'])$(i).src=`a/${me}_h
 const hatCss=(n,f,k)=>{const r=SQHATS.rect(n,'e',f);return`left:${(r.x/r.w*100).toFixed(2)}%;top:${(r.y/r.h*100).toFixed(2)}%;width:${(r.s/r.w*100).toFixed(2)}%;${k?`background-image:url(k/hat_${k}.webp)`:''}`};
 function putHat(f){const k=SQW.hat();for(const p of AV){const s=hatCss(me,f,k),h=p.firstElementChild;if(h.dataset.s!==s){h.dataset.s=s;h.style.cssText=s}}}
 // dolap: bir kez al, şapkayı çizen her oyunda tak. Yeni bir oyun şapkayı çizmeye başlayınca HATGAMES'e ekle
-const HATGAMES=['run','racing','towns','lava','fizz'],CAL={c5:4,c6:4};
+const HATGAMES=['run','racing','towns','lava','fizz','blast'],CAL={c5:4,c6:4};
 const bust=k=>{const f=CAL[me]||0;return`<span class="bust" style="aspect-ratio:${RATIO[me]};background-image:url(/a/${me}_e.webp);background-position:${f/7*100}% 0"><i class="ht" style="${hatCss(me,f,k)}"></i></span>`};
 const names=l=>l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0];
 function paintCloset(){

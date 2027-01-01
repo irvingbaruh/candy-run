@@ -17,7 +17,8 @@ artifact'ı yayınlamak yetmez. Aynı turda siteyi de güncelle:
 `python3 tools/world.py --yeni <klasör> "Ad" --renk "#açık" "#koyu" --baslat <başlangıç düğmesi id> [--ikon i.png] [--kapak k.jpg] [--aciklama "Paylaşım açıklaması"] [--kayit <localStorage anahtarları>]`.
 `--kayit` önemli: oyunun ilerlemeyi sakladığı anahtarlar buraya yazılmazsa çıkış yapan oyuncunun kaydı sonraki kişiye görünür.
 Lobi kartı, admin bölümü, World düğmesi, ana ekrana ekleme ve manifest bundan gelir; test edip push et.
-Yeni oyunun ortak coin'i ve sayacı veritabanı o oyunu tanıyana kadar çalışmaz (Irving'in onayı gerekir); coin'i ondan önce bağlama.
+Yeni oyunun ortak coin'i ve sayacı, oyun `squizy.games` tablosuna eklenene kadar çalışmaz (`sq_game_set`, Irving'in onayı gerekir); coin'i ondan önce bağlama.
+Bir oyunda yeni bir fiyat çıkarsa o da bu tabloya eklenmeli, yoksa girişli oyuncunun alışverişi sunucuda geçmez.
 
 Run (depo kökü) ve `world/` doğrudan buradan geliştirilir. `sunucu/*.sql` dosyalarını canlı veritabanında
 kullanıcı onayı olmadan çalıştırma. Depo herkese açık: şifre, anahtar veya e-posta ekleme.

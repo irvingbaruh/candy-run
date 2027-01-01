@@ -1,5 +1,5 @@
 -- Squizy World platform, 1. adım: oyun listesi, hesaba kayıt, oyuna yıldız verme, bugün en çok oynananlar.
--- HENÜZ ÇALIŞTIRILMADI. Irving'in onayını bekliyor.
+-- Canlıda çalıştırıldı: 1 Ocak 2027.
 -- Yalnızca EKLER: yeni tablolar açar; sq_coin ve sq_hit aynı kurallarla yeniden yazılır (sabit liste yerine oyun tablosunu okurlar).
 -- Oyuncu kayıtları, coin bakiyeleri ve Run'ın işlevleri değişmez. İki kez çalıştırmak zarar vermez.
 -- Geri almak için: coins2.sql ve world.sql içindeki sq_coin ve sq_hit yeniden çalıştırılır.

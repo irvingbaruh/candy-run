@@ -30,5 +30,7 @@ kullanıcı onayı olmadan çalıştırma. Depo herkese açık: şifre, anahtar 
 **Ortak dolap (şapkalar):** oyuncu şapkayı bir kez alır, şapkayı çizen her oyunda takar. Kayıt `sq_hats` (`world/sq.js`, "ortak dolap"); adlar ve fiyatlar `SQW.HATS`.
 Sweet Towns (`hat`, `hats`) ve Lava Jump (`eq.hat`, `own`) kendi kaydını kullanmaya devam eder, iki yönlü eşleme oyun açılırken yapılır: bu alan adlarını ve şapka adlarını (`party`, `cowboy`, `wizard`, `crown`) değiştirme.
 Yeni bir oyunda çizmek için: `SQW.hat()` takılı şapkayı, `SQW.hatKit()` görseli ve başın yerini verir (`world/hats.js` başındaki açıklama; örnek: `racing/core.js` içinde `wear` ve `hatAt`).
+Run `sq.js` yüklemez; kendi küçük kodu `scene.js` içinde ("şapka (Squizy World ortak dolabı)": `hatOn` koşarken, `front(...,{hat:1})` önden). Fizz: `fizz/game.js` içinde `wearHat`.
+`world/hats.js` değişirse `world/sq.js` ve `scene.js` içindeki `?v=` sayısını artır.
 Sonra oyunu `world/lobby.js` içindeki `HATGAMES` listesine ve `tools/world.py` içindeki `HATS` kümesine ekle. Racing dosyalarını yenilerken şapka satırlarını koru; `world.py` silinirse HATA verir.
 Görseller `tools/kit/hats.py`, baş konumları `tools/kit/heads.py` ile üretilir. Lava Jump'ta bir şapkanın fiyatı değişirse `SQW.HATS` ve `squizy.games` de değişmeli.

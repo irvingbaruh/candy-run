@@ -59,11 +59,13 @@ function setWorld(w) {
 }
 
 // ---------- the player's friend
-const face = (el, n, f) => { const s = el.dataset; if (s.n !== n) { s.n = n; el.style.backgroundImage = `url(a/${n}_e.webp)`; } el.style.backgroundPosition = `${f / 7 * 100}% 0`; };
+const face = (el, n, f) => { const s = el.dataset; if (s.n !== n) { s.n = n; el.style.backgroundImage = `url(a/${n}_e.webp)`; } el.style.backgroundPosition = `${f / 7 * 100}% 0`; if (el.dataset.hat) wearHat(el, n, f); };
+// the hat worn in Squizy World (world/hats.js knows where the head is in each picture)
+let kit = null; const wearHat = (el, n, f) => { const k = window.SQW?.hat?.() || '', h = el.firstElementChild; if (!k) { if (h) h.remove(); return; } if (!kit) { kit = {}; SQW.hatKit().then(q => kit = q).catch(() => 0); } const r = kit.rect?.(n, 'e', f); if (!r) return; const e = h || el.appendChild(document.createElement('i')), s = `position:absolute;aspect-ratio:1;left:${((r.x + r.s / 2) / r.w * 100).toFixed(2)}%;top:${((r.y + r.s * .708) / r.h * 100).toFixed(2)}%;width:${(r.s / r.w * (r.w > 250 ? 112 : 100)).toFixed(2)}%;transform:translate(-50%,-70.8%);background:url(/world/k/hat_${k}.webp) 0 0/100% 100%`; if (e.dataset.s !== s) { e.dataset.s = s; e.style.cssText = s; } };
 let mood = 0, moodT = 0;                  // 0 rest, 1 cheer
 const cheer = (s = 1.1) => { mood = 1; moodT = Math.max(moodT, s); };
 let meF = 0;
-function drawMe(dt) { moodT -= dt; const to = moodT > 0 ? 6.4 + Math.sin(now * 14) * .6 : danger ? 2 + Math.sin(now * 9) : 0; meF += clamp(to - meF, -dt * 16, dt * 22); face($('me'), ME.n, clamp(Math.round(meF), 0, 7)); }
+function drawMe(dt) { moodT -= dt; const to = moodT > 0 ? 6.4 + Math.sin(now * 14) * .6 : danger ? 2 + Math.sin(now * 9) : 0; meF += clamp(to - meF, -dt * 16, dt * 22); $('me').dataset.hat = 1; face($('me'), ME.n, clamp(Math.round(meF), 0, 7)); }
 
 // ---------- level state
 let L, lv = 0, g, mode = 'home', pair = null, next = [], pick, since = 0, pts = 0, made, left = 0, goalN = 0, danger = false, used = false, chain = 0, last = [], wait = 0, now = 0, straw = false, drops = 0, script = [], tipStep = -1, rainbows = 0, rainPts = 0, soft = false, tock = 0;
@@ -294,7 +296,7 @@ function end(won, why) {
   $('stars').innerHTML = [[57, 14, 84, -12], [143, 0, 104, 0], [249, 14, 84, 12]].map(([x, y, w, r], i) => `<img src="${src(i < n ? 'star1' : 'star0')}" alt="" style="position:absolute;left:${x}px;top:${y}px;width:${w}px;rotate:${r}deg;animation:say 1s ${.15 + i * .18}s cubic-bezier(.2,1.6,.4,1) both;animation-name:pop">`).join('');
   $('crew').innerHTML = CREW.map(([n, x]) => `<div class="who" data-k="${n}" style="position:absolute;left:${x}px;top:${n === 'man' ? 0 : 14}px"></div>`).join('');
   const me = $('crew').children[1]; if (!CREW.some(q => q[0] === ME.n)) me.dataset.k = ME.n;
-  for (const e of $('crew').children) face(e, e.dataset.k, won ? 6 : 1);
+  for (const e of $('crew').children) { if (e.dataset.k === ME.n) e.dataset.hat = 1; face(e, e.dataset.k, won ? 6 : 1); }
   const row = (k, t, q, v) => `<div><span>${k}</span><span>${t}</span><span>${q}</span><span>${v}</span></div>`, im = k => `<img src="${src(k)}" alt="" width="36">`;
   const v = [made[1], made[2], made[3]], made2 = [im('mr'), im('br'), im('fr')], sum = pts - rainPts, parts = [['mr', 'Marshmallows', v[2], v[2] * 200], ['br', 'Jelly bears', v[1], v[1] * 50], ['fr', 'Fruits', v[0], v[0] * 10]].filter(q => q[2]);
   const rows = parts.slice(0, 3).map(q => row(im(q[0]), q[1], 'x' + q[2], num(q[3]))), base = parts.reduce((s, q) => s + q[3], 0); if (pts - base) rows.push(row(im('rainbow'), 'Bonus', '', num(pts - base)));

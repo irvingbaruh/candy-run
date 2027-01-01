@@ -42,12 +42,12 @@ function paintMe(){for(const i of ['meImg','meImg2','navMe'])$(i).src=`a/${me}_h
 const hatCss=(n,f,k)=>{const r=SQHATS.rect(n,'e',f);return`left:${(r.x/r.w*100).toFixed(2)}%;top:${(r.y/r.h*100).toFixed(2)}%;width:${(r.s/r.w*100).toFixed(2)}%;${k?`background-image:url(k/hat_${k}.webp)`:''}`};
 function putHat(f){const k=SQW.hat();for(const p of AV){const s=hatCss(me,f,k),h=p.firstElementChild;if(h.dataset.s!==s){h.dataset.s=s;h.style.cssText=s}}}
 // dolap: bir kez al, şapkayı çizen her oyunda tak. Yeni bir oyun şapkayı çizmeye başlayınca HATGAMES'e ekle
-const HATGAMES=['racing','towns','lava'],CAL={c5:4,c6:4};
+const HATGAMES=['run','racing','towns','lava','fizz'],CAL={c5:4,c6:4};
 const bust=k=>{const f=CAL[me]||0;return`<span class="bust" style="aspect-ratio:${RATIO[me]};background-image:url(/a/${me}_e.webp);background-position:${f/7*100}% 0"><i class="ht" style="${hatCss(me,f,k)}"></i></span>`};
 const names=l=>l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0];
 function paintCloset(){
   const H=SQW.HATS,h=SQW.hats(),foc=document.activeElement&&document.activeElement.dataset.h;
-  $('ch').textContent=`Get a hat once and wear it in ${names(HATGAMES.map(g=>GAMES[g].name))}.`;
+  $('ch').textContent=`Get a hat once and wear it in ${Object.keys(GAMES).every(g=>g==='world'||HATGAMES.includes(g))?'every game':names(HATGAMES.map(g=>GAMES[g].name))}.`;
   $('hats').innerHTML=Object.keys(H).map(k=>`<div class="pn w hc"><span class="pic">${bust(k)}</span><b>${H[k].t}</b>${h.own[k]?`<button type="button" class="b3 ${h.on===k?'y':'m'}" data-h="${k}" aria-pressed="${h.on===k}" aria-label="${h.on===k?'Take off':'Wear'} ${H[k].t}">${h.on===k?'Wearing':'Wear'}</button>`:`<button type="button" class="b3" data-h="${k}" aria-label="Buy ${H[k].t}, ${H[k].p} coins"><img src="k/coin.webp" alt="">${H[k].p}</button>`}</div>`).join('');
   if(foc){const b=$('hats').querySelector(`[data-h="${foc}"]`);if(b)b.focus({preventScroll:true})}
   putHat(fr);

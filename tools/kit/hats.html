@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset=utf-8><script type="importmap">{"imports":{"three":"/lib/build/three.module.js","three/addons/":"/lib/examples/jsm/"}}</script><body><script type="module">
+// Ortak şapkaların görselleri. Modeller Sweet Towns'tan gelir (towns/tools.js), burada yalnızca resimleri çekilir.
+import * as T from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {hatMesh,HATS} from '/towns/tools.js';
+const src=await(await fetch('/towns/tools.js')).text(),W=await import(src.match(/'\.(\/world\.js[^']*)'/)[1].replace(/^/,'/towns'));W.initMaterials({atlas:new T.Texture(),atlas2:new T.Texture()});
+const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.toneMapping=T.NoToneMapping;
+const S=new T.Scene();S.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(R),.04).texture;
+for(const k in W.M||{})if(W.M[k].isMeshStandardMaterial)W.M[k].envMapIntensity=k==='gloss'||k==='jelly'?.5:.12;
+W.M.gold.envMapIntensity=.55;W.M.gold.metalness=.3;W.M.gold.emissiveIntensity=.55;
+S.add(new T.HemisphereLight('#ffffff','#ffd9ec',1.25));const l=new T.DirectionalLight('#fff4e0',2.1);l.position.set(-3,6,5);S.add(l);
+// ölçü: karenin eni 2.4 birim (kafa 1 birim), siperin hizası karenin altından 0.7 birim yukarıda
+const C=new T.OrthographicCamera(-1.2,1.2,1.7,-.7,.1,20);C.position.set(0,0,8);
+window.names=Object.keys(HATS);
+window.shot=(k,yaw,tilt,px)=>{R.setPixelRatio(1);R.setSize(px,px,false);const g=new T.Group();g.add(hatMesh(k));g.children[0].rotation.y=yaw;g.rotation.x=tilt;S.add(g);R.render(S,C);S.remove(g);return R.domElement.toDataURL()};
+window.ready=1;
+</script>

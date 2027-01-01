@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""world/hats.js dosyasını üretir: her karakterin her karesinde başın tepesi nerede, şapka ne kadar büyük.
+run, a, t sayfaları Sweet Towns'ın ölçülerinden (towns/data.js, towns/hero.js), e (sevinme) sayfası görselden ölçülür."""
+import json, os, re
+from PIL import Image
+R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); rd = lambda p: open(os.path.join(R, p), encoding='utf-8').read()
+D = rd('towns/data.js'); dec = json.JSONDecoder(); get = lambda k: dec.raw_decode(D[D.index(k) + len(k):].lstrip(' ='))[0]
+CH, HEAD = get('CHARS'), get('HEAD'); H = rd('towns/hero.js')
+num = lambda k: {a: float(b) for a, b in re.findall(r'(\w+): ([\d.]+)', re.search(k + r' = \{([^}]*)\}', H)[1])}
+HW, DROP = num('HW'), num('DROP'); TALL = 1.72
+def top(im, i, cw, ch, sh):
+    x0 = int(i * cw + cw / 2 - 40); a = im.crop((x0, 0, x0 + 80, int(ch * .5))).load()
+    f = lambda y: [x for x in range(80) if a[x, y] > 120]
+    y = next(y for y in range(int(ch * .5)) if len(f(y)) > sh * .055); xs = [x for r in range(y, y + int(sh * .09)) for x in f(r)]
+    return [round(x0 + sum(xs) / len(xs) - i * cw - cw / 2, 1), y]
+out = {}
+for n, C in CH.items():
+    o = out[n] = {}
+    for k in ('run', 'a', 't'):
+        s = C[k]; h = HEAD[n][k]; o[k] = [s['cw'], s['ch'], s['cols'], round(HW[n] * s['sh'] / TALL, 1), round(DROP[n] * s['sh'] / TALL, 1), [v for i in range(0, len(h), 2) for v in ((round(h[i] * s['cw'], 1), round((1 - h[i + 1]) * s['ch'])) if h[i + 1] > 0 else (0, -1))]]
+    im = Image.open(os.path.join(R, 'a', n + '_e.webp')).convert('RGBA').getchannel('A'); s = C['t']; cw = im.width // 8
+    o['e'] = [cw, im.height, 8, o['t'][3], round(o['t'][4] * (.55 if n in ('c4', 'c5', 'c6') else 1), 1), [v for i in range(8) for v in top(im, i, cw, im.height, s['sh'])]]
+js = '''/* Ortak şapkaların çizimi (tools/kit/heads.py üretir, elle değiştirme). Görseller: world/k/hat_<ad>.webp (önden), world/k/hats.webp (24 açı).
+   SQHATS.rect(karakter, sayfa, kare) -> {x, y, s, w, h}: şapka resminin karedeki yeri (piksel; w, h karenin ölçüsü). Kare aynalanıyorsa x = w - x - s.
+   sayfa: run (boy.webp), a (_a), t (_t), e (_e). Baş görünmüyorsa null.
+   SQHATS.cell(ad, açı) -> [x, y, 144, 144]: hats.webp içindeki kare. açı radyan: 0 önden, artı yönde şapkanın önü bakanın sağına döner. */
+window.SQHATS=(()=>{const D=%s,N=['cowboy','party','crown','wizard'];return{
+rect(n,k,i){const d=D[n]&&D[n][k];if(!d||!(d[5][i*2+1]>=0))return null;const u=d[3];return{x:d[0]/2+d[5][i*2]-1.2*u,y:d[5][i*2+1]+d[4]-1.7*u,s:2.4*u,w:d[0],h:d[1]}},
+cell(k,a){const f=((Math.round(a/Math.PI*12)%%24)+24)%%24;return[f%%12*144,(N.indexOf(k)*2+(f/12|0))*144,144,144]},
+W:1728,H:1152,src:'/world/k/hats.webp'}})();
+''' % json.dumps(out, separators=(',', ':'))
+open(os.path.join(R, 'world', 'hats.js'), 'w', encoding='utf-8').write(js); print(len(js), {n: out[n]['e'][5][:4] + ['t'] + out[n]['t'][5][:2] for n in out})

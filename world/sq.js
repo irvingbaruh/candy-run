@@ -12,7 +12,7 @@ const GAMES=/*GAMES*/{
 "run":{"name":"Run","url":"/","c":["#ff5fa8","#d81e74"]},
 "racing":{"name":"Racing","url":"/racing/","c":["#9a5cff","#4f1fa8"],"anchor":"play","plays":["go","cGo","restart"],"pts":".purse.all","saves":["squizy_race"],"desc":"Drive candy cars, drift for a boost and throw sticky gum at your rivals."},
 "towns":{"name":"Sweet Towns","url":"/towns/","c":["#ffab2e","#d0620a"],"anchor":"play","plays":["wgo"],"pts":"#pts,#spc","saves":["squizy-towns"],"desc":"Walk around a town made of candy, ask for clues and solve its mystery."},
-"lava":{"name":"Lava Jump","url":"/lava/","c":["#2fb7ee","#0d6cae"],"anchor":"go","plays":["sel","again"],"pts":".purse b","saves":["squizy_lava_coins","squizy_lava"],"desc":"Jump across sinking candy islands, carry golden eggs to the tower and ride the waterfall."},
+"lava":{"name":"Lava Jump","url":"/lava/","c":["#2fb7ee","#0d6cae"],"anchor":"go","plays":["sel","again"],"pts":".purse b","saves":["squizy_lava_coins","squizy_lava","sq_hats"],"desc":"Jump across sinking candy islands, carry golden eggs to the tower and ride the waterfall."},
 "fizz":{"name":"Fizz","url":"/fizz/","c":["#ff8fc4","#d81e74"],"anchor":"play","plays":["play"],"pts":"#coins","saves":["squizy_fizz"],"desc":"Drop candy into a glass of soda, merge it up to a marshmallow and do not overflow."},
 "world":{"name":"Squizy World","url":"/world/","c":["#ff7ac0","#7b2fc4"]}
 }/*END*/;
@@ -25,7 +25,7 @@ const myChar=()=>{const p=ls('sq_me');if(CN.includes(p))return p;const l=ls('bb_
 // (oyunlar kendi kaydını okumadan önce çalışır; Run'da yapılan giriş ve çıkış da burada yakalanır)
 const session=()=>{const s=ls('bb_s');return s&&s.at?s:null};
 const uid=()=>{try{return JSON.parse(atob(session().at.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub}catch(e){return null}};
-const SAVES=()=>Object.values(GAMES).flatMap(g=>g.saves||[]).concat('sq_last','sq_played','sq_day');
+const SAVES=()=>Object.values(GAMES).flatMap(g=>g.saves||[]).concat('sq_last','sq_played','sq_day','sq_hats_s');
 function own(){
   const cur=uid()||'',was=ls('sq_own');
   if(was===cur)return false;
@@ -188,11 +188,11 @@ async function flush(){
     if(coin!=null){setCoin(coin+rest.filter(e=>e.u===u).reduce((a,e)=>a+(e.t==='spend'?-e.n:e.n),0));paint()}
   }catch(e){}finally{busy=false}
 }
-function move(t,n){
-  n=Math.round(n);if(!(n>0)||me==='world')return;
+function move(t,n,g=me){
+  n=Math.round(n);if(!(n>0)||g==='world')return;
   setCoin((PURSE().coin|0)+(t==='spend'?-n:n));
   const u=session()&&uid();
-  if(u){ls('bb_wq',queue().concat({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),u,g:me,t,n}).slice(-200));clearTimeout(move.tm);move.tm=setTimeout(flush,800)}
+  if(u){ls('bb_wq',queue().concat({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),u,g,t,n}).slice(-200));clearTimeout(move.tm);move.tm=setTimeout(flush,800)}
 }
 // oyunun kendi coin alanını ortak cüzdana bağlar; eski bakiye bir kez cüzdana eklenir
 function wallet(save,field){
@@ -236,6 +236,29 @@ const put=(g,o)=>{for(const k of GAMES[g].saves)if(o[k]!=null)localStorage.setIt
 const IN=g=>`sq_in_${uid()}_${g}`;
 function land(g,o,rev,h){if(g===me)ls(IN(g),{o,rev});else{put(g,o);setRev(g,rev,h)}}
 if(me!=='world'&&uid()){const w=ls(IN(me));if(w&&w.o){const v=revs()[me];put(me,v&&v.h===sig(raw(me))?w.o:mixRaw(raw(me),w.o));setRev(me,w.rev,'');localStorage.removeItem(IN(me))}}
+// ---- ortak dolap: şapka bir kez alınır, her oyunda takılır. sq_hats = {own:{şapka:1}, on:takılan}
+// Sweet Towns ve Lava Jump şapkayı kendi kaydında tutar; orada alınan veya takılan buraya, buradaki de oyun açılırken oraya geçer.
+// Şapkalar Lava Jump'ta da aynı fiyata satılır: sunucu fiyatı o oyunun listesinden doğrular, hesap kaydı da onunla birlikte gider.
+const HATS={party:{t:'Party hat',p:80},cowboy:{t:'Cowboy hat',p:120},wizard:{t:'Wizard hat',p:180},crown:{t:'Crown',p:260}};
+const hats=()=>{const h=ls('sq_hats')||{};return{own:{...h.own},on:HATS[h.on]&&h.own&&h.own[h.on]?h.on:''}};
+function hatSync(){
+  const h=hats(),was=JSON.stringify(h),seen=ls('sq_hats_s')||{},T=ls('squizy-towns'),L=ls('squizy_lava');
+  for(const k in HATS)if(T&&Array.isArray(T.hats)&&T.hats.includes(k)||L&&L.own&&L.own[k])h.own[k]=1;
+  const now={towns:T&&(T.hat||''),lava:L&&(L.eq&&L.eq.hat||'')};
+  for(const g in now)if(now[g]!=null&&now[g]!==(seen[g]||'')){h.on=h.own[now[g]]?now[g]:'';seen[g]=now[g]}   // oyunun içinde değiştirilmiş
+  const mine=Object.keys(HATS).filter(k=>h.own[k]);
+  if(me==='towns'&&(mine.length||T)){const s=T||{},v=JSON.stringify(s);s.hats=[...new Set([...(Array.isArray(s.hats)?s.hats:[]),...mine])];if((s.hat||'')!==h.on)s.hat=h.on;seen.towns=h.on;if(JSON.stringify(s)!==v)ls('squizy-towns',s)}
+  if(me==='lava'&&(mine.length||L)){const s=L||{},v=JSON.stringify(s);s.own={...s.own};for(const k of mine)s.own[k]=s.own[k]||1;if((s.eq&&s.eq.hat||'')!==h.on)s.eq={...s.eq,hat:h.on};seen.lava=h.on;if(JSON.stringify(s)!==v)ls('squizy_lava',s)}
+  if(JSON.stringify(h)!==was)ls('sq_hats',h);if(Object.keys(seen).length)ls('sq_hats_s',seen);
+  return h;
+}
+try{hatSync()}catch(e){}
+const hat=()=>hats().on;   // takılı şapka ('' = yok). Çizim için: world/hats.js
+// şapkayı çizmek isteyen oyun için: SQW.hatKit().then(({rect,cell,img})=>...). Yalnızca şapka takılıysa çağır
+let kit=null;const hatKit=()=>kit||(kit=Promise.all([window.SQHATS||new Promise((ok,no)=>{const s=document.createElement('script');s.src='/world/hats.js?v=1';s.onload=()=>ok(window.SQHATS);s.onerror=no;root.appendChild(s)}),
+  new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='/world/k/hats.webp'})]).then(([h,img])=>({...h,img})).catch(e=>{kit=null;throw e}));
+function wear(k){const h=hats();h.on=h.own[k]?k:'';ls('sq_hats',h);return h}
+function buyHat(k){const h=hats(),q=HATS[k];if(!q||h.own[k]||(PURSE().coin|0)<q.p)return false;move('spend',q.p,'lava');h.own[k]=1;h.on=k;ls('sq_hats',h);return true}
 async function push(g,at,tries=2){   // true: başka cihazdan yeni kayıt geldi
   if(g===me&&ls(IN(g)))return false;
   const o=raw(g),v=revs()[g],n=guard(o,v&&v.m),h=sig(o);if(!full(o))return false;
@@ -330,5 +353,5 @@ async function google(box,msg){
   const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=show;s.onerror=()=>msg('Could not load Google sign-in.');document.head.appendChild(s);
 }
 addEventListener('pagehide',()=>{flush()});addEventListener('pageshow',()=>{paint()});
-window.SQW={token,flush,session,syncSaves,dayBox,played,setCoin,queue,account,accName,wallet,go,hit,install,standalone,GAMES,CN,FRAME,myChar,URL_,KEY,ls,me};
+window.SQW={HATS,hats,hat,hatSync,hatKit,wear,buyHat,token,flush,session,syncSaves,dayBox,played,setCoin,queue,account,accName,wallet,go,hit,install,standalone,GAMES,CN,FRAME,myChar,URL_,KEY,ls,me};
 })();

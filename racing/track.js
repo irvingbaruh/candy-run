@@ -1,7 +1,7 @@
 // Road builder: a list of pieces becomes a smooth 3D road with bends, hills, bumps, jumps and open edges, plus the candy land around it.
 import * as THREE from 'three';
-import { RUN, AT } from './data.js?v=56bc260d';
-import { sin, cos, PI, abs, min, max, hypot, floor, TAU, clamp, lerp, sst, rng, srgb, canvasTex, load, Boards, uvOf, aspect, fogU } from './core.js?v=56bc260d';
+import { RUN, AT } from './data.js?v=c3a4140d';
+import { sin, cos, PI, abs, min, max, hypot, floor, TAU, clamp, lerp, sst, rng, srgb, canvasTex, load, Boards, uvOf, aspect, fogU } from './core.js?v=c3a4140d';
 export const HW = 6.4;                       // half width of the road
 // piece: [length, turn in degrees (+ right), height change, extras]; o: open side without marshmallow rope (l, r or lr), b: bumps, j: jump over a gap
 export const TRACKS = [

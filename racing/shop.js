@@ -1,5 +1,5 @@
 // Candy Shop and Today (daily gift, daily tasks) of Squizy Racing, in the style of Squizy Run.
-import { icon } from './core.js?v=56bc260d';
+import { icon } from './core.js?v=c3a4140d';
 const $ = i => document.getElementById(i);
 // tools are bought with coins, taken into a race (at most 2) and used up by it. The prices are checked by the server too: change them there as well
 export const TOOLS = {

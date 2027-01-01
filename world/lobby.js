@@ -34,10 +34,35 @@ const card=g=>grid.querySelector(`[data-c="${g}"]`);
 // ---- avatar (Run'ın görünüş kaydıyla ortak). Sevinme kareleri Run'ın görsellerinden
 let me=SQW.myChar();
 const RATIO={boy:220/462,man:220/475,girl:220/471,c4:292/497,c5:292/492,c6:292/492};
+const AV=[...document.querySelectorAll('.av')];
 function paintMe(){for(const i of ['meImg','meImg2','navMe'])$(i).src=`a/${me}_h.webp`;
-  const p=$('pop');p.style.setProperty('--pr',RATIO[me]);p.style.backgroundImage=`url(/a/${me}_e.webp)`;
-  for(const b of $('chs').children)b.setAttribute('aria-pressed',b.dataset.c===me)}
-let fr=0,dir=1,rest=0;const frame=()=>{$('pop').style.backgroundPosition=`${fr/7*100}% 0`};
+  for(const p of AV){p.style.setProperty('--pr',RATIO[me]);p.style.backgroundImage=`url(/a/${me}_e.webp)`}
+  for(const b of $('chs').children)b.setAttribute('aria-pressed',b.dataset.c===me);paintCloset()}
+// şapka: hangi karede baş neredeyse oraya konur (world/hats.js)
+const hatCss=(n,f,k)=>{const r=SQHATS.rect(n,'e',f);return`left:${(r.x/r.w*100).toFixed(2)}%;top:${(r.y/r.h*100).toFixed(2)}%;width:${(r.s/r.w*100).toFixed(2)}%;${k?`background-image:url(k/hat_${k}.webp)`:''}`};
+function putHat(f){const k=SQW.hat();for(const p of AV){const s=hatCss(me,f,k),h=p.firstElementChild;if(h.dataset.s!==s){h.dataset.s=s;h.style.cssText=s}}}
+// dolap: bir kez al, şapkayı çizen her oyunda tak. Yeni bir oyun şapkayı çizmeye başlayınca HATGAMES'e ekle
+const HATGAMES=['racing','towns','lava'],CAL={c5:4,c6:4};
+const bust=k=>{const f=CAL[me]||0;return`<span class="bust" style="aspect-ratio:${RATIO[me]};background-image:url(/a/${me}_e.webp);background-position:${f/7*100}% 0"><i class="ht" style="${hatCss(me,f,k)}"></i></span>`};
+const names=l=>l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0];
+function paintCloset(){
+  const H=SQW.HATS,h=SQW.hats(),foc=document.activeElement&&document.activeElement.dataset.h;
+  $('ch').textContent=`Get a hat once and wear it in ${names(HATGAMES.map(g=>GAMES[g].name))}.`;
+  $('hats').innerHTML=Object.keys(H).map(k=>`<div class="pn w hc"><span class="pic">${bust(k)}</span><b>${H[k].t}</b>${h.own[k]?`<button type="button" class="b3 ${h.on===k?'y':'m'}" data-h="${k}" aria-pressed="${h.on===k}" aria-label="${h.on===k?'Take off':'Wear'} ${H[k].t}">${h.on===k?'Wearing':'Wear'}</button>`:`<button type="button" class="b3" data-h="${k}" aria-label="Buy ${H[k].t}, ${H[k].p} coins"><img src="k/coin.webp" alt="">${H[k].p}</button>`}</div>`).join('');
+  if(foc){const b=$('hats').querySelector(`[data-h="${foc}"]`);if(b)b.focus({preventScroll:true})}
+  putHat(fr);
+}
+let hatT=0;const hatSaved=()=>{paintCloset();clearTimeout(hatT);hatT=setTimeout(()=>{if(SQW.session())SQW.syncSaves()},900)};
+const hopMe=()=>{if(!still)$('hop').animate([{transform:'none'},{transform:'translateY(-26px) scale(.97,1.04)'},{transform:'scale(1.05,.94)'},{transform:'none'}],{duration:480,easing:'ease-out'})};
+$('hop').onclick=()=>{beep(440);hopMe()};
+$('hats').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=b.dataset.h,h=SQW.hats();
+  if(h.own[k]){SQW.wear(h.on===k?'':k);beep(h.on===k?330:560);hopMe();hatSaved();return}
+  const q=SQW.HATS[k],miss=q.p-purse();
+  const d=dialog(`<span class="pic hp">${bust(k)}</span><h3>${q.t}</h3><p class="ms">${miss>0?`You need ${miss} more coins. Play to earn them!`:`Buy it for ${q.p} coins?`}</p><button type="button" class="b3 ok">${miss>0?'OK':`<img src="k/coin.webp" alt="">Buy`}</button>${miss>0?'':'<button type="button" class="lt">Not now</button>'}`,q.t);
+  const ok=d.querySelector('.ok'),no=d.querySelector('.lt');if(no)no.onclick=d.shut;
+  ok.onclick=()=>{if(miss<=0&&SQW.buyHat(k)){count(purse());party();hopMe()}d.shut();hatSaved()};
+  ok.focus({preventScroll:true})};
+let fr=0,dir=1,rest=0;const frame=()=>{for(const p of AV)p.style.backgroundPosition=`${fr/7*100}% 0`;putHat(fr)};
 if(still){fr=6;frame()}else setInterval(()=>{if(document.hidden||rest-->0)return;fr+=dir;if(fr>=7){dir=-1;rest=14}else if(fr<=4&&dir<0){dir=1;rest=2}frame()},70);
 let lookT=0;
 $('chs').onclick=e=>{const b=e.target.closest('button');if(!b)return;me=b.dataset.c;
@@ -154,7 +179,7 @@ async function account(){
     if(srv.coin!=null&&!wait)ls('bb_purse',{...p,coin:srv.coin|0});
     paintData()}}catch(e){}
   try{const j=await rpc('sq_today',at);if(j&&j.ok){day=j;paintToday()}}catch(e){}
-  if(await SQW.syncSaves())paintData();
+  if(await SQW.syncSaves()){SQW.hatSync();paintData();paintCloset()}
   try{const j=await rpc('sq_met',at);if(j&&j.ok&&j.met&&j.met.length){const fl=$('fl');fl.textContent='';
     for(const q of j.met.slice(0,8)){const d=document.createElement('div'),i=document.createElement('i'),img=document.createElement('img');img.src=`a/${CN[q.l&&q.l.c|0]||'boy'}_h.webp`;img.alt='';i.appendChild(img);d.appendChild(i);d.appendChild(document.createTextNode(String(q.n||'Player')));fl.appendChild(d)}
     $('noFriends').hidden=true}}catch(e){}
@@ -179,6 +204,6 @@ for(const c of document.querySelectorAll('.card[data-g],.hero'))c.onclick=e=>{if
   const k=c.dataset.g,p=ls('sq_played')||[];ls('sq_last',k);if(!p.includes(k))ls('sq_played',[...p,k]);
   go(k,e.clientX||r.left+r.width/2,e.clientY||r.top+r.height/2)};
 // Run sq.js kullanmaz: bugün oynandıysa dönüşte buradan işlenir
-addEventListener('pageshow',e=>{busy=false;me=SQW.myChar();paintMe();if(ls('sq_last')==='run'&&runToday()&&!SQW.dayBox().games.includes('run'))SQW.played('run');paintData();load()});
+addEventListener('pageshow',e=>{busy=false;me=SQW.myChar();SQW.hatSync();paintMe();if(ls('sq_last')==='run'&&runToday()&&!SQW.dayBox().games.includes('run'))SQW.played('run');paintData();load()});
 $('add').onclick=install;if(standalone())$('add').parentNode.hidden=true;
 })();

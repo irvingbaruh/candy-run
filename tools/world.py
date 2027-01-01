@@ -65,6 +65,7 @@ def stamp():
                 return f'{m[1]}{src}?v={sq if src == "/world/sq.js" else digest([os.path.join(os.path.dirname(f), src)])}{m[3]}' \
                     if os.path.dirname(f) != d else f'{m[1]}{src}?v={sq if src == "/world/sq.js" else v}{m[3]}'
             write(f, re.sub(r'(<script[^>]*?\ssrc=")([^"?]+\.js)(?:\?v=[0-9a-f]+)?(")', ver, read(f)))
+HATS = {'racing'}   # ortak dolaptaki şapkayı SQW.hatKit ile çizen oyunlar
 args = sys.argv[1:]
 if args[:1] == ['--yeni']: args = [add_game(args[1:])]
 GAMES = registry()
@@ -95,6 +96,8 @@ for g in args or [k for k in GAMES if k not in ('run', 'world')]:
             if not m: print(g, 'HATA: coin bağlanacak satır bulunamadı; game.js elle bağlanmalı'); bad = 1; continue
             i = m.end() if after else m.start()
             open(p, 'w', encoding='utf-8').write(t[:i] + line + t[i:]); print(g, 'game.js: ortak coin bağlandı')
+    if g in HATS and 'hatKit' not in ''.join(read(f) for f in glob.glob(os.path.join(ROOT, g, '*.js'))):
+        print(g, 'HATA: ortak şapka kodu silinmiş (eski dosyalar üstüne yazılmış). git diff ile bak, şapka satırlarını geri koy'); bad = 1
     for f in ('manifest.webmanifest', 'icon-180.png', 'icon-192.png'):
         if not os.path.exists(os.path.join(ROOT, g, f)): print(g, 'HATA: eksik dosya', f); bad = 1
     print(g, 'tamam' if not bad else 'sorunlu')

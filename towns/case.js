@@ -1,8 +1,8 @@
 // "Who ate the cake?": a town where the shopkeepers are the suspects. Three clues, four suspects, and each clue rules one of them out.
 import * as THREE from 'three';
-import { SHOPS, Batch, toWorld, box, sph, cyl, tor, caneGeo, heartStar, G } from './world.js?v=7086bb8c';
-import { hatMesh, pic } from './tools.js?v=7086bb8c';
-import { face } from './hero.js?v=7086bb8c';
+import { SHOPS, Batch, toWorld, box, sph, cyl, tor, caneGeo, heartStar, G } from './world.js?v=120ca74b';
+import { hatMesh, pic } from './tools.js?v=120ca74b';
+import { face } from './hero.js?v=120ca74b';
 const { sin, cos, PI, min, max, hypot, atan2 } = Math, $ = id => document.getElementById(id);
 export const SUS = ['bakery', 'grocery', 'post', 'restaurant'];
 const WHO = { bakery: 'baker', grocery: 'grocer', post: 'mail keeper', restaurant: 'cook' };

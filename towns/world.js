@@ -2,10 +2,12 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { AT, FT } from './data.js?v=7086bb8c';
-import { THEMES, themeOf } from './themes.js?v=7086bb8c';
-import { plan } from './case.js?v=7086bb8c';
-import { planTime } from './time.js?v=7086bb8c';
+import { AT, FT } from './data.js?v=120ca74b';
+import { THEMES, themeOf } from './themes.js?v=120ca74b';
+import { plan } from './case.js?v=120ca74b';
+import { planTime } from './time.js?v=120ca74b';
+import { planFollow } from './follow.js?v=120ca74b';
+import { planKey } from './keys.js?v=120ca74b';
 
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const { sin, cos, PI, abs, min, max, hypot, atan2 } = Math, TAU = PI * 2;
@@ -74,15 +76,20 @@ export function makeLayout(level) {
   // the quest: who holds the map, who hides the key, which house has no door
   const roles = level === 1 ? { map: 'post', key: 'bakery', spot: 'table' } : (() => { const k = Object.keys(SHOPS).sort(() => R() - .5); return { map: k[0], key: k[1], spot: pick(['table', 'cooler', 'restroom']) }; })();
   const doorless = pick(houses.filter(h => h.street && h.street.ring === nRings - 1 && h.no > 2 && h.no % 2 === 0)); doorless.doorless = true;
-  const type = ['time', 'map', 'bear', 'cake'][level % 4], quest = { type };
+  const type = ['map', 'bear', 'cake', 'time', 'follow', 'map', 'bear', 'cake', 'time', 'follow'][(level - 1) % 10], quest = { type };
   const free = (x, z, r) => { if (hypot(x, z) > edge - 1) return false; for (const b of boxes) { const l = toLocal(b, x, z); if (abs(l.x) < b.hw + r && abs(l.z) < b.hd + r + (b.shop ? 2.2 : 0)) return false; } return true; };
-  const spot = (r0, r1, far) => { for (let i = 0; i < 6000; i++) { const t = rr(0, TAU), r = rr(r0, r1), x = sin(t) * r, z = cos(t) * r, d = sdf(x, z); if (d > 1.25 && d < 2.6 && free(x, z, 1.5) && (!far || hypot(x - far.x, z - far.z) > 30)) { let a = 0, bd = 9; for (let k = 0; k < 24; k++) { const q = k / 24 * TAU, e = sdf(x + sin(q) * 2.2, z + cos(q) * 2.2); if (e < bd) { bd = e; a = q; } } return { x, z, rot: a }; } } throw new Error('no quest spot'); };
+  const spot = (r0, r1, far, R0 = 1.5, lo = 1.25) => { for (let i = 0; i < 6000; i++) { const t = rr(0, TAU), r = rr(r0, r1), x = sin(t) * r, z = cos(t) * r, d = sdf(x, z); if (d > lo && d < lo + 1.35 && free(x, z, R0) && (!far || hypot(x - far.x, z - far.z) > 30)) { let a = 0, bd = 9; for (let k = 0; k < 24; k++) { const q = k / 24 * TAU, e = sdf(x + sin(q) * 2.2, z + cos(q) * 2.2); if (e < bd) { bd = e; a = q; } } return { x, z, rot: a }; } } throw new Error('no quest spot'); };
   if (type === 'bear') { // jelly bear in a side street, caged hen, three purple house numbers
     quest.bear = spot(26, edge - 5); boxes.push({ ...quest.bear, hw: .95, hd: .8, h: 2.3, q: 1 }); quest.cage = spot(22, edge - 5, quest.bear); boxes.push({ ...quest.cage, hw: 1.35, hd: 1.35, h: 3.2, q: 1 });
     quest.torch = level === 2 ? 'restaurant' : pick(['restaurant', 'bakery']); const seen = {}; quest.purple = [...houses].sort(() => R() - .5).filter(h => h.street && h !== doorless && h.no < 10 && !seen[h.no] && (Object.keys(seen).length < 3) && !Object.values(seen).includes(h.street) && (seen[h.no] = h.street)); quest.purple.forEach(h => h.purple = true); quest.code = quest.purple.map(h => h.no).sort((a, b) => a - b);
     quest.mapShop = 'post';
   }
   const square = () => { for (const r of [10.6, 11.2, 10, 11.8, 9.6]) for (let i = 0; i < 40; i++) { const t = (i % 2 ? 1 : -1) * (.5 + (i >> 1) * .14), x = sin(t) * r, z = cos(t) * r; if (free(x, z, 2.5)) return { x, z, rot: atan2(-x, 12.8 - z), hd: 2, cake: 1 }; } throw new Error('no room in the square'); };
+  if (type === 'map') quest.key = planKey(R, level, { houses, doorless, streets, roles });
+  if (type === 'follow') { // a stranger who walks from a shop to a hill of jelly
+    quest.follow = planFollow(R, level); const s = shops.find(s => s.kind === quest.follow.from); let o = null; for (const [a, b] of [[2.7, 2.5], [2.4, 2.3], [2.2, 2.1]]) { try { o = spot(24, edge - 3.5, s, a, b); break; } catch { } } if (!o) throw new Error('no place for Wobble');
+    quest.wob = quest.exit = { ...o, hd: 2 }; boxes.push({ ...quest.wob, hw: 2.2, hd: 1.9, h: 4, q: 1 }); { const p = toWorld(quest.wob, 0, 4); boxes.push({ x: p.x, z: p.z, rot: o.rot, hw: 2.6, hd: 1.2, h: .05, keep: 1 }); }
+  }
   if (type === 'time') { // a stopped clock in the square, its key on a roof, soft earth beside that house
     quest.clock = square(); quest.clock.hd = 1.25; quest.exit = quest.clock; boxes.push({ ...quest.clock, hw: 1.6, hd: 1.4, h: 7, q: 1 }); quest.time = planTime(R, { houses, boxes, pads: [], edge, doorless, free });
     const t = quest.time, h = t.house; for (const z of [2.4, 1.25, .05, -1.15]) { const p = toWorld(h, t.side * (h.hw + 1.15), z); boxes.push({ x: p.x, z: p.z, rot: h.rot, hw: .7, hd: .7, h: .05, keep: 1 }); }
@@ -539,4 +546,4 @@ export function buildRoom(kind) {
   return { g, boxes, kind, boards, clerk: { x: keeper[0], z: keeper[1] }, talk: { x: t[0], z: t[1] } };
 }
 
-export { box, sph, cyl, tor, caneGeo, gumdrop, heartStar, G };
+export { box, sph, cyl, tor, caneGeo, gumdrop, heartStar, windowAt, G };

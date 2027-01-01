@@ -1,8 +1,8 @@
 // "Who ate the cake?": a town where the shopkeepers are the suspects. Three clues, four suspects, and each clue rules one of them out.
 import * as THREE from 'three';
-import { SHOPS, Batch, toWorld, box, sph, cyl, tor, caneGeo, heartStar, G } from './world.js?v=d0d7bc58';
-import { hatMesh, pic } from './tools.js?v=d0d7bc58';
-import { face } from './hero.js?v=d0d7bc58';
+import { SHOPS, Batch, toWorld, box, sph, cyl, tor, caneGeo, heartStar, G } from './world.js?v=7086bb8c';
+import { hatMesh, pic } from './tools.js?v=7086bb8c';
+import { face } from './hero.js?v=7086bb8c';
 const { sin, cos, PI, min, max, hypot, atan2 } = Math, $ = id => document.getElementById(id);
 export const SUS = ['bakery', 'grocery', 'post', 'restaurant'];
 const WHO = { bakery: 'baker', grocery: 'grocer', post: 'mail keeper', restaurant: 'cook' };
@@ -110,7 +110,7 @@ export function caseKit(X) {
   async function witness() { const q = X.L.quest; await X.talk(null, 'Scoop the snowman', snowLines(q, X.stage), { clerk: q.snow, npc: snow.userData, rot: q.snow.rot, h: 3.5 }); if (X.stage === 0) { X.toast('What happened? Look at the cake in the square.', 2600); } if (X.stage === 1) { X.stage = 2; X.pts(50); X.SFX.find(); X.vox('y', { at: .2, gp: 0 }); X.toast('<b>3 clues!</b>Now visit the shops.', 2800); } }
   C.aim = () => { const q = X.L.quest, s = X.stage, front = k => { const h = X.L.shops.find(h => h.kind === k); return { ...toWorld(h, 0, h.hd + 2.8), kind: k }; }; if (s === 0) return toWorld(q.cake, 0, 3); if (s === 1) return toWorld(q.snow, 0, 2.2); if (s === 2) { const P = X.P, r = SUS.filter(k => !C.met[k]).map(front).sort((a, b) => hypot(a.x - P.x, a.z - P.z) - hypot(b.x - P.x, b.z - P.z)); return r[0] || front('sheriff'); } return s === 3 ? front(q.who) : X.W.doorPos; };
   C.step = (dt, T) => {
-    if (!own) return; if (!C.seen && !X.lock && X.stage === 0) { C.seen = 1; const q = X.L.quest.cake; X.turnTo(atan2(q.x - X.P.x, q.z - X.P.z)); } snow.scale.set(1 - sin(T * 2) * .008, 1 + sin(T * 2) * .012 + (snow.userData.talking ? .025 * sin(T * 30) : 0), 1 - sin(T * 2) * .008);
+    if (!own) return; if (!C.seen && !X.lock && X.stage === 0 && !X.P.air && hypot(X.P.x, X.P.z) > 8) { C.seen = 1; const q = X.L.quest.cake; X.turnTo(atan2(q.x - X.P.x, q.z - X.P.z)); } snow.scale.set(1 - sin(T * 2) * .008, 1 + sin(T * 2) * .012 + (snow.userData.talking ? .025 * sin(T * 30) : 0), 1 - sin(T * 2) * .008);
     if (rise >= 0 && rise < 9) { const was = rise; rise = min(9, rise + dt); if (was === 0) { scene0.visible = false; big.g.visible = true; const b = X.L.boxes.find(b => b.cake); b.hw = b.hd = 2; b.h = 3.6; X.SFX.magic(); X.toast('<b>A giant cake!</b>It is in the square.', 3000); } const u = min(1, rise / 1.1), e = 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2; big.g.scale.setScalar(max(.01, e)); if (u >= 1 && was / 1.1 < 1) X.shadow(); }
   };
   return C;

@@ -1,7 +1,7 @@
 // Everything coins and luck bring to the towns: nine tools, hidden chests, the daily parcel and hats.
 import * as THREE from 'three';
-import { AT } from './data.js?v=d0d7bc58';
-import { Batch, donut, toWorld, toLocal, rng, SPOTS, SHOPS, box, sph, cyl, tor, caneGeo, gumdrop, heartStar, G } from './world.js?v=d0d7bc58';
+import { AT } from './data.js?v=7086bb8c';
+import { Batch, donut, toWorld, toLocal, rng, SPOTS, SHOPS, box, sph, cyl, tor, caneGeo, gumdrop, heartStar, G } from './world.js?v=7086bb8c';
 const { sin, cos, PI, abs, min, max, hypot, atan2, floor } = Math, $ = id => document.getElementById(id), clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, wrap = a => { a = (a + PI) % (2 * PI); return (a < 0 ? a + 2 * PI : a) - PI; };
 const GUM = ['#ff4d74', '#ffd23f', '#5ccc47', '#29b8dc', '#b061f0', '#ff8a3c'];
 
@@ -71,7 +71,7 @@ export function kit(X) {
   /* chests: on a roof (with candy steps up to it), behind a house, and inside a shop */
   function place(L, W) {
     const R = rng(L.level * 331 + 77), g = own = new THREE.Group(); scene.add(g); K.chests = []; digs = []; const boxes = [...L.boxes], B = new Batch();
-    const ok = (x, z, r) => { if (hypot(x, z) > L.edge - 1.5 || hypot(x, z) < 15) return false; for (const b of boxes) { const l = toLocal(b, x, z); if (abs(l.x) < b.hw + r && abs(l.z) < b.hd + r + (b.shop ? 2.3 : 0)) return false; } return !L.pads.some(p => hypot(p.x - x, p.z - z) < p.r + r + .5); }, clear = (x, z, r) => !L.props.some(p => hypot(p.x - x, p.z - z) < r), H = L.houses.filter(h => !h.doorless).sort(() => R() - .5), got = save.ch[L.level] || 0, put = (id, x, y, z, rot, shop) => { const m = mChest(); m.position.set(x, y, z); m.rotation.y = rot; if (shop) m.scale.setScalar(.8); K.chests.push({ id, x, y, z, m, shop, on: !(got >> id & 1), t: 0 }); if (got >> id & 1) m.userData.lid.rotation.x = -1.9; if (!shop) g.add(m); };
+    const ok = (x, z, r) => { if (hypot(x, z) > L.edge - 1.5 || hypot(x, z) < 15) return false; for (const b of boxes) { const l = toLocal(b, x, z); if (abs(l.x) < b.hw + r && abs(l.z) < b.hd + r + (b.shop ? 2.3 : 0)) return false; } return !L.pads.some(p => hypot(p.x - x, p.z - z) < p.r + r + .5); }, clear = (x, z, r) => !L.props.some(p => hypot(p.x - x, p.z - z) < r), H = L.houses.filter(h => !h.doorless && h !== L.quest.time?.house).sort(() => R() - .5), got = save.ch[L.level] || 0, put = (id, x, y, z, rot, shop) => { const m = mChest(); m.position.set(x, y, z); m.rotation.y = rot; if (shop) m.scale.setScalar(.8); K.chests.push({ id, x, y, z, m, shop, on: !(got >> id & 1), t: 0 }); if (got >> id & 1) m.userData.lid.rotation.x = -1.9; if (!shop) g.add(m); };
     a: for (const h of H) for (const s of [1, -1]) { const st = [1.25, .05, -1.15].map(z => toWorld(h, s * (h.hw + 1.05), z)); if (!st.every(p => ok2(p.x, p.z, h)) || !clearAll(st)) continue;
       st.forEach((p, i) => { const t = [.95, 1.85, 2.7][i], n = [2, 4, 6][i]; for (let j = 0; j < n; j++) { const y = t * (j + .5) / n; B.add('ginger', cyl(.5, .5, t / n * .92, 22), j % 2 ? '#fff0dc' : ['#ff8fc0', '#8fd6ff', '#ffd873'][i], p.x, y, p.z); } B.add('gloss', cyl(.46, .5, .07, 22), GUM[i], p.x, t - .03, p.z); L.boxes.push({ x: p.x, z: p.z, rot: h.rot, hw: .5, hd: .5, h: t }); });
       put(0, h.x, h.ridge + .12, h.z, h.rot + PI / 2 * s); K.roof = h; break a; }

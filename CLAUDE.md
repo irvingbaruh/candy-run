@@ -2,7 +2,7 @@
 
 Bu depodaki `main` dalı canlı sitedir: GoDaddy 5 dakikada bir çeker (squizy.playablecloud.com).
 
-Racing (`racing/`), Sweet Towns (`towns/`), Lava Jump (`lava/`) veya Sweet Blast (`blast/`) üzerinde bir değişiklik bitince,
+Racing (`racing/`), Sweet Towns (`towns/`), Lava Jump (`lava/`), Sweet Blast (`blast/`) veya Climb (`climb/`) üzerinde bir değişiklik bitince,
 artifact'ı yayınlamak yetmez. Aynı turda siteyi de güncelle:
 
 1. Değişen oyun dosyalarını ilgili klasöre koy (`icon-*.png` ve `manifest.webmanifest` dosyalarını silme).
@@ -23,6 +23,8 @@ Bir oyunda yeni bir fiyat çıkarsa o da bu tabloya eklenmeli, yoksa girişli oy
 Run (depo kökü) ve `world/` doğrudan buradan geliştirilir. `sunucu/*.sql` dosyalarını canlı veritabanında
 kullanıcı onayı olmadan çalıştırma. Depo herkese açık: şifre, anahtar veya e-posta ekleme.
 
+**Climb:** kaynağı `tools/climb-src/`. Coin'i henüz ortak değil; `squizy.games` tablosuna `climb` eklenince `climb/index.html` içinde `ui.js`'ten önce `<script>window.CLIMB_WALLET=1</script>` yaz.
+
 **Platform görünümü:** `world/index.html` kartları elle yazılmaz, `world/lobby.js` oyun listesinden üretir; oyunun ilerlemesi için `PROG` içine bir satır ekle.
 3D parçalar (`world/k/*.webp`) `tools/kit/` ile çizilir. Oyun kayıtları (`saves`) girişli oyuncuda hesaba da yazılır (`sq_save`);
 `place`, `best`, `stars`, `level`, `own`, `hats` alanları asla geriye gitmez, sıfırlaman gerekirse başka bir ad kullan.
@@ -30,7 +32,7 @@ kullanıcı onayı olmadan çalıştırma. Depo herkese açık: şifre, anahtar 
 **Ortak dolap (şapkalar):** oyuncu şapkayı bir kez alır, şapkayı çizen her oyunda takar. Kayıt `sq_hats` (`world/sq.js`, "ortak dolap"); adlar ve fiyatlar `SQW.HATS`.
 Sweet Towns (`hat`, `hats`) ve Lava Jump (`eq.hat`, `own`) kendi kaydını kullanmaya devam eder, iki yönlü eşleme oyun açılırken yapılır: bu alan adlarını ve şapka adlarını (`party`, `cowboy`, `wizard`, `crown`) değiştirme.
 Yeni bir oyunda çizmek için: `SQW.hat()` takılı şapkayı, `SQW.hatKit()` görseli ve başın yerini verir (`world/hats.js` başındaki açıklama; örnek: `racing/core.js` içinde `wear` ve `hatAt`).
-Run `sq.js` yüklemez; kendi küçük kodu `scene.js` içinde ("şapka (Squizy World ortak dolabı)": `hatOn` koşarken, `front(...,{hat:1})` önden). Fizz: `fizz/game.js` içinde `wearHat`. Sweet Blast: `blast/game.js` içinde `heroFrame`.
+Run `sq.js` yüklemez; kendi küçük kodu `scene.js` içinde ("şapka (Squizy World ortak dolabı)": `hatOn` koşarken, `front(...,{hat:1})` önden). Fizz: `fizz/game.js` içinde `wearHat`. Sweet Blast: `blast/game.js` içinde `heroFrame`. Climb: dolabı `climb/ui.js` içindeki `closet` okur, şapkayı kendi kopyasından çizer.
 `world/hats.js` değişirse `world/sq.js` ve `scene.js` içindeki `?v=` sayısını artır.
 Sonra oyunu `world/lobby.js` içindeki `HATGAMES` listesine ve `tools/world.py` içindeki `HATS` kümesine ekle. Racing dosyalarını yenilerken şapka satırlarını koru; `world.py` silinirse HATA verir.
 Görseller `tools/kit/hats.py`, baş konumları `tools/kit/heads.py` ile üretilir. Lava Jump'ta bir şapkanın fiyatı değişirse `SQW.HATS` ve `squizy.games` de değişmeli.

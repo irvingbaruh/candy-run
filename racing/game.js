@@ -1,14 +1,14 @@
 // Squizy Racing: screens, race flow, camera, items. Uses the shared Squizy toolkit (core.js, data.js, sound.js).
 import * as THREE from 'three';
-import { sin, cos, PI, abs, min, max, floor, sign, exp, random, TAU, clamp, lerp, sst, hypot, load, Boards, Sparks, Rider, legColours, IDS, FRONT, sheet, sheets, portrait, uvOf, aspect, icon, fogU } from './core.js?v=5e2bae36';
-import { AT, CHARS } from './data.js?v=5e2bae36';
-import { TRACKS, WORLDS, NL, HW, ROLL, makeTrack, buildWorld } from './track.js?v=5e2bae36';
-import { CARS, PAINT, SPECIAL, cssOf, plain, tickPaint, Car, bigDonut } from './cars.js?v=5e2bae36';
-import { VMAX, newCar, step, bump, drive } from './drive.js?v=5e2bae36';
-import { paintMap } from './map.js?v=5e2bae36';
-import { isOwner } from './owner.js?v=5e2bae36';
-import { SFX, who } from './sound.js?v=5e2bae36';
-import * as Shop from './shop.js?v=5e2bae36';
+import { sin, cos, PI, abs, min, max, floor, sign, exp, random, TAU, clamp, lerp, sst, hypot, load, Boards, Sparks, Rider, legColours, IDS, FRONT, sheet, sheets, portrait, uvOf, aspect, icon, fogU } from './core.js?v=56bc260d';
+import { AT, CHARS } from './data.js?v=56bc260d';
+import { TRACKS, WORLDS, NL, HW, ROLL, makeTrack, buildWorld } from './track.js?v=56bc260d';
+import { CARS, PAINT, SPECIAL, cssOf, plain, tickPaint, Car, bigDonut } from './cars.js?v=56bc260d';
+import { VMAX, newCar, step, bump, drive } from './drive.js?v=56bc260d';
+import { paintMap } from './map.js?v=56bc260d';
+import { isOwner } from './owner.js?v=56bc260d';
+import { SFX, who } from './sound.js?v=56bc260d';
+import * as Shop from './shop.js?v=56bc260d';
 const $ = i => document.getElementById(i), cv = $('c'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
 const view = v => { const b = document.body; b.classList.remove('load', 'home', 'menu', 'race', 'over'); b.classList.add(v); };
 const KEY = 'squizy_race', save = (() => { const d = { me: 'boy', car: 0, body: null, trim: null, lv: 0, coins: 0, best: {}, place: {}, own: {}, all: 0, v: 1 }; try { return { ...d, ...JSON.parse(localStorage[KEY] || '{}') }; } catch (e) { return d; } })(), store = () => { try { localStorage[KEY] = JSON.stringify(save); } catch (e) { } };
@@ -21,7 +21,10 @@ const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, .3, 15
 let atlas, T, W, cars = [], me = null, mode = 'load', t = 0, clock = 0, count = 0, sparks, qual = 1, slow = 0, shake = 0, paused = false, camS = null, order = [], decal, lift, rolls, things, shots = [], donuts = [], menuCar = null, busy = false, plate = [];
 /* ---------- light and reflections of each world ---------- */
 let envRT = null; const pm = new THREE.PMREMGenerator(R);
-function light() { const s = new THREE.Scene(), g = new THREE.SphereGeometry(10, 32, 16), n = g.attributes.position.count, c = new Float32Array(n * 3), a = W.zen, b = fogU.fogColor.value, d = W.land, q = new THREE.Color(); for (let i = 0; i < n; i++) { const y = g.attributes.position.getY(i) / 10; q.copy(b).lerp(y > 0 ? a : d, sst(0, .7, abs(y))); if (y > .35) q.lerp(new THREE.Color(3, 2.9, 2.8), .35 * sst(.5, .8, sin(g.attributes.position.getX(i) * .9))); c.set([q.r, q.g, q.b], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); s.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: 1 }))); const L = new THREE.Mesh(new THREE.SphereGeometry(1.6), new THREE.MeshBasicMaterial({ color: new THREE.Color(14, 13, 11) })); L.position.set(-4, 6, -4); s.add(L); envRT?.dispose(); envRT = pm.fromScene(s, .03); scene.environment = envRT.texture;
+function light() { const s = new THREE.Scene(), g = new THREE.SphereGeometry(10, 32, 16), n = g.attributes.position.count, c = new Float32Array(n * 3), a = W.zen, b = fogU.fogColor.value, d = W.land, q = new THREE.Color(); for (let i = 0; i < n; i++) { const y = g.attributes.position.getY(i) / 10; q.copy(b).lerp(y > 0 ? a : d, sst(0, .7, abs(y))); if (y > .35) q.lerp(new THREE.Color(3, 2.9, 2.8), .35 * sst(.5, .8, sin(g.attributes.position.getX(i) * .9))); c.set([q.r, q.g, q.b], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); s.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: 1 }))); const L = new THREE.Mesh(new THREE.SphereGeometry(1.6), new THREE.MeshBasicMaterial({ color: new THREE.Color(14, 13, 11) })); L.position.set(-4, 6, -4); s.add(L);
+  // things worth reflecting: two soft lamps, clouds and a row of sweets along the horizon. Without them shiny paint looks like plain plastic
+  const box = (x, y, z, w, h, c, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: 2 })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); }, orb = (x, y, z, r, c, k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k) })); m.position.set(x, y, z); s.add(m); };
+  box(5, 5, 3, 1.1, 5, '#fff', 5); box(-5.5, 4, 4, 1.0, 4, '#fff4e0', 4); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + .3; orb(cos(a) * 8, 2.6 + i % 3 * .7, sin(a) * 8, 1 + i % 2 * .4, '#fff', W.night ? .5 : .8); } for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; orb(cos(a) * 8.4, -.3, sin(a) * 8.4, .8 + i % 3 * .35, ['#ff7ab0', '#8a4fe0', '#ffd23f', '#5cc8e8'][i % 4], .55); } envRT?.dispose(); envRT = pm.fromScene(s, .03); scene.environment = envRT.texture;
   hemi.color.set('#ffffff').lerp(W.zen, .25); hemi.groundColor.copy(W.land).lerp(new THREE.Color('#ffffff'), .35); hemi.intensity = W.night ? 1.25 : 1.35; sun.color.copy(W.sun); sun.intensity = W.night ? 1.0 : 1.7; scene.fog = W.fog; }
 /* ---------- world ---------- */
 let built = -1;

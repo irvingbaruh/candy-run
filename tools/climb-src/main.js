@@ -2,7 +2,7 @@ import {T,K,L,nodes,scene,onload,tex,sky,bgU,spr,clouds,tiles,wallW,makeHold,set
 import {B,draw,hero,shadow,loc,dress,ARM} from './hero.js';
 const $=i=>document.getElementById(i),cl=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,TAU=6.28318,V0=nodes[0].v,VT=L.top;
 const fx=(k,...a)=>{try{SFX[k]&&SFX[k](...a)}catch(e){}};
-const R=new T.WebGLRenderer({canvas:$('gl'),antialias:true,stencil:true,powerPreference:'high-performance'});R.outputColorSpace=T.SRGBColorSpace;
+let R;try{R=new T.WebGLRenderer({canvas:$('gl'),antialias:true,stencil:true,powerPreference:'high-performance'})}catch(e){$('ld').hidden=true;$('go').outerHTML='<p class="panel" style="max-width:340px">This game needs 3D graphics (WebGL). Turn on hardware acceleration or try another browser.</p>';document.querySelectorAll('#home .row').forEach(e=>e.hidden=true);throw e}R.outputColorSpace=T.SRGBColorSpace;
 const cam=new T.PerspectiveCamera(30,1,1,80);let VH=17,CZ=30,W=390,H=844;
 function size(){W=innerWidth;H=innerHeight;const a=W/H;VH=Math.max(a>.8?14.5:16.6,7.5/a);cam.aspect=a;CZ=VH/2/Math.tan(cam.fov*Math.PI/360);cam.updateProjectionMatrix();R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(W,H,false);bgU.asp.value=a;ptU.h.value=H*R.getPixelRatio()}
 addEventListener('resize',size);size();

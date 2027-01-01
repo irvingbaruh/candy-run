@@ -1,5 +1,5 @@
 -- Squizy World platform, 2. adım: günlük hediye ve iki görev. Fizz oyununu listeye ekler.
--- HENÜZ ÇALIŞTIRILMADI. Irving'in onayını bekliyor.
+-- Canlıda çalıştırıldı: 1 Ocak 2027.
 -- Yalnızca EKLER: yeni bir tablo ve üç işlev; sq_games'e bugünün oyunu (pick) eklenir. Coin kuralları ve Run değişmez.
 -- Coin'i sunucu verir: hediye günde bir, her görev günde bir. İki kez çalıştırmak zarar vermez.
 -- Geri almak için: platform.sql içindeki sq_games yeniden çalıştırılır ("Today" bölümü platformdan kendiliğinden kalkar).

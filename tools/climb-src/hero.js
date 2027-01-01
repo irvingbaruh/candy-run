@@ -22,12 +22,12 @@ export const ARM=104*K;export let LEG=98*K;
 export const B={u:0,v:0,w:3,a:0,sx:1,sy:1,ha:0,hands:[{u:0,v:0},{u:0,v:0}],feet:[{u:0,v:0},{u:0,v:0}]};
 export function loc(x,y){const dx=(x-C[0])*K*B.sx,dy=-(y-C[1])*K*B.sy,c=Math.cos(B.a),s=Math.sin(B.a);return[B.u+dx*c-dy*s,B.v+dx*s+dy*c]}
 const place=(m,p,a,sx,sy)=>{m.position.set(p[0],p[1],0);m.rotation.z=a;m.scale.set(sx,sy,1);m.s.position.copy(m.position);m.s.rotation.copy(m.rotation);m.s.scale.copy(m.scale)};
-function arm(i){const m=arms[i],[sx,sy]=loc(...SHD[i]),h=B.hands[i];let dx=h.u-sx,dy=h.v-sy,d=Math.hypot(dx,dy)||.01;const mx=ARM*1.3;if(d>mx){dx*=mx/d;dy*=mx/d;d=mx}const hx=sx+dx,hy=sy+dy;
+function arm(i){const m=arms[i],[sx,sy]=loc(SHD[i][0],SHD[i][1]-(B.sl||0)/K),h=B.hands[i];let dx=h.u-sx,dy=h.v-sy,d=Math.hypot(dx,dy)||.01;const mx=ARM*1.3;if(d>mx){dx*=mx/d;dy*=mx/d;d=mx}const hx=sx+dx,hy=sy+dy;
  // dirsek: dışa doğru bükülür
  const b=d<ARM?Math.sqrt(Math.max(0,ARM*ARM-d*d))*.5:0,nx=-dy/d,ny=dx/d,out=i?1:-1,sg=(nx*out-.35*ny)>0?1:-1,ex=sx+dx/2+nx*b*sg,ey=sy+dy/2+ny*b*sg,cx=2*ex-(sx+hx)/2,cy=2*ey-(sy+hy)/2;
  const P=m.geometry.attributes.position,A=P.array,W=30*K;for(let j=0;j<=AR;j++){const y=160*j/AR,t=(y-28)/104;let x,z,tx,ty;const q=Math.min(1,Math.max(0,t)),o=1-q;x=o*o*hx+2*o*q*cx+q*q*sx;z=o*o*hy+2*o*q*cy+q*q*sy;tx=2*o*(cx-hx)+2*q*(sx-cx);ty=2*o*(cy-hy)+2*q*(sy-cy);const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;if(t!=q){x+=tx*(t-q)*104*K;z+=ty*(t-q)*104*K}
   A.set([x+ty*W,z-tx*W,0,x-ty*W,z+tx*W,0],j*6)}P.needsUpdate=true}
 export function draw(){hero.position.z=B.w+.75;const wl=wallW(B.u,B.v);shadow.position.set(.2+(B.w-wl)*.25,-.34-(B.w-wl)*.3,wl+.1);SH.uniforms.o.value=Math.max(.1,.3-(B.w-wl)*.1);
- place(tor,loc(...C),B.a,B.sx,B.sy);const hp=loc(...HP),ha=B.a+B.ha;place(head,hp,ha,B.sx,B.sy);if(hatM.visible){const c=Math.cos(ha),s=Math.sin(ha),x=hatO[0]*B.sx,y=hatO[1]*B.sy;hatM.position.set(hp[0]+x*c-y*s,hp[1]+x*s+y*c,0);hatM.rotation.z=ha;hatM.scale.set(hatO[2]*B.sx,hatO[2]*B.sy,1)}
+ place(tor,loc(...C),B.a,B.sx,B.sy);const hp=loc(HP[0],HP[1]+(B.hd||0)/K),ha=B.a+B.ha;place(head,hp,ha,B.sx,B.sy);if(hatM.visible){const c=Math.cos(ha),s=Math.sin(ha),x=hatO[0]*B.sx,y=hatO[1]*B.sy;hatM.position.set(hp[0]+x*c-y*s,hp[1]+x*s+y*c,0);hatM.rotation.z=ha;hatM.scale.set(hatO[2]*B.sx,hatO[2]*B.sy,1)}
  for(const i of[0,1]){const p=loc(...HIP[i]),f=B.feet[i],dx=f.u-p[0],dy=f.v-p[1],d=Math.hypot(dx,dy)||.01;let a=Math.atan2(dx,-dy);a=B.a+Math.max(-.85,Math.min(.85,a-B.a));place(legs[i],p,a,1,Math.max(.6,Math.min(1.12,d/LEG)));arm(i)}}
 export const tint=(r,g,b)=>{for(const m of hero.children)m.material.color?.setRGB(r,g,b)};

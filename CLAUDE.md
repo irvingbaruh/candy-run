@@ -47,3 +47,7 @@ Run `sq.js` yüklemez; kendi küçük kodu `run/scene.js` içinde ("şapka (Squi
 `world/hats.js` değişirse `world/sq.js` ve `run/scene.js` içindeki `?v=` sayısını artır.
 Sonra oyunu `world/lobby.js` içindeki `HATGAMES` listesine ve `tools/world.py` içindeki `HATS` kümesine ekle. Racing dosyalarını yenilerken şapka satırlarını koru; `world.py` silinirse HATA verir.
 Görseller `tools/kit/hats.py`, baş konumları `tools/kit/heads.py` ile üretilir. Lava Jump'ta bir şapkanın fiyatı değişirse `SQW.HATS` ve `squizy.games` de değişmeli.
+
+**Video kaydı:** ortak kod `world/rec.js` (en çok 15 saniye, 720x1280, önizleme, Save, Share; bilgisayarda TikTok ve YouTube yükleme bağlantıları). Video cihazda kalır, sunucuya gitmez. Sekiz oyunda da var.
+Oyunun sayfasında `<script src="/world/rec.js"></script>` satırı olmalı (oyun dosyaları yenilenirken silme; `world.py` geri ekler). Oyun koduna dokunulmaz: düğmenin yeri, duraklatma, bölüm sonu ve videodaki yazılar `rec.js` sonundaki `GAMES` listesinde, sayfadaki ögelerin id'lerinden okunur. Bir oyunda `hud`, `pause`, `end` gibi bir id değişirse oradaki satır da değişmeli.
+Yeni oyun eklenince `GAMES` içine bir satır yaz. Sayfadaki yazılar videoya kendiliğinden girmez; `hud`, `say`, `over` ile verilir. Arkadaşların adları videoya konmaz. Sweet Strike listede değil, `SQREC.mount`'u kendisi çağırır (`tools/strike-src/game.js` sonu).

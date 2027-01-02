@@ -58,6 +58,7 @@ body:has(#home:not([hidden])) #snd{display:none}
 // 3D açılamazsa sonsuza kadar Loading'de kalma
 addEventListener('error',e=>{if(!window.__ready&&/webgl/i.test(e.message||'')){const g=$('go');g.textContent='No 3D here';g.style.fontSize='22px';$('lv').hidden=true}});addEventListener('unhandledrejection',e=>{if(!window.__ready&&/webgl/i.test(e.reason?.message||''))$('go').textContent='No 3D here'})</script>
 <script>window.STRIKE_WALLET=1</script>
+<script src="/world/rec.js"></script>
 <script src="sfx.js"></script>
 <script type="module" src="game.js"></script>
 </body></html>

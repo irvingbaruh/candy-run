@@ -92,7 +92,8 @@ for g in args or [k for k in GAMES if k not in ('run', 'world')]:
              ('name="description"', f'<meta name="description" content="{desc}">'),
              ('og:image', f'<meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">'
                           f'<meta property="og:url" content="{SITE}/{g}/"><meta property="og:image" content="{SITE}{share(g)}"><meta name="twitter:card" content="summary_large_image">'),
-             ('/world/sq.js', '<script src="/world/sq.js"></script>')]
+             ('/world/sq.js', '<script src="/world/sq.js"></script>'),
+             ('/world/rec.js', '<script src="/world/rec.js"></script>')]   # video kaydı
     add = [l for k, l in lines if k not in t]
     if add:
         t, n = re.subn(r'(<meta name="viewport"[^>]*>)', lambda m: m[1] + '\n' + '\n'.join(add), t, count=1)

@@ -871,7 +871,7 @@ addEventListener('resize', () => { resize(); if (!$('map').hidden) paintMap(); }
 let last = 0, manual = false;
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
-  if (!manual && !document.hidden && $('map').hidden) { update(dt); draw(); }
+  if (!manual && !document.hidden && $('map').hidden && !window.SQREC?.open) { update(dt); draw(); }
   requestAnimationFrame(frame);
 }
 reset(nowLevel()); resize();

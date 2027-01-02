@@ -8,8 +8,8 @@ const FT={boy:{cw:220,ch:462,sh:431.1,base:9.5},man:{cw:220,ch:475,sh:444.7,base
 const RUN={boy:[204,501],man:[204,570],girl:[204,549],c4:[204,390],c5:[204,474],c6:[204,464]};
 const $=id=>document.getElementById(id);
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
-/* ortak coin: squizy.games tablosuna 'climb' eklenince window.CLIMB_WALLET=1 yapılır */
-const save=ls('squizy_climb')||{};save.coins|=0;if(window.CLIMB_WALLET)window.SQW?.wallet(save,'coins');save.best|=0;save.stars|=0;save.own||={};save.eq||={};save.day||={d:0,gd:0,gn:0,t:{},cl:[]};
+/* ortak coin: index.html'deki window.CLIMB_WALLET=1 açar. purse: kayıt cüzdana bağlı; ikinci cihaza inince bakiye yeniden aktarılmaz */
+const save=ls('squizy_climb')||{};save.coins|=0;if(window.CLIMB_WALLET&&window.SQW){if(save.purse&&!ls('sq_imp_climb'))save.coins=0;SQW.wallet(save,'coins');save.purse=1;ls('squizy_climb',save)}save.best|=0;save.stars|=0;save.own||={};save.eq||={};save.day||={d:0,gd:0,gn:0,t:{},cl:[]};
 const store=()=>ls('squizy_climb',save);
 // platformdaki ortak dolap: başka oyunda alınan şapka burada da takılı gelir
 const closet=()=>{try{return window.SQW?.hats?.()}catch(e){}};{const h=closet();if(h&&Object.keys(h.own).length){for(const k in h.own)save.own[k]=1;save.eq.hat=h.on||(h.own[save.eq.hat]?'':save.eq.hat)}}

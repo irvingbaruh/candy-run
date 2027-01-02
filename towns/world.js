@@ -2,13 +2,17 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { AT, FT } from './data.js?v=946801b1';
-import { THEMES, themeOf } from './themes.js?v=946801b1';
-import { plan } from './case.js?v=946801b1';
-import { planTime } from './time.js?v=946801b1';
-import { planFollow } from './follow.js?v=946801b1';
-import { planLie } from './liar.js?v=946801b1';
-import { planKey } from './keys.js?v=946801b1';
+import { AT, FT } from './data.js?v=570fe4d8';
+import { THEMES, themeOf } from './themes.js?v=570fe4d8';
+import { plan } from './case.js?v=570fe4d8';
+import { planTime } from './time.js?v=570fe4d8';
+import { planFollow } from './follow.js?v=570fe4d8';
+import { planLie } from './liar.js?v=570fe4d8';
+import { planPhoto } from './photo.js?v=570fe4d8';
+import { planSong } from './song.js?v=570fe4d8';
+import { planShadow } from './shadow.js?v=570fe4d8';
+import { planPaint } from './paint.js?v=570fe4d8';
+import { planKey } from './keys.js?v=570fe4d8';
 
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const { sin, cos, PI, abs, min, max, hypot, atan2 } = Math, TAU = PI * 2;
@@ -77,29 +81,33 @@ export function makeLayout(level) {
   // the quest: who holds the map, who hides the key, which house has no door
   const roles = level === 1 ? { map: 'post', key: 'bakery', spot: 'table' } : (() => { const k = Object.keys(SHOPS).sort(() => R() - .5); return { map: k[0], key: k[1], spot: pick(['table', 'cooler', 'restroom']) }; })();
   const doorless = pick(houses.filter(h => h.street && h.street.ring === nRings - 1 && h.no > 2 && h.no % 2 === 0)); doorless.doorless = true;
-  const type = ['map', 'bear', 'cake', 'time', 'follow', 'lie', 'bear', 'cake', 'time', 'follow'][(level - 1) % 10], quest = { type };
+  const type = ['map', 'bear', 'cake', 'time', 'follow', 'lie', 'photo', 'song', 'shadow', 'paint'][(level - 1) % 10], quest = { type };
   const free = (x, z, r) => { if (hypot(x, z) > edge - 1) return false; for (const b of boxes) { const l = toLocal(b, x, z); if (abs(l.x) < b.hw + r && abs(l.z) < b.hd + r + (b.shop ? 2.2 : 0)) return false; } return true; };
   const spot = (r0, r1, far, R0 = 1.5, lo = 1.25) => { for (let i = 0; i < 6000; i++) { const t = rr(0, TAU), r = rr(r0, r1), x = sin(t) * r, z = cos(t) * r, d = sdf(x, z); if (d > lo && d < lo + 1.35 && free(x, z, R0) && (!far || hypot(x - far.x, z - far.z) > 30)) { let a = 0, bd = 9; for (let k = 0; k < 24; k++) { const q = k / 24 * TAU, e = sdf(x + sin(q) * 2.2, z + cos(q) * 2.2); if (e < bd) { bd = e; a = q; } } return { x, z, rot: a }; } } throw new Error('no quest spot'); };
   if (type === 'bear') { // jelly bear in a side street, caged hen, three purple house numbers
     quest.bear = spot(26, edge - 5); boxes.push({ ...quest.bear, hw: .95, hd: .8, h: 2.3, q: 1 }); quest.cage = spot(22, edge - 5, quest.bear); boxes.push({ ...quest.cage, hw: 1.35, hd: 1.35, h: 3.2, q: 1 });
     quest.torch = level === 2 ? 'restaurant' : pick(['restaurant', 'bakery']); const seen = {}; quest.purple = [...houses].sort(() => R() - .5).filter(h => h.street && h !== doorless && h.no < 10 && !seen[h.no] && (Object.keys(seen).length < 3) && !Object.values(seen).includes(h.street) && (seen[h.no] = h.street)); quest.purple.forEach(h => h.purple = true); quest.code = quest.purple.map(h => h.no).sort((a, b) => a - b);
-    quest.mapShop = 'post';
+    quest.mapShop = 'post'; quest.tier = (level - 1) / 10 | 0; if (quest.tier === 1) { quest.bear2 = spot(26, edge - 5, quest.bear); boxes.push({ ...quest.bear2, hw: .95, hd: .8, h: 2.3, q: 1 }); } if (quest.tier > 1) { quest.code.reverse(); quest.henTo = spot(26, edge - 5, quest.cage); }
   }
   const square = () => { for (const r of [10.6, 11.2, 10, 11.8, 9.6]) for (let i = 0; i < 40; i++) { const t = (i % 2 ? 1 : -1) * (.5 + (i >> 1) * .14), x = sin(t) * r, z = cos(t) * r; if (free(x, z, 2.5)) return { x, z, rot: atan2(-x, 12.8 - z), hd: 2, cake: 1 }; } throw new Error('no room in the square'); };
   if (type === 'map') quest.key = planKey(R, level, { houses, doorless, streets, roles });
   if (type === 'follow') { // a stranger who walks from a shop to a hill of jelly
-    quest.follow = planFollow(R, level); const s = shops.find(s => s.kind === quest.follow.from); let o = null; for (const [a, b] of [[2.7, 2.5], [2.4, 2.3], [2.2, 2.1]]) { try { o = spot(24, edge - 3.5, s, a, b); break; } catch { } } if (!o) throw new Error('no place for Wobble');
+    quest.follow = planFollow(R, level); const s = shops.find(s => s.kind === quest.follow.from); let o = null; for (const [a, b] of [[2.7, 2.5], [2.4, 2.3], [2.2, 2.1]]) { for (let i = 0; i < 24 && !o; i++) try { const q = spot(24, edge - 3.5, s, a, b), f = toWorld(q, 0, 5.3), m = toWorld(q, 0, 4); if (sdf(f.x, f.z) < .1 && free(f.x, f.z, .7) && free(m.x, m.z, .7)) o = q; } catch { } if (o) break; } if (!o) throw new Error('no place for Wobble');
     quest.wob = quest.exit = { ...o, hd: 2 }; boxes.push({ ...quest.wob, hw: 2.2, hd: 1.9, h: 4, q: 1 }); { const p = toWorld(quest.wob, 0, 4); boxes.push({ x: p.x, z: p.z, rot: o.rot, hw: 2.6, hd: 1.2, h: .05, keep: 1 }); }
   }
   if (type === 'lie') { // a sad king in the square, and four places where the stories can be checked
     const c = square(); quest.king = quest.exit = { ...c, hd: 1.5 }; boxes.push({ ...c, hw: 1.75, hd: 1.35, h: 2.2, q: 1, king: 1 }); quest.lie = planLie(R, level, { houses, doorless, boxes, spot, edge, L: { streets, rings, ringR } }); if (quest.lie.hid) quest.key = quest.lie.hid;
   }
+  if ({ photo: 1, song: 1, shadow: 1, paint: 1 }[type]) { // something in the square that needs help, and three places in the streets
+    const [hw, hd, z, h] = { photo: [1.75, .85, .6, 3], song: [1.9, 1.2, 1, 5], shadow: [1.75, 1.15, .5, 3], paint: [1.8, 1.15, .95, 3] }[type], c = square(), x = { houses, doorless, boxes, spot, edge, streets, rings, ringR, sdf, free, L: { streets, rings, ringR } };
+    quest.square = quest.exit = { ...c, hd: z }; boxes.push({ ...c, hw, hd, h, q: 1 }); quest[type] = { photo: planPhoto, song: planSong, shadow: planShadow, paint: planPaint }[type](R, level, x);
+  }
   if (type === 'time') { // a stopped clock in the square, its key on a roof, soft earth beside that house
-    quest.clock = square(); quest.clock.hd = 1.25; quest.exit = quest.clock; boxes.push({ ...quest.clock, hw: 1.6, hd: 1.4, h: 7, q: 1 }); quest.time = planTime(R, { houses, boxes, pads: [], edge, doorless, free });
+    quest.clock = square(); quest.clock.hd = 1.25; quest.exit = quest.clock; boxes.push({ ...quest.clock, hw: 1.6, hd: 1.4, h: 7, q: 1 }); quest.time = planTime(R, { level, houses, boxes, pads: [], edge, doorless, free });
     const t = quest.time, h = t.house; for (const z of [2.4, 1.25, .05, -1.15]) { const p = toWorld(h, t.side * (h.hw + 1.15), z); boxes.push({ x: p.x, z: p.z, rot: h.rot, hw: .7, hd: .7, h: .05, keep: 1 }); }
   }
   if (type === 'cake') { // who ate the cake? a table in the square, a witness in a side street, four suspects
-    const c = square(); Object.assign(quest, plan(R)); quest.cake = quest.exit = c; boxes.push({ ...c, hw: 1.8, hd: 1.8, h: 2, q: 1 }); quest.snow = { ...spot(26, edge - 5), hd: .8 }; boxes.push({ ...quest.snow, hw: .8, hd: .8, h: 3, q: 1 });
+    const c = square(); Object.assign(quest, plan(R, level)); quest.cake = quest.exit = c; boxes.push({ ...c, hw: 1.8, hd: 1.8, h: 2, q: 1 }); quest.snow = { ...spot(26, edge - 5), hd: .8 }; boxes.push({ ...quest.snow, hw: .8, hd: .8, h: 3, q: 1 });
   }
   const pads = [], coins = [], bolts = [], props = [];
   pads.push({ x: 0, z: 8.6, r: 1.35, v: 13, kind: 'marsh' });
@@ -360,13 +368,14 @@ function questThings(L, g) {
   for (const [x, y, z, sx, sy, sz] of [[0, .85, 0, .68, .72, .52], [0, 1.78, .06, .56, .5, .48], [-.4, 2.16, .02, .2, .2, .16], [.4, 2.16, .02, .2, .2, .16], [-.66, 1.02, .22, .2, .36, .22], [.66, 1.02, .22, .2, .36, .22], [-.38, .26, .34, .27, .28, .42], [.38, .26, .34, .27, .28, .42], [0, 1.68, .5, .22, .17, .14]]) b.add('jelly', sph(20, 14), c, x, y, z, 0, 0, 0, sx, sy, sz);
   for (const s of [-1, 1]) b.add('gloss', sph(9, 7), '#7a0f36', s * .2, 1.9, .5, 0, 0, 0, .06); b.add('gloss', sph(9, 7), '#7a0f36', 0, 1.74, .64, 0, 0, 0, .07, .05, .04); b.build(bear);
   const note = new THREE.Group(), n = new Batch(); n.add('soft', cyl(.12, .12, .62, 12), '#fff2cf', 0, 0, 0, 0, 0, PI / 2.6); n.add('gloss', tor(.13, .035, 6, 14), '#7a2be0', 0, 0, 0, 0, PI / 2, PI / 2.6); n.build(note); note.position.set(0, .95, .3); note.traverse(o => o.renderOrder = -1);
+  let two = null; if (q.bear2) { const B2 = bear.clone(), N2 = note.clone(), g2 = new THREE.Group(); g2.add(B2, N2); g2.position.set(q.bear2.x, 0, q.bear2.z); g2.rotation.y = q.bear2.rot; g.add(g2); two = { bear: B2, note: N2 }; }
   const bg = new THREE.Group(); bg.add(bear, note); bg.position.set(q.bear.x, 0, q.bear.z); bg.rotation.y = q.bear.rot; g.add(bg);
   k.add('gold', cyl(1.42, 1.5, .24, 32), '#ffc93c', 0, .12, 0); k.add('ginger', tor(.75, .2, 8, 22), '#ffe2a0', 0, .34, 0, PI / 2); for (let i = 0; i < 18; i++) { const a = (i + .5) / 18 * TAU; if (abs(wrap(a)) > .5) k.add('gold', cyl(.045, .045, 2.1, 8), '#ffd24a', sin(a) * 1.3, 1.25, cos(a) * 1.3); }
   k.add('gold', tor(1.3, .08, 8, 36), '#ffc93c', 0, 2.3, 0, PI / 2); for (let i = 0; i < 6; i++) k.add('gold', G('rib', () => new THREE.TorusGeometry(1.3, .045, 6, 26, PI)), '#ffd24a', 0, 2.3, 0, 0, i * PI / 6, 0, 1, .75, 1); k.add('gloss', heartStar(5, .34, .16), '#ff5b9c', 0, 3.6, -.05); k.build(cage);
   d.add('gold', box(1.2, .1, .1, .04), '#ffc93c', .6, .1, 0); d.add('gold', box(1.2, .1, .1, .04), '#ffc93c', .6, 1.95, 0); for (let i = 0; i < 5; i++) d.add('gold', cyl(.04, .04, 1.9, 8), '#ffd24a', .06 + i * .27, 1, 0); d.add('gloss', box(.62, .42, .26, .1), '#7a2be0', 1.05, 1, .14); d.add('gold', G('shackle', () => new THREE.TorusGeometry(.19, .05, 8, 16, PI)), '#ffd24a', 1.05, 1.2, .14); for (let i = 0; i < 3; i++) d.add('gold', cyl(.1, .1, .15, 12), '#ffe9a0', .87 + i * .18, 1, .26, 0, 0, PI / 2); d.build(door); door.position.set(-.6, .22, 1.22); cage.add(door);
   const hen = henMesh(); hen.position.set(0, .34, -.15); cage.add(hen); cage.position.set(q.cage.x, 0, q.cage.z); cage.rotation.y = q.cage.rot; g.add(cage);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2, .38), new THREE.MeshStandardMaterial({ envMapIntensity: .08, map: signTex('GOLDEN HEN', '#7a2be0', '#fff'), roughness: .5 })); m.position.set(0, 2.62, 1.36); cage.add(m);
-  return { bear, note, bearG: bg, cage, cageDoor: door, hen };
+  return { bear, note, two, bearG: bg, cage, cageDoor: door, hen };
 }
 export const hit = (L, x, z, r) => { for (const b of L.boxes) { const l = toLocal(b, x, z); if (abs(l.x) < b.hw + r && abs(l.z) < b.hd + r + (b.shop ? 2.3 : 0)) return true; } return false; };
 export function groundY(L, x, z) { const r = hypot(x, z), k = clamp((r - L.edge - 1.5) / 40, 0, 1); return k * k * (3 - 2 * k) * (6 + 5 * sin(x * .06 + 1) * cos(z * .05) + 3 * sin(x * .13 + z * .1)); }

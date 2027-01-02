@@ -1,8 +1,8 @@
 // "Who ate the cake?": a town where the shopkeepers are the suspects. Three clues, four suspects, and each clue rules one of them out.
 import * as THREE from 'three';
-import { SHOPS, Batch, toWorld, box, sph, cyl, tor, caneGeo, heartStar, G } from './world.js?v=946801b1';
-import { hatMesh, pic } from './tools.js?v=946801b1';
-import { face } from './hero.js?v=946801b1';
+import { SHOPS, Batch, toWorld, box, sph, cyl, tor, caneGeo, heartStar, G } from './world.js?v=570fe4d8';
+import { hatMesh, pic } from './tools.js?v=570fe4d8';
+import { face } from './hero.js?v=570fe4d8';
 const { sin, cos, PI, min, max, hypot, atan2 } = Math, $ = id => document.getElementById(id);
 export const SUS = ['bakery', 'grocery', 'post', 'restaurant'];
 const WHO = { bakery: 'baker', grocery: 'grocer', post: 'mail keeper', restaurant: 'cook' };
@@ -10,23 +10,25 @@ const CREAM = { blue: '#3fa2f2', pink: '#ff74b0', green: '#6fd24e', yellow: '#ff
 const HAT = { cowboy: 'a big cowboy hat', party: 'a pointy party hat', crown: 'a golden crown', wizard: 'a tall wizard hat' };
 
 /* who did it: the other three each share two of the three traits with the one who did it */
-export function plan(R) {
+export function plan(R, level = 3) {
   const two = o => Object.keys(o).sort(() => R() - .5).slice(0, 2), s = two(SOLE), h = two(HAT), c = two(CREAM), k = [...SUS].sort(() => R() - .5), t = (a, b, d) => ({ sole: s[a], hat: h[b], cream: c[d] });
-  return { who: k[0], sus: { [k[0]]: t(0, 0, 0), [k[1]]: t(1, 0, 0), [k[2]]: t(0, 1, 0), [k[3]]: t(0, 0, 1) }, extra: Object.keys(CREAM).filter(q => q !== c[0]) };
+  const tier = (level - 1) / 10 | 0; if (tier > 1) return { tier, who: k[0], mate: k[1], sus: { [k[0]]: t(0, 0, 0), [k[1]]: t(0, 0, 0), [k[2]]: t(1, 0, 0), [k[3]]: t(0, 1, 1) }, not: h[1], extra: Object.keys(CREAM).filter(q => q !== c[0]) };
+  return { tier, not: h[1], who: k[0], sus: { [k[0]]: t(0, 0, 0), [k[1]]: t(1, 0, 0), [k[2]]: t(0, 1, 0), [k[3]]: t(0, 0, 1) }, extra: Object.keys(CREAM).filter(q => q !== c[0]) };
 }
 
 /* ---------- what people say ---------- */
 const SMALL = ['I had one small slice. Look, it is still on my plate.', 'I danced at the party all night. My shoes still leave sugar on the floor.', 'What a party! I have not taken my hat off since.'];
 export function caseLines(q, k, stage, hello) {
   const me = k === q.who, t = q.sus[q.who];
-  if (k === 'sheriff') return [['Howdy! Bad news. Somebody ate the birthday cake in the square!', 'Go and take a good look at it, partner.'], ['Footprints? Follow them! Maybe somebody saw something.'], ['You have all three clues. Good work!', 'So tell me. Who ate the cake?'], [`The ${WHO[q.who]}! All three clues fit. Go and hear the whole story.`], ['A new cake? Save me a slice!'], ['What a splash!']][stage];
+  if (k === 'sheriff') return [['Howdy! Bad news. Somebody ate the birthday cake in the square!', 'Go and take a good look at it, partner.'], ['Footprints? Follow them! Maybe somebody saw something.'], ['You have all three clues. Good work!', q.mate ? 'So tell me. Which two ate the cake?' : 'So tell me. Who ate the cake?'], [q.mate ? `The ${WHO[q.who]} and the ${WHO[q.mate]}! Together! Go and hear the whole story.` : `The ${WHO[q.who]}! All three clues fit. Go and hear the whole story.`], ['A new cake? Save me a slice!'], ['What a splash!']][stage];
   if (stage === 0) return [hello, 'But have you seen the birthday cake in the square? Something terrible happened!'];
-  if (stage < 3) return me ? ['Somebody ate the cake? How terrible!', `It was not me! I never even touched the ${t.cream} cream.`] : ['Somebody ate the cake? How terrible!', SMALL[SUS.indexOf(k) % 3]];
+  if (k === q.mate && stage === 3) return ['Oh no. You found us both!', 'We only wanted one small bite each. And then it was gone.', `Go to the ${WHO[q.who]}. We have a surprise for you!`];
+  if (stage < 3) return me || k === q.mate ? ['Somebody ate the cake? How terrible!', `It was not me! I never even touched the ${t.cream} cream.`] : ['Somebody ate the cake? How terrible!', SMALL[SUS.indexOf(k) % 3]];
   if (stage === 3) return me ? ['Oh no. You found me out!', 'It smelled so good. One bite, then one more, and then it was gone.', 'I am so sorry. I baked a new one all night, and it is much bigger! It is in the square. But something inside it is humming.'] : ['So you know who it was? I would never have guessed!'];
   return me ? ['Go and cut the new cake! I want to know what is humming in there.'] : ['That new cake is bigger than my house!'];
 }
-export const snowLines = (q, stage) => stage < 2 ? ['Brrr! Yes, I saw it. I stand here all night.', `Somebody ran past me with cream on both cheeks, wearing ${HAT[q.sus[q.who].hat]}!`] : [`Remember, it was wearing ${HAT[q.sus[q.who].hat]}!`];
-export const caseGoal = (q, met) => ['Somebody ate the birthday cake in the square! Take a look.', 'Follow the footprints.', met < 4 ? `Visit the 4 shops. Who fits all 3 clues? (${met} of 4)` : 'Go to the sheriff and say who ate the cake.', `Hear the ${WHO[q.who]}’s story.`, 'Go to the new cake in the square and cut it.', 'Jump into the tube!'];
+export const snowLines = (q, stage) => q.tier === 1 ? stage < 2 ? ['Brrr! Yes, I saw somebody. But it was so dark!', `I only know one thing. It was not wearing ${HAT[q.not]}!`] : [`Remember, it was not wearing ${HAT[q.not]}!`] : q.mate ? stage < 2 ? ['Brrr! Yes, I saw it. There were two of them, hand in hand!', `They both had cream on their cheeks, and they were both wearing ${HAT[q.sus[q.who].hat]}!`] : [`Remember, there were two. Both wearing ${HAT[q.sus[q.who].hat]}!`] : stage < 2 ? ['Brrr! Yes, I saw it. I stand here all night.', `Somebody ran past me with cream on both cheeks, wearing ${HAT[q.sus[q.who].hat]}!`] : [`Remember, it was wearing ${HAT[q.sus[q.who].hat]}!`];
+export const caseGoal = (q, met) => ['Somebody ate the birthday cake in the square! Take a look.', 'Follow the footprints.', met < 4 ? `Visit the 4 shops. ${q.mate ? 'Which two fit' : 'Who fits'} all 3 clues? (${met} of 4)` : q.mate ? 'Go to the sheriff and say which two ate the cake.' : 'Go to the sheriff and say who ate the cake.', `Hear the ${WHO[q.who]}’s story.`, 'Go to the new cake in the square and cut it.', 'Jump into the tube!'];
 
 /* ---------- pictures ---------- */
 function shape(g, k, s) { g.beginPath(); if (k === 'star') for (let i = 0; i < 10; i++) { const a = i * PI / 5, r = i % 2 ? s * .46 : s; g.lineTo(sin(a) * r, -cos(a) * r); } else if (k === 'heart') { g.moveTo(0, s * .9); g.bezierCurveTo(-s * 1.5, -s * .1, -s * .8, -s * 1.25, 0, -s * .4); g.bezierCurveTo(s * .8, -s * 1.25, s * 1.5, -s * .1, 0, s * .9); } else if (k === 'moon') { g.arc(0, 0, s * .95, .6, PI * 2 - .6); g.quadraticCurveTo(-s * .25, 0, cos(.6) * s * .95, sin(.6) * s * .95); } else for (let i = 0; i <= 60; i++) { const a = i / 60 * PI * 2, r = s * (.72 + .3 * Math.abs(cos(a * 2.5))); g.lineTo(sin(a) * r, -cos(a) * r); } g.closePath(); }
@@ -74,11 +76,11 @@ export function caseKit(X) {
   const C = { met: {}, out: 0 }; let own = null, big = null, snow = null, scene0 = null, inRoom = null, rise = -1;
   C.is = () => X.L.quest.type === 'cake';
   C.town = () => {
-    inRoom = null; C.met = {}; C.out = C.seen = 0; rise = -1; own = big = snow = scene0 = null; if (!C.is()) return; const { L, W } = X, q = L.quest; own = new THREE.Group(); W.g.add(own);
+    inRoom = null; C.got = null; C.met = {}; C.out = C.seen = 0; rise = -1; own = big = snow = scene0 = null; if (!C.is()) return; const { L, W } = X, q = L.quest; own = new THREE.Group(); W.g.add(own);
     scene0 = scene1(q); scene0.position.set(q.cake.x, 0, q.cake.z); scene0.rotation.y = q.cake.rot; snow = snowman(); snow.position.set(q.snow.x, 0, q.snow.z); snow.rotation.y = q.snow.rot; own.add(scene0, snow);
     big = bigCake(); big.g.position.copy(scene0.position); big.g.rotation.y = q.cake.rot; big.g.visible = false; own.add(big.g); W.door = big.g; W.leaf = big.leaf; W.hole = big.hole; W.doorPos = toWorld(q.cake, 0, 3.4); q.cake.exit = 1;
     const a = toWorld(q.cake, .9, 2.2), b = toWorld(q.snow, 0, 2.1), p = X.route(a, b), pts = []; let [x, z] = [a.x, a.z], left = 0; for (const [px, pz] of p) { let d = hypot(px - x, pz - z); const an = atan2(px - x, pz - z); while (d > 1e-3) { const s = min(d, 1.1 - left); x += sin(an) * s; z += cos(an) * s; d -= s; left += s; if (left > 1.099) { pts.push([x, z, an]); left = 0; } } }
-    for (let i = 1; i < pts.length - 1; i++) { const v = atan2(pts[i + 1][0] - pts[i - 1][0], pts[i + 1][1] - pts[i - 1][1]); pts[i][2] = v; } const t = q.sus[q.who]; own.add(steps(t.sole, CREAM[t.cream], pts)); own.traverse(o => { if (o.isMesh && o.geometry !== pg) o.userData.own = true; });
+    for (let i = 1; i < pts.length - 1; i++) { const v = atan2(pts[i + 1][0] - pts[i - 1][0], pts[i + 1][1] - pts[i - 1][1]); pts[i][2] = v; } const t = q.sus[q.who]; own.add(steps(t.sole, CREAM[t.cream], pts)); if (q.mate) own.add(steps(t.sole, CREAM[t.cream], pts.map(([x, z, a]) => [x + cos(a) * .95, z - sin(a) * .95, a]))); own.traverse(o => { if (o.isMesh && o.geometry !== pg) o.userData.own = true; });
   };
   C.goal = s => caseGoal(X.L.quest, Object.keys(C.met).length)[s];
   /* what the suspect's shop shows: prints on the floor, a plate on the counter, the hat on the head */
@@ -88,15 +90,17 @@ export function caseKit(X) {
     const [px, pz] = { bakery: [c.x - .95, -2.35], restaurant: [c.x - .95, -2.35], post: [c.x + 1.35, -2.4], grocery: [x - .75, z - 1.35] }[k], y = { bakery: 1.17, restaurant: 1.17, post: 1.13, grocery: 1.13 }[k];
     B.at(px, y, pz, .5); B.add('gloss', cyl(.34, .24, .05, 24), '#ffffff', 0, .03, 0); const w = G('slice', () => { const s = new THREE.Shape(); s.moveTo(0, .3); s.lineTo(.19, -.2); s.quadraticCurveTo(0, -.27, -.19, -.2); s.closePath(); const q = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }); q.rotateX(-PI / 2); return q; }); for (const [h, yy, col, s] of [[.13, .06, '#ffe6b8', 1], [.05, .19, CREAM[t.cream], 1.06], [.12, .24, '#ffe6b8', 1], [.08, .36, CREAM[t.cream], 1.1]]) B.add('soft', w, col, 0, yy, 0, 0, 0, 0, s, h, s); B.add('soft', sph(12, 9), CREAM[t.cream], 0, .47, .1, 0, 0, 0, .1, .08, .1); B.add('gloss', sph(9, 7), '#e8203f', 0, .57, .1, 0, 0, 0, .06); for (let i = 0; i < 4; i++) B.add('soft', sph(8, 6), CREAM[t.cream], .28 - i * .2, .06, .22 - (i % 2) * .1, 0, 0, 0, .07, .03, .06); B.pop(); B.build(g); X.rs.add(g);
   };
-  const clues = () => { const t = X.L.quest.sus[X.L.quest.who]; return [foot(t.sole, CREAM[t.cream]), X.stage > 1 ? pic('h_' + t.hat) : null, swirl(t.cream)]; }, cell = (c, n) => { const d = document.createElement('div'); d.className = 'cq'; if (c) d.append(c); else d.textContent = '?'; if (n) { const s = document.createElement('small'); s.textContent = n; d.append(s); } return d; };
+  const noHat = k => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 128; g.drawImage(pic('h_' + k), 0, 0, 128, 128); g.strokeStyle = '#e8203f'; g.lineWidth = 10; g.beginPath(); g.arc(64, 64, 58, 0, 7); g.moveTo(23, 105); g.lineTo(105, 23); g.stroke(); return c; };
+  const clues = () => { const t = X.L.quest.sus[X.L.quest.who]; return [foot(t.sole, CREAM[t.cream]), X.stage > 1 ? X.L.quest.tier === 1 ? noHat(X.L.quest.not) : pic('h_' + t.hat) : null, swirl(t.cream)]; }, cell = (c, n) => { const d = document.createElement('div'); d.className = 'cq'; if (c) d.append(c); else d.textContent = '?'; if (n) { const s = document.createElement('small'); s.textContent = n; d.append(s); } return d; };
   C.book = (ask, note = '') => {
-    X.hold(); $('casev').classList.remove('lie'); const q = X.L.quest; $('ct').textContent = ask ? 'Who ate the cake?' : 'Your notebook'; $('cm').textContent = note || (ask ? 'Choose the one who fits all 3 clues.' : X.stage < 3 ? 'The cake thief:' : ''); const [a, b, c] = clues(); $('cl').replaceChildren(cell(a, 'Shoes'), cell(b, 'Hat'), cell(c, 'Cream'));
-    $('cs').replaceChildren(...SUS.map(k => { const t = C.met[k] && q.sus[k], b = document.createElement('button'), f = document.createElement('canvas'), n = document.createElement('b'); f.width = f.height = 120; face(f, X.clerk(k)); n.textContent = 'The ' + WHO[k]; b.className = 'cr'; b.append(f, n, ...(t ? [cell(foot(t.sole, '#c2508c')), cell(pic('h_' + t.hat)), cell(swirl(t.cream))] : [cell(), cell(), cell()])); b.disabled = !ask || !t; b.onclick = () => accuse(k, b); b.setAttribute('aria-label', t ? `The ${WHO[k]}: ${SOLE[t.sole]} shoes, ${HAT[t.hat]}, ${t.cream} cream` : `The ${WHO[k]}: not visited yet`); return b; }));
+    X.hold(); $('casev').classList.remove('lie'); const q = X.L.quest; $('ct').textContent = ask ? q.mate ? 'Which two ate the cake?' : 'Who ate the cake?' : 'Your notebook'; $('cm').textContent = note || (ask ? q.mate ? 'Choose the two who fit all 3 clues.' : 'Choose the one who fits all 3 clues.' : X.stage < 3 ? q.mate ? 'The cake thieves:' : 'The cake thief:' : ''); const [a, b, c] = clues(); $('cl').replaceChildren(cell(a, 'Shoes'), cell(b, q.tier === 1 && X.stage > 1 ? 'Not this hat' : 'Hat'), cell(c, 'Cream'));
+    $('cs').replaceChildren(...SUS.map(k => { const t = C.met[k] && q.sus[k], b = document.createElement('button'), f = document.createElement('canvas'), n = document.createElement('b'); f.width = f.height = 120; face(f, X.clerk(k)); n.textContent = 'The ' + WHO[k]; b.className = 'cr' + (C.got === k ? ' ok' : ''); b.append(f, n, ...(t ? [cell(foot(t.sole, '#c2508c')), cell(pic('h_' + t.hat)), cell(swirl(t.cream))] : [cell(), cell(), cell()])); b.disabled = !ask || !t || C.got === k; b.onclick = () => accuse(k, b); b.setAttribute('aria-label', t ? `The ${WHO[k]}: ${SOLE[t.sole]} shoes, ${HAT[t.hat]}, ${t.cream} cream` : `The ${WHO[k]}: not visited yet`); return b; }));
     $('casev').hidden = false; $('cx').textContent = ask ? 'Not sure yet' : 'Close';
   };
   function accuse(k, b) {
-    if (k === X.L.quest.who) { X.shut('casev'); X.stage = 3; X.pts(100); X.SFX.find(); X.vox('y', { at: .2, gp: 0 }); X.toast(`<b>Case solved!</b>It was the ${WHO[k]}.`, 3200); return; }
-    X.SFX.odd(); X.vox('o'); b.disabled = true; b.animate?.([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 170, iterations: 2 }); $('cs').querySelectorAll('button').forEach(e => e.disabled = true); $('cm').textContent = `Only 2 of the 3 clues fit the ${WHO[k]}. Look again!`; $('cx').textContent = 'OK';
+    const q = X.L.quest; if (q.mate && (k === q.who || k === q.mate) && !C.got) { C.got = k; X.SFX.find(); X.pts(50); return C.book(true, `Yes, the ${WHO[k]}! But who was the other one?`); }
+    if (k === q.who || k === q.mate) { X.shut('casev'); X.stage = 3; X.pts(100); X.SFX.find(); X.vox('y', { at: .2, gp: 0 }); X.toast(`<b>Case solved!</b>It was the ${WHO[q.who]}${q.mate ? ' and the ' + WHO[q.mate] : ''}.`, 3200); return; }
+    X.SFX.odd(); X.vox('o'); b.disabled = true; b.animate?.([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 170, iterations: 2 }); $('cs').querySelectorAll('button').forEach(e => e.disabled = true); $('cm').textContent = q.mate ? `The clues do not fit the ${WHO[k]}. Look again!` : `Only 2 of the 3 clues fit the ${WHO[k]}. Look again!`; $('cx').textContent = 'OK';
   }
   $('cx').onclick = () => X.shut('casev'); $('caseb').onclick = () => { if (!X.lock && C.is()) C.book(false); };
   /* after the talk in a shop */

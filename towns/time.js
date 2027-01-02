@@ -1,15 +1,15 @@
 // "Yesterday and today": a magic watch turns the whole town one day back. What you plant yesterday has grown today.
 import * as THREE from 'three';
-import { Batch, toWorld, toLocal, box, sph, cyl, tor, caneGeo, heartStar, G } from './world.js?v=946801b1';
+import { Batch, toWorld, toLocal, box, sph, cyl, tor, caneGeo, heartStar, G } from './world.js?v=570fe4d8';
 const { sin, cos, PI, min, max, abs, hypot, atan2 } = Math, $ = id => document.getElementById(id), lerp = (a, b, t) => a + (b - a) * t;
 const LEAF = [[1.25, .95], [.05, 1.85], [-1.15, 2.7]]; // where the three leaves stand beside the house and how high
 
 /* the house whose roof holds the key: it needs free ground on one side for the plant */
-export function planTime(R, { houses, boxes, pads, edge, doorless, free }) {
+export function planTime(R, { level = 4, houses, boxes, pads, edge, doorless, free }) {
   const ok = (x, z, h) => { if (hypot(x, z) > edge - 2 || hypot(x, z) < 15) return false; for (const b of boxes) { if (b === h) continue; const l = toLocal(b, x, z); if (abs(l.x) < b.hw + .95 && abs(l.z) < b.hd + .95 + (b.shop ? 2.3 : 0)) return false; } return !pads.some(p => hypot(p.x - x, p.z - z) < 2.9); };
   let best = null; for (const h of [...houses].filter(h => h.street && h !== doorless).sort(() => R() - .5)) for (const s of [1, -1]) { const st = [...LEAF.map(l => l[0]), 2.4].map(z => toWorld(h, s * (h.hw + 1.15), z)); if (!st.every(p => ok(p.x, p.z, h))) continue; const q = { h, s, d: hypot(h.x, h.z) }; if (!best || q.d < best.d) best = q; }
   if (!best) throw new Error('no roof for the key'); const { h, s } = best, c = toWorld(h, s * (h.hw + 1.15), .05), f = toWorld(h, s * (h.hw + 1.15), 3);
-  return { house: h, side: s, soil: { x: c.x, z: c.z }, front: { x: f.x, z: f.z }, hour: 1 + (R() * 11 | 0), min: [15, 30, 45][R() * 3 | 0] };
+  return { tier: (level - 1) / 10 | 0, house: h, side: s, soil: { x: c.x, z: c.z }, front: { x: f.x, z: f.z }, hour: 1 + (R() * 11 | 0), min: [15, 30, 45][R() * 3 | 0] };
 }
 const names = h => `No ${h.no}, ${h.street.name}`;
 
@@ -17,19 +17,20 @@ export function timeLines(q, k, stage, past, hello) {
   if (stage > 5) return [hello, past ? 'What a lovely day! The clock plays so nicely.' : 'Listen! The clock is singing again. Thank you!'];
   if (k === 'sheriff') {
     if (past) return stage > 4 ? ['What time it is? Look for yourself, partner. The clock in the square never stops!'] : ['Howdy! Today is Seed Day!', 'The grocer has a free candy seed for everyone.'];
-    return stage === 0 ? ['Howdy! The clock in the square stopped last night.', 'Go and take a look at it, partner.'] : stage === 1 ? ['A watch that goes back to yesterday? Turn it, partner!'] : stage < 5 ? ['The key of the clock? A bird flew off with it and dropped it on a roof.', 'Nobody in town has a ladder that long.'] : ['You found the key! But what time was it when the clock stopped? I was asleep.'];
+    return stage === 0 ? ['Howdy! The clock in the square stopped last night.', 'Go and take a look at it, partner.'] : stage === 1 ? ['A watch that goes back to yesterday? Turn it, partner!'] : stage < 5 ? ['The key of the clock? A bird flew off with it and dropped it on a roof.', 'Nobody in town has a ladder that long.'] : q.tier > 1 ? ['You found the key! But be careful, partner.', 'That clock was always one hour slow. Set it one hour later than it says!'] : ['You found the key! But what time was it when the clock stopped? I was asleep.'];
   }
   if (k === 'grocery') {
     if (past) return stage < 3 ? ['Happy Seed Day! Here is a candy seed for you.', 'Plant it in soft earth today. Tomorrow it will be as high as a roof!'] : stage === 3 ? ['Plant your seed in soft earth, next to something high.'] : ['Happy Seed Day! Did you plant your seed?'];
     return stage < 3 ? [hello, 'Candy seeds? I gave them all away yesterday, on Seed Day.', 'They grow as high as a roof in one single day!'] : [hello, 'A candy seed needs a whole day to grow. You should have planted it yesterday!'];
   }
+  if (k === 'restaurant' && q.tier && past && stage === 4) return ['You planted your seed? Good! But a dry seed does not grow.', 'Here, take my watering can. Give it a lot of water!']; if (k === 'restaurant' && q.tier && !past && stage === 4) return [hello, 'I give water to all my plants. Yesterday I even lent my watering can to somebody.'];
   const now = { bakery: 'My donuts burned! Nobody knows what time it is.', post: 'The letters are late. Nobody knows what time it is.', restaurant: 'Is it lunch time? Is it dinner time? Nobody knows!' }, then = { bakery: 'Happy Seed Day! I planted mine behind the oven.', post: 'Happy Seed Day! The birds are stealing everything that shines today.', restaurant: 'What a lovely day! The clock plays so nicely.' };
   return [hello, (past ? then : now)[k]];
 }
 export const timeGoal = (q, past) => [
   'The town clock has stopped. Take a look at it in the square.', 'Tap the magic watch. It turns the town back to yesterday!',
   `A bird dropped the clock’s key on the roof of ${names(q.house)}. How could you get up there?`, past ? 'You have a candy seed! Plant it in the soft earth next to that house.' : 'You have a candy seed, but it needs a whole day to grow. Where, or when, will you plant it?',
-  past ? 'The seed is in the ground. What will it look like today?' : 'Climb up and take the key!', past ? 'Look at the clock. What time is it?' : 'Wind up the clock in the square and set the right time.', 'Open the clock!', 'Jump into the tube!'];
+  q.dry ? past ? q.can ? 'You have the watering can! Water the seed.' : 'The seed is in the ground, but it is so dry. Who has water?' : 'The plant is tiny and dry. It needed water yesterday!' : past ? 'The seed is in the ground. What will it look like today?' : 'Climb up and take the key!', past ? 'Look at the clock. What time is it?' : q.tier > 1 ? 'Set the clock in the square. But is its time right? Ask the sheriff.' : 'Wind up the clock in the square and set the right time.', 'Open the clock!', 'Jump into the tube!'];
 
 /* ---------- models ---------- */
 function dial(h, m, W = 512) { const c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'), r = W / 2; g.translate(r, r); g.fillStyle = '#e02b84'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.fillStyle = '#ffd24a'; g.beginPath(); g.arc(0, 0, r * .94, 0, 7); g.fill(); g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(0, 0, r * .86, 0, 7); g.fill(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${W * .125}px B, sans-serif`; g.fillStyle = '#5a2b9c'; for (let i = 1; i < 13; i++) { const a = i * PI / 6; g.fillText(i, sin(a) * r * .69, -cos(a) * r * .69 + W * .008); } for (let i = 0; i < 60; i++) { const a = i * PI / 30; g.beginPath(); g.arc(sin(a) * r * .82, -cos(a) * r * .82, i % 5 ? W * .004 : W * .01, 0, 7); g.fill(); }
@@ -75,8 +76,8 @@ export function timeKit(X) {
   D.goal = s => { D.hud(); return timeGoal(Q(), D.past)[s]; };
   D.stop = () => { $('past').style.opacity = 0; $('watchb').hidden = true; X.tint(0); };
   const boxes = on => { const L = X.L, t = Q(), h = t.house; for (let i = L.boxes.length - 1; i >= 0; i--) if (L.boxes[i].leaf) L.boxes.splice(i, 1); if (on) LEAF.forEach(([z, y]) => { const p = toWorld(h, t.side * (h.hw + 1.15), z); L.boxes.push({ x: p.x, z: p.z, rot: h.rot, hw: .6, hd: .58, h: y, leaf: 1 }); }); };
-  const look = () => { const s = X.stage, grown = s >= 4 && planted; earth.visible = !planted; sp.visible = planted && D.past; gr.visible = grown && !D.past; k0.visible = !D.past && s < 5; fest.visible = D.past; boxes(gr.visible); if (D.past) faceOf(Q().hour, Q().min); else s > 5 ? faceOf(Q().hour, Q().min) : faceOf(12, 0); };
-  let planted = false; const reset = D.town; D.town = () => { planted = false; reset(); };
+  const look = () => { const s = X.stage, grown = s >= 4 && planted && !Q().dry; earth.visible = !planted; sp.visible = planted && (D.past || !!Q().dry); gr.visible = grown && !D.past; k0.visible = !D.past && s < 5; fest.visible = D.past; boxes(gr.visible); if (D.past) faceOf(Q().hour, Q().min); else s > 5 ? faceOf(right(), Q().min) : faceOf(12, 0); };
+  const right = () => Q().tier > 1 ? Q().hour % 12 + 1 : Q().hour; let planted = false; const reset = D.town; D.town = () => { planted = false; reset(); if (D.is()) Q().dry = Q().can = 0; };
   /* the watch: one second in which the light of the whole town changes */
   D.turn = async () => {
     if (!D.is() || X.lock || X.room || X.mode !== 'town' || X.P.air || turning) return; X.hold(); turning = 1; const w = $('spin'); w.hidden = false; w.dataset.d = D.past ? '1' : '-1'; for (let i = 0; i < 9; i++) X.note(D.past ? 500 + i * 60 : 980 - i * 60, i * .085, .07, .14, 'square'); X.SFX.magic(); const to = D.past ? 0 : 1, t0 = X.T; let sw = 0;
@@ -85,21 +86,23 @@ export function timeKit(X) {
     X.free(); if (X.stage === 1) X.stage = 2; else X.refresh(); X.toast(D.past ? '<b>Yesterday</b>It is Seed Day!' : '<b>Today</b>', 1700);
   };
   $('watchb').onclick = () => D.turn();
-  D.told = k => { if (k === 'grocery' && D.past && X.stage === 2) { X.stage = 3; X.pts(50); X.SFX.find(); X.vox('y', { at: .2, gp: 0 }); X.toast('<b>A candy seed!</b>It grows as high as a roof in one day.', 3000); } };
+  D.told = k => { const q4 = Q(); if (k === 'restaurant' && D.past && X.stage === 4 && q4.dry && !q4.can) { q4.can = 1; X.refresh(); X.pts(25); X.SFX.find(); X.vox('y', { at: .2, gp: 0 }); X.toast('<b>The watering can!</b>Water the seed.', 2600); } if (k === 'grocery' && D.past && X.stage === 2) { X.stage = 3; X.pts(50); X.SFX.find(); X.vox('y', { at: .2, gp: 0 }); X.toast('<b>A candy seed!</b>It grows as high as a roof in one day.', 3000); } };
   const ahead = s => s < 5;
   D.near = d => {
     const t = Q(), s = X.stage, c = q().clock, dp = X.W.doorPos;
+    if (planted && t.dry && s === 4 && d(t.soil.x, t.soil.z) < 2.2) return D.past ? t.can ? { t: 'Water the seed', f: water } : { t: 'Look closer', f: () => X.paper(['The seed is in the ground.', 'But the earth is dry as sugar!', 'It needs a lot of water.']) } : { t: 'Look closer', f: () => X.paper(['A tiny, dry plant.', 'It did not grow at all!', 'If only somebody had watered it yesterday.']) };
     if (d(t.soil.x, t.soil.z) < 2 && !planted) return s === 3 ? { t: 'Plant the seed', f: D.past ? sow : () => X.paper(['It is too late today.', 'The seed needs a whole day to grow.', 'If only you could plant it yesterday!']) } : { t: 'Look closer', f: () => X.paper(['Soft, dark earth.', D.past ? 'A seed would grow well here!' : 'If only somebody had planted something here yesterday!']) };
     if (d(dp.x, dp.z) < 2.1) { if (s > 5) return D.past ? null : X.opened ? { t: 'Jump in', f: X.jumpIn } : { t: 'Open the clock', f: X.openDoor }; if (D.past) return { t: 'Look at the clock', f: () => clockUI(false) }; return s === 5 ? { t: 'Wind up the clock', f: () => clockUI(true) } : { t: 'Look at the clock', f: first }; } return null;
   };
   async function first() { X.SFX.odd(); if (X.stage === 0) { await X.paper(['The clock has stopped. Its key is gone!', 'Something is ticking behind the little door…', 'A magic watch! It can turn the town back to yesterday.']); X.stage = 1; X.pts(50); X.SFX.find(); X.toast('<b>The magic watch!</b>Tap it.', 2600); } else X.paper(['The clock has stopped.', `Its key lies on the roof of ${names(Q().house)}.`]); }
-  function sow() { planted = true; X.stage = 4; look(); X.pts(50); X.SFX.find(); X.vox('y', { at: .2, gp: 0 }); const t = Q().soil; X.burst(t.x, .4, t.z, 34, 3, '#6fdc5a', .1, 4); X.toast('<b>Planted!</b>Now turn the watch.', 2600); seen = 0; D.hud(); $('watchb').classList.add('hey'); }
+  function water() { const t = Q(); t.dry = 0; X.P.dir = atan2(t.soil.x - X.P.x, t.soil.z - X.P.z); for (let i = 0; i < 6; i++) setTimeout(() => { X.burst(t.soil.x, .7, t.soil.z, 9, 1.6, '#6fd0ff', .09, 2.4); X.note(900 - i * 60, 0, .1, .1, 'sine', 500); }, i * 110); X.pts(50); X.SFX.find(); X.vox('y', { at: .3, gp: 0 }); look(); X.refresh(); X.toast('<b>Good and wet!</b>Now turn the watch.', 2600); seen = 0; D.hud(); $('watchb').classList.add('hey'); }
+  function sow() { planted = true; Q().dry = Q().tier ? 1 : 0; X.stage = 4; look(); X.pts(50); X.SFX.find(); X.vox('y', { at: .2, gp: 0 }); const t = Q().soil; X.burst(t.x, .4, t.z, 34, 3, '#6fdc5a', .1, 4); X.toast(Q().dry ? '<b>Planted!</b>But the earth is very dry.' : '<b>Planted!</b>Now turn the watch.', 2600); seen = 0; D.hud(); $('watchb').classList.add('hey'); }
   function clockUI(set) { X.hold(); const t = Q(); $('tt').textContent = set ? 'What time was it when the clock stopped?' : 'The clock yesterday'; $('tset').hidden = !set; $('tm').textContent = set ? 'Turn the hands.' : 'Tick, tock. Remember this time!'; $('tok').textContent = set ? 'Wind up' : 'OK'; const draw = () => $('tface').replaceChildren(set ? dial(setH, setM) : dial(t.hour, t.min)); draw();
     for (const [id, f] of [['hm', () => setH = (setH + 10) % 12 + 1], ['hp', () => setH = setH % 12 + 1], ['mm', () => setM = (setM + 45) % 60], ['mp', () => setM = (setM + 15) % 60]]) $(id).onclick = () => { f(); X.note(900, 0, .04, .12, 'square'); $('tm').textContent = 'Turn the hands.'; draw(); };
-    $('tno').hidden = !set; $('tno').onclick = () => X.shut('timev'); $('timev').hidden = false; $('tok').onclick = () => { if (!set) return X.shut('timev'); if (setH !== t.hour || setM !== t.min) { X.SFX.odd(); X.vox('o'); $('tface').animate?.([{ transform: 'rotate(-5deg)' }, { transform: 'rotate(5deg)' }, { transform: 'none' }], { duration: 160, iterations: 3 }); $('tm').textContent = 'It does not tick. What time was it yesterday?'; return; }
+    $('tno').hidden = !set; $('tno').onclick = () => X.shut('timev'); $('timev').hidden = false; $('tok').onclick = () => { if (!set) return X.shut('timev'); if (setH !== right() || setM !== t.min) { X.SFX.odd(); X.vox('o'); $('tface').animate?.([{ transform: 'rotate(-5deg)' }, { transform: 'rotate(5deg)' }, { transform: 'none' }], { duration: 160, iterations: 3 }); $('tm').textContent = t.tier > 1 && setH === t.hour ? 'It does not tick. Was that clock always right?' : 'It does not tick. What time was it yesterday?'; return; }
       X.shut('timev'); X.stage = 6; look(); X.W.door.visible = true; X.pts(100); X.SFX.find(); X.vox('y', { at: .2, gp: 0 }); [784, 988, 1175, 1568, 1175, 1568].forEach((f, i) => X.note(f, .3 + i * .22, .6, .16, 'sine')); X.toast('<b>Ding dong!</b>The clock is ticking again.', 3000); };
   }
-  D.aim = () => { const s = X.stage, t = Q(), c = X.W.doorPos, h = X.L.shops.find(h => h.kind === 'grocery'), g = { ...toWorld(h, 0, h.hd + 2.8), kind: 'grocery' }; return s < 2 || s > 4 ? c : s === 2 ? D.past ? g : t.front : t.front; };
+  D.aim = () => { const s = X.stage, t = Q(); if (s === 4 && t.dry && D.past && !t.can) { const r = X.L.shops.find(h => h.kind === 'restaurant'); return { ...toWorld(r, 0, r.hd + 2.8), kind: 'restaurant' }; } const c = X.W.doorPos, h = X.L.shops.find(h => h.kind === 'grocery'), g = { ...toWorld(h, 0, h.hd + 2.8), kind: 'grocery' }; return s < 2 || s > 4 ? c : s === 2 ? D.past ? g : t.front : t.front; };
   D.step = (dt, T) => {
     if (!own) return; const P = X.P, t = Q(), h = t.house; if (!hint && !X.lock && X.stage === 0 && !P.air && hypot(P.x, P.z) > 8) { hint = 1; const c = q().clock; X.turnTo(atan2(c.x - P.x, c.z - P.z)); }
     if (k0.visible) { k0.rotation.y = T * 1.6; k0.position.y = h.ridge + .8 + sin(T * 2.4) * .12; if ((glow -= dt) < 0) { glow = .16; X.burst(k0.position.x, k0.position.y + .2, k0.position.z, 1, 1.4, '#ffe27a', .09, 2.4); } if (!X.lock && hypot(P.x - k0.position.x, P.z - k0.position.z) < 1.4 && abs(P.y - h.ridge) < 1.5) { k0.visible = false; X.stage = 5; X.pts(50); X.SFX.find(); X.vox('y', { at: .2, gp: 0 }); X.burst(P.x, P.y + 1, P.z, 40, 4, null, .11, 5); X.toast('<b>The key of the clock!</b>Bring it to the square.', 3000); } }

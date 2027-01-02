@@ -151,7 +151,7 @@ function minimap(){if(!P||!tower)return;const W=mm.width,c=W/2,R=c-6,k=W/240,F=m
  const near=d<12,p=clamp(1-(d-2)/(F.L-2),0,1),bx=14*k,bw=W-28*k,by=W+4*k,bh=13*k;
  const bar=(w,f)=>{mx.fillStyle=f;mx.beginPath();mx.roundRect(bx,by,w,bh,bh/2);mx.fill()};
  bar(bw,'#3a1407c0');if(p>.02)bar(max(bh,bw*p),near?'#5fe08a':'#ff5fa8');mx.strokeStyle='#fff';mx.lineWidth=2*k;mx.beginPath();mx.roundRect(bx,by,bw,bh,bh/2);mx.stroke();
- text((near?`Almost there! ${round(d)} m`:`Tower ${round(d)} m`)+(mapFull?' · tap to close':''),c,by+bh+22*k,(mapFull?14:19)*k,near?'#9dffb0':'#fff');
+ text((d<3?'You are at the tower':near?`Almost there! ${round(d)} m`:`Tower ${round(d)} m`)+(mapFull?' · tap to close':''),c,by+bh+22*k,(mapFull?14:19)*k,near?'#9dffb0':'#fff');
  }
 
 
@@ -225,7 +225,9 @@ function reset(){setFalls(null);hills.position.y=0;$('hud').classList.remove('ri
 function foothold(i,x,z){const c=ground(i,x,z);let hi=c,sum=c,n=1;for(let a=0;a<6;a++){const h=ground(i,x+cos(a*1.047)*.11,z+sin(a*1.047)*.11);if(h>-1){sum+=h;n++;hi=max(hi,h)}}return(hi+sum/n)/2}
 function die(){if(P.dead)return;UI.task('splash');P.dead=1.5;P.air=false;P.on=P.to=null;splash(P.x,P.z);shake=.5;falls++;SFX.splash();SFX.vox('o',{gp:0});say(P.eggs?`Splash! ${P.eggs} egg${P.eggs>1?'s':''} lost`:'Splash!');P.eggs=0;hud()}
 function respawn(){P.x=spawn.x;P.z=spawn.z;stream();const s=isleAt(spawn.x,spawn.z)||makeIsle('safe'+round(spawn.z),spawn.x,spawn.z,1.45,'waffle',{stable:true});
- s.stable=true;s.stand=0;s.off=0;P=fresh(s.x,s.z,s);[P.x,P.z]=s.tower&&tower&&tower!=s?rimAt(s,tower.x,tower.z):landAt(s);P.y=ground(s,P.x,P.z);trail.length=0;camYaw=yawT=tower&&tower!=s?atan2(s.x-tower.x,s.z-tower.z):0;camP.set(P.x,0,P.z);burst(14,P.x,P.y+.2,P.z,.3,['#fff','#ffd6ee'],{s:.06});hud()}
+ s.stable=true;s.stand=0;s.off=0;P=fresh(s.x,s.z,s);let to=tower;if(s.tower){ // kulede doğunca en yakın yumurtaya dönük başla
+  let b=99;to={x:s.x,z:s.z-9};for(const i of isles.values())if(i.egg){const d=hypot(i.x-s.x,i.z-s.z);if(d<b){b=d;to=i}}[P.x,P.z]=rimAt(s,to.x,to.z)}else [P.x,P.z]=landAt(s);
+ P.y=ground(s,P.x,P.z);trail.length=0;camYaw=yawT=to?atan2(s.x-to.x,s.z-to.z):0;camP.set(P.x,0,P.z);burst(14,P.x,P.y+.2,P.z,.3,['#fff','#ffd6ee'],{s:.06});hud()}
 function isleAt(x,z,slack=1.06){let best=null,bd=1e9;for(const i of isles.values()){const d=hypot(x-i.x,z-i.z);if(d<i.r*slack&&d<bd){bd=d;best=i}}return best}
 // hedef: yalnız baktığın yöndeki ada; seçilen hedef, belirgin şekilde başkasına dönene kadar değişmez
 let lockT=null;
@@ -278,14 +280,14 @@ function update(dt){if(paused||mapFull&&mode=='play')return;T+=dt;tickWorld(T);t
  if((ventT-=dt)<0){ventT=rnd(2.5,5);const near=vents.map(v=>[v,abs(angle(atan2(-v[0],-v[2])-camYaw))]).filter(q=>q[1]<.5);if(near.length){const v=near[floor(Math.random()*near.length)][0];for(let k=0;k<16;k++)emit(camP.x+v[0],v[1],camP.z+v[2],rnd(-1.6,1.6),rnd(4,8),rnd(-1.6,1.6),rnd(1.2,2),rnd(.18,.4),splashCol,7);SFX.erupt(.35)}}
  if(!P.dead&&P.on&&!P.on.tower&&P.on.stand>LINGER&&sayT<=0)say('Jump! It is sinking!',.5);
  if(sayT>0&&(sayT-=dt)<=0)$('say').textContent=''}
-// geride kalan kule de sayar: yumurtayı hangi kuleye getirirsen getir kasaya girer
+// her dünyada tek kule var: 5 yumurta dolana kadar yerinde durur, parça parça da getirilebilir
 function deliver(i){if(vault[0].parent!=i.model)i.model.add(...vault);spawn={x:i.x,z:i.z};const n=P.eggs;if(!n){if(sayT<=0)say('Bring golden eggs here!',1.5);return}
  bank+=n;P.eggs=0;UI.earn(10*n);UI.task('bank',n);SFX.win();SFX.party();for(const[a,b]of SOCK.slice(0,min(5,bank))){const x=i.x+a*i.cy+b*i.sy,z=i.z-a*i.sy+b*i.cy;burst(7,x,.9,z,.1,['#ffe14a','#ff8cc8','#7be0ff'],{s:.06,up:4})}
  hud();
  if(bank>=GOAL){UI.earn(50);UI.task('world');for(let k=0;k<50;k++)emit(i.x+rnd(-2,2),rnd(3,6),i.z+rnd(-2,2),rnd(-1,1),rnd(0,2),rnd(-1,1),rnd(1.5,2.6),rnd(.05,.1),['#ffe14a','#ff5fa8','#7be0ff','#8ff0a0','#fff'][k%5],3)
   if(wn<WORLDS.length-1)startFalls(i)
   else{mode='end';UI.show('end');$('etx').textContent=`${falls} splash${falls==1?'':'es'} · ${clock(T-t0)}`}}
- else{say(`${bank}/${GOAL} banked, +${10*n} coins. Next tower!`,2);if(i==tower)newTower()}}
+ else{say(`${bank}/${GOAL} banked, +${10*n} coins. ${GOAL-bank} more to go!`,2.2)}}
 const clock=s=>`${floor(s/60)}:${String(floor(s%60)).padStart(2,'0')}`;
 function tickIsles(dt){let fn=0;const tt=T-t0;
  for(const i of isles.values()){let[off,warn]=cycle(i,tt);const held=P&&i==P.on&&!i.tower&&mode=='play';i.stand=held?i.stand+dt:max(0,i.stand-dt*1.6);

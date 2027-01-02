@@ -12,4 +12,4 @@ Site dosyası `strike/game.js` buradan derlenir (three.js içinde, tek dosya).
 - Fizik kuralı: top yalnızca değdiği şeyden etkilenir. Kol topa gerçekten değince vurur (`armHit`), tüpe yalnız ağızdan girilir (`funnel`).
 - `fz.js`: temas testi; robot bütün levelleri oynar, topun kolun veya huninin içine girip girmediğini ölçer. Yollar o günkü çalışma alanına göredir.
 - `gensfx.py` ve `ses/`: müzik ve efektleri üreten betikler. `mk.py`: dokular. `cek.js`, `cek2.js`, `og.js`: tanıtım görselleri.
-- Coin kapalı: `sunucu/strike.sql` çalışınca `strike/index.html` içinde `sfx.js`'ten önce `<script>window.STRIKE_WALLET=1</script>` yazılır. Yolda coin yoktur; level bitince yeni yıldız başına 20, tekrarda 5.
+- Coin ortak cüzdanda: `strike/index.html` içinde `sfx.js`'ten önceki `window.STRIKE_WALLET=1` satırını silme. Yolda coin yoktur; level bitince yeni yıldız başına 20, tekrarda 5.

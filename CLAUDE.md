@@ -29,7 +29,7 @@ kullanıcı onayı olmadan çalıştırma. Depo herkese açık: şifre, anahtar 
 
 **Climb:** kaynağı `tools/climb-src/`, arayüz ve mağaza `climb/ui.js`. `squizy.games` tablosunda ve coin'i ortak cüzdana bağlı (2 Ocak 2027): `climb/index.html` içinde `ui.js`'ten önceki `<script>window.CLIMB_WALLET=1</script>` satırını silme. "Devam et" 50 coin'i cüzdandan değil o tırmanışta toplanandan keser, bu yüzden fiyat listesinde 50 yok; cüzdandan kesilen yeni bir fiyat çıkarsa listeye eklenmeli.
 
-**Sweet Strike:** kaynağı `tools/strike-src/` (derleme README'de); `strike/game.js` elle değiştirilmez. Coin'i kapalı: `sunucu/strike.sql` onaylanıp çalışınca `window.STRIKE_WALLET=1` yazılır.
+**Sweet Strike:** kaynağı `tools/strike-src/` (derleme README'de); `strike/game.js` elle değiştirilmez. Coin'i ortak cüzdanda (`strike/index.html` içindeki `window.STRIKE_WALLET=1`, silme). Yolda coin yoktur; bitişte yeni yıldız başına 20, tekrarda 5.
 
 **Ana ekran:** bütün oyunların giriş ekranı Run'la aynıdır (Irving'in isteği, 2 Ocak 2027). Tek kaynak `world/home.css`; `world.py` onu her oyunun `index.html`'ine gömer, `<style id="sqhcss">` içini elle değiştirme.
 Düzen: `<section id="home" class="sqw"><div class="sqh">` içinde `.sqh-l` (?), `.sqh-r` (ses), `.sqh-in` > `.sqh-logo` (maskot, logo, `<small>` "Ad. Kısa soru?"), `.sqh-pn` (4 figure), `.sqh-trio`, `.sqh-go` (Play; ilerleme varsa Continue ve küçük satır), `.sqh-row` (en çok 4 kısa düğme).

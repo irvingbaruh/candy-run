@@ -29,6 +29,10 @@ kullanıcı onayı olmadan çalıştırma. Depo herkese açık: şifre, anahtar 
 
 **Climb:** kaynağı `tools/climb-src/`. Coin'i henüz ortak değil; `squizy.games` tablosuna `climb` eklenince `climb/index.html` içinde `ui.js`'ten önce `<script>window.CLIMB_WALLET=1</script>` yaz.
 
+**Ana ekran:** bütün oyunların giriş ekranı Run'la aynıdır (Irving'in isteği, 2 Ocak 2027). Tek kaynak `world/home.css`; `world.py` onu her oyunun `index.html`'ine gömer, `<style id="sqhcss">` içini elle değiştirme.
+Düzen: `<section id="home" class="sqw"><div class="sqh">` içinde `.sqh-l` (?), `.sqh-r` (ses), `.sqh-in` > `.sqh-logo` (maskot, logo, `<small>` "Ad. Kısa soru?"), `.sqh-pn` (4 figure), `.sqh-trio`, `.sqh-go` (Play; ilerleme varsa Continue ve küçük satır), `.sqh-row` (en çok 4 kısa düğme).
+World, Sign in ve ana ekrana ekle düğmelerini `sq.js` bu sıralara kendisi koyar. Yeni oyunda da aynı bölümü kur (örnek: `lava/index.html`). Ana ekranda `vh` kullanma: iPhone'da alt çubuğun arkasını da sayar ve düğmeler taşar.
+
 **Platform görünümü:** kökteki `index.html` kartları elle yazılmaz, `world/lobby.js` oyun listesinden üretir; oyunun ilerlemesi için `PROG` içine bir satır ekle.
 3D parçalar (`world/k/*.webp`) `tools/kit/` ile çizilir. Oyun kayıtları (`saves`) girişli oyuncuda hesaba da yazılır (`sq_save`);
 `place`, `best`, `stars`, `level`, `own`, `hats` alanları asla geriye gitmez, sıfırlaman gerekirse başka bir ad kullan.

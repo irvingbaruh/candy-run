@@ -1,7 +1,7 @@
 // Start screens: title, character creator (same colours and looks as Squizy Sweet Run) and the world map of 30 towns.
-import { IDS, PARTS, OC, PAL, SPX, face } from './hero.js?v=570fe4d8';
-import { THEMES, themeOf } from './themes.js?v=570fe4d8';
-import { isOwner } from './owner.js?v=570fe4d8';
+import { IDS, PARTS, OC, PAL, SPX, face } from './hero.js?v=1229990c';
+import { THEMES, themeOf } from './themes.js?v=1229990c';
+import { isOwner } from './owner.js?v=1229990c';
 const boss = isOwner();
 const $ = id => document.getElementById(id), { sin, cos, PI, min, max, hypot, floor } = Math, clamp = (v, a, b) => min(b, max(a, v));
 export const N = 30, townName = l => themeOf(l).town + (l > THEMES.length ? ' ' + (1 + ((l - 1) / THEMES.length | 0)) : '');

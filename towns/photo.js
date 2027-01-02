@@ -1,7 +1,7 @@
 // "The place in the photo": somebody took three pictures long ago. Find the same places, stand where the camera stood, and look the same way.
 import * as THREE from 'three';
-import { toWorld, Batch, box, sph, cyl, tor, heartStar, eggMesh, G } from './world.js?v=570fe4d8';
-import { gate, own as mine, pill, mix, WHO, FOUR } from './parts.js?v=570fe4d8';
+import { toWorld, Batch, box, sph, cyl, tor, heartStar, eggMesh, G } from './world.js?v=1229990c';
+import { gate, own as mine, pill, mix, WHO, FOUR } from './parts.js?v=1229990c';
 const { sin, cos, PI, min, max, abs, hypot, atan2 } = Math, $ = id => document.getElementById(id), wrap = a => { a = (a + PI) % (2 * PI); return (a < 0 ? a + 2 * PI : a) - PI; };
 
 export function planPhoto(R, level, { houses, doorless, boxes, sdf, free }) {

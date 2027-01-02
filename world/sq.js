@@ -70,16 +70,16 @@ const css=`
 #sqv u s{width:16px;height:16px;border-radius:50%;background:#fff;animation:sqd .6s ease-in-out infinite alternate}
 #sqv u s:nth-child(2){animation-delay:.2s}#sqv u s:nth-child(3){animation-delay:.4s}
 @keyframes sqd{to{transform:translateY(-12px);opacity:.5}}
-#sqhome{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));z-index:9999;display:none;align-items:center;gap:6px;height:44px;padding:0 16px 0 12px;border:3px solid #ffd84a;border-radius:30px;
+#sqhome:not(.in){position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));z-index:9999;display:none;align-items:center;gap:6px;height:44px;padding:0 16px 0 12px;border:3px solid #ffd84a;border-radius:30px;
  background:linear-gradient(#9a4ce8,#6a25bb);box-shadow:0 4px 10px rgba(60,10,90,.35);font:800 15px SQB,system-ui,sans-serif;color:#fff;cursor:pointer;animation:sqin .5s cubic-bezier(.3,1.6,.5,1)}
 #sqhome:active{transform:scale(.92)}
 @keyframes sqin{from{transform:translateX(-140%)}}
-#sqadd{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:9999;display:none;width:42px;height:42px;align-items:center;justify-content:center;border:2px solid #fff;border-radius:50%;background:rgba(90,31,87,.85);color:#fff;cursor:pointer}
+#sqadd:not(.in){position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:9999;display:none;width:42px;height:42px;align-items:center;justify-content:center;border:2px solid #fff;border-radius:50%;background:rgba(90,31,87,.85);color:#fff;cursor:pointer}
 #sqtip{position:fixed;inset:0;z-index:99998;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(40,5,70,.55);font:800 16px/1.35 SQB,system-ui,sans-serif;color:#5a2f86;text-align:center}
 #sqtip>div{max-width:340px;background:#fff6ee;border:4px solid #ffd84a;border-radius:26px;padding:18px 20px;animation:sqpop .4s cubic-bezier(.3,1.6,.5,1)}
 #sqtip img{width:72px;height:72px;border-radius:18px;display:block;margin:0 auto 10px}#sqtip p{margin:10px 0 14px;font-size:14px}#sqtip em{font-style:normal;color:#d41f79}
 #sqtip button{border:0;border-radius:20px;padding:9px 34px;background:#ff4f93;color:#fff;font:800 16px SQB,system-ui,sans-serif;cursor:pointer}
-#sqme{position:fixed;left:calc(max(10px,env(safe-area-inset-left)) + var(--l,0px));top:max(10px,env(safe-area-inset-top));z-index:9999;display:none;max-width:104px;height:44px;padding:0 13px;border:3px solid #ffd84a;border-radius:30px;background:#fff;box-shadow:0 4px 10px rgba(60,10,90,.3);font:800 14px SQB,system-ui,sans-serif;color:#5a2f86;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sqme:not(.in){position:fixed;left:calc(max(10px,env(safe-area-inset-left)) + var(--l,0px));top:max(10px,env(safe-area-inset-top));z-index:9999;display:none;max-width:104px;height:44px;padding:0 13px;border:3px solid #ffd84a;border-radius:30px;background:#fff;box-shadow:0 4px 10px rgba(60,10,90,.3);font:800 14px SQB,system-ui,sans-serif;color:#5a2f86;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sqacc{position:fixed;inset:0;z-index:99998;display:flex;overflow:auto;padding:16px;background:rgba(40,5,70,.6);font:800 15px/1.35 SQB,system-ui,sans-serif;color:#5a2f86;text-align:center;touch-action:pan-y}
 #sqacc>div{position:relative;margin:auto;width:100%;max-width:330px;background:#fffafd;border:0 solid transparent;border-radius:38px;padding:24px 24px 22px;border-image:url(/world/k/kart_p.webp) 92 fill/36px/0 stretch;box-shadow:0 14px 26px rgba(40,5,70,.45);animation:sqpop .4s cubic-bezier(.3,1.6,.5,1)}
 #sqacc h2{font-size:22px;color:#d41f79;margin:0 26px 6px}#sqacc p{margin:0 0 10px;font-size:13px}#sqacc .g{display:flex;justify-content:center;min-height:44px;margin-bottom:8px}
@@ -140,6 +140,10 @@ addEventListener('DOMContentLoaded',()=>{
     b.onclick=()=>go('world',40,34);document.body.appendChild(b);
     const a2=document.createElement('button');a2.id='sqadd';a2.type='button';a2.setAttribute('aria-label','Add to home screen');a2.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>';a2.onclick=install;document.body.appendChild(a2);
     const u=document.createElement('button');u.id='sqme';u.type='button';u.textContent=accName()||'Sign in';u.onclick=account;document.body.appendChild(u);
+    // ortak ana ekranı (world/home.css) kullanan oyunda düğmeler ekranın kendi sıralarına girer, hiçbir şeyin üstüne binmez
+    const hs=document.querySelector('.sqh');
+    if(hs){for(const e of[b,a2,u])e.classList.add('in');b.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M16 4.500 8 12l8 7.500" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg>World';
+      a2.innerHTML=a2.innerHTML.replace('"#fff"','"currentColor"');hs.querySelector('.sqh-l').prepend(b);hs.querySelector('.sqh-r').prepend(a2);hs.querySelector('.sqh-row').append(u)}
     const anchor=GAMES[me].anchor;
     setInterval(()=>{const a=document.getElementById(anchor);const r=a&&a.getBoundingClientRect();
       const vis=!!r&&r.width>0&&(a.checkVisibility?a.checkVisibility({visibilityProperty:true,opacityProperty:true}):true);

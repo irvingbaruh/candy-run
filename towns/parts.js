@@ -1,6 +1,6 @@
 // Pieces that several mysteries share: the round gate in the square, places in named streets, creatures that run away, small signs.
 import * as THREE from 'three';
-import { toWorld, streetAt, Batch, cyl, tor } from './world.js?v=570fe4d8';
+import { toWorld, streetAt, Batch, cyl, tor } from './world.js?v=1229990c';
 const { sin, cos, PI, min, max, abs, hypot, atan2 } = Math, $ = id => document.getElementById(id);
 export const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 export const WHO = { bakery: 'baker', grocery: 'grocer', post: 'mail keeper', restaurant: 'cook', sheriff: 'sheriff' }, FOUR = ['bakery', 'grocery', 'post', 'restaurant'];

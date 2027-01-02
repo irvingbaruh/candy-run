@@ -1,7 +1,7 @@
 // "The song of the bells": the bell tower forgot its song. Three music boxes in the streets still know a part of it each.
 import * as THREE from 'three';
-import { toWorld, Batch, box, sph, cyl, tor, caneGeo, gumdrop, heartStar, G } from './world.js?v=570fe4d8';
-import { gate, own as mine, places, badge, word, mix, WHO, FOUR } from './parts.js?v=570fe4d8';
+import { toWorld, Batch, box, sph, cyl, tor, caneGeo, gumdrop, heartStar, G } from './world.js?v=1229990c';
+import { gate, own as mine, places, badge, word, mix, WHO, FOUR } from './parts.js?v=1229990c';
 const { sin, cos, PI, min, max, abs, hypot, atan2 } = Math, $ = id => document.getElementById(id);
 const BELL = [['#ff4a6e', 523], ['#ff9a2e', 587], ['#ffd02e', 659], ['#4fcf5a', 784], ['#3fa8f5', 880]], SIGN = { star: '★', heart: '♥', moon: '☾' }, SC = { star: '#ffb52e', heart: '#ff4f8c', moon: '#7a5cf0' };
 

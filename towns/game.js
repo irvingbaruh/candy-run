@@ -1,23 +1,23 @@
 // Squizy Sweet Towns: player, camera, quest, rooms, tube ride.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { AT } from './data.js?v=570fe4d8';
-import { Hero, IDS, loadSheet, loadAll, sheetsOf, onLoad, heroTime } from './hero.js?v=570fe4d8';
-import { creator, worldMap, N as TOWNS } from './menu.js?v=570fe4d8';
-import { themeOf } from './themes.js?v=570fe4d8';
-import { VOICES, SAY } from './voice.js?v=570fe4d8';
-import { caseKit, caseLines, snowLines } from './case.js?v=570fe4d8';
-import { timeKit, timeLines } from './time.js?v=570fe4d8';
-import { followKit, followLines, COOK, COOK2 } from './follow.js?v=570fe4d8';
-import { lieKit, lieLines, KING } from './liar.js?v=570fe4d8';
-import { photoKit } from './photo.js?v=570fe4d8';
-import { songKit } from './song.js?v=570fe4d8';
-import { shadowKit } from './shadow.js?v=570fe4d8';
-import { paintKit } from './paint.js?v=570fe4d8';
-import { track, runaway } from './parts.js?v=570fe4d8';
-import { addr, keyTalk, keyGoal, thingMesh, emptyRoom, SEARCH } from './keys.js?v=570fe4d8';
-import { kit, drawPics, pic, hatMesh, TOOLS, HATS } from './tools.js?v=570fe4d8';
-import { makeLayout, buildTown, buildRoom, initMaterials, toWorld, toLocal, streetAt, groundY, atlasPlane, boardMat, Batch, Boards, donut, eggMesh, M, SHOPS, SPOTS, rng } from './world.js?v=570fe4d8';
+import { AT } from './data.js?v=1229990c';
+import { Hero, IDS, loadSheet, loadAll, sheetsOf, onLoad, heroTime } from './hero.js?v=1229990c';
+import { creator, worldMap, N as TOWNS } from './menu.js?v=1229990c';
+import { themeOf } from './themes.js?v=1229990c';
+import { VOICES, SAY } from './voice.js?v=1229990c';
+import { caseKit, caseLines, snowLines } from './case.js?v=1229990c';
+import { timeKit, timeLines } from './time.js?v=1229990c';
+import { followKit, followLines, COOK, COOK2 } from './follow.js?v=1229990c';
+import { lieKit, lieLines, KING } from './liar.js?v=1229990c';
+import { photoKit } from './photo.js?v=1229990c';
+import { songKit } from './song.js?v=1229990c';
+import { shadowKit } from './shadow.js?v=1229990c';
+import { paintKit } from './paint.js?v=1229990c';
+import { track, runaway } from './parts.js?v=1229990c';
+import { addr, keyTalk, keyGoal, thingMesh, emptyRoom, SEARCH } from './keys.js?v=1229990c';
+import { kit, drawPics, pic, hatMesh, TOOLS, HATS } from './tools.js?v=1229990c';
+import { makeLayout, buildTown, buildRoom, initMaterials, toWorld, toLocal, streetAt, groundY, atlasPlane, boardMat, Batch, Boards, donut, eggMesh, M, SHOPS, SPOTS, rng } from './world.js?v=1229990c';
 
 const $ = id => document.getElementById(id), { sin, cos, PI, abs, min, max, hypot, atan2, floor, exp } = Math;
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, wait = ms => new Promise(r => setTimeout(r, ms));
@@ -471,7 +471,7 @@ function tap(sx, sy) {
   if (g && gd < 90) walkTo(g.x, g.z);
 }
 $('jump').addEventListener('pointerdown', e => { e.preventDefault(); keys.Space = 1; }); for (const q of ['pointerup', 'pointercancel', 'pointerleave']) $('jump').addEventListener(q, () => keys.Space = 0);
-$('snd').onclick = () => { on = !on; save.snd = on ? 1 : 0; store(); audio(); if (out) out.gain.value = on ? .5 : 0; $('wave').style.opacity = on ? 1 : 0; }; $('wave').style.opacity = on ? 1 : 0;
+$('snd').onclick = () => { on = !on; save.snd = on ? 1 : 0; store(); audio(); if (out) out.gain.value = on ? .5 : 0; $('wave').style.opacity = on ? 1 : 0; $('hsnd').setAttribute('aria-pressed', on); }; $('wave').style.opacity = on ? 1 : 0; $('hsnd').setAttribute('aria-pressed', on); $('hsnd').onclick = () => $('snd').click();
 
 /* ---------- tools, chests, parcel ---------- */
 const route = (a, b) => { const o = { x: P.x, z: P.z }; P.x = a.x; P.z = a.z; const p = search(b.x, b.z, .75, (x, z) => openAt(x, z, .46) && !L.shops.some(s => { const l = toLocal(s, x, z); return abs(l.x) < s.hw + .7 && abs(l.z) < s.hd + 2.7; })) || []; Object.assign(P, o); return p; };
@@ -500,7 +500,8 @@ async function boot() {
   mode = 'menu'; $('home').hidden = false; loop(); $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500);
 }
 const paintPts = () => { $('pts').textContent = $('spc').textContent = save.pts; };
-function screen(id) { for (const k of ['home', 'pick']) $(k).hidden = k !== id; if (id !== 'map') wm.hide(); cam.clearViewOffset(); mode = id === 'pick' ? 'pick' : 'menu'; if (id === 'pick') { spin = 0; make.draw(); } if (id === 'map') wm.show(); if (id !== 'pick' && me.o.parent) me.o.parent.remove(me.o); }
+function playTx() { $('play').firstChild.nodeValue = save.made ? 'Continue' : 'Play'; $('playT').textContent = save.made ? `Town ${min(TOWNS, save.level)}` : ''; } playTx();
+function screen(id) { if (id === 'home') playTx(); for (const k of ['home', 'pick']) $(k).hidden = k !== id; if (id !== 'map') wm.hide(); cam.clearViewOffset(); mode = id === 'pick' ? 'pick' : 'menu'; if (id === 'pick') { spin = 0; make.draw(); } if (id === 'map') wm.show(); if (id !== 'pick' && me.o.parent) me.o.parent.remove(me.o); }
 let inTown = false;
 $('play').onclick = () => { audio(); SFX.door(); if (save.made) screen('map'); else screen('pick'); };
 $('pback').onclick = () => { SFX.hop(); screen(save.made ? 'map' : 'home'); }; $('sel').onclick = () => { if (!make.ready()) return; SFX.magic(); save.made = 1; store(); screen('map'); };

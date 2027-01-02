@@ -51,7 +51,7 @@ function setWorld(w) {
   if (world === w) return Promise.resolve(); world = w; const { d = '', r = '' } = WORLDS[w];
   return Promise.all(worldPics(w).map(load)).then(() => {
     if (world !== w) return;
-    $('bg').src = src('bg_' + w); $('far').style.backgroundImage = `url(${src('bg_' + w)})`;
+    $('bg').src = src('bg_' + w); $('home').style.backgroundImage = $('far').style.backgroundImage = `url(${src('bg_' + w)})`;
     const ly = (k, y = 176, h = 570) => `<img class="ly" src="${src(k)}" alt="" style="position:absolute;top:${y}px;height:${h}px">`;
     $('glass').innerHTML = ly('gb_' + w) + ly('rays') + ly(`drip${d}_b`) + ly('straw');
     $('front').innerHTML = ly('gf_' + w) + ly(`drip${d}_f`) + ly('ring' + r, 676, 96) + '<img class="mas" src="a/maskot.webp" alt="" style="position:absolute;left:44px;top:181px">';
@@ -275,8 +275,8 @@ function tips() {
 
 function fit() { for (const e of document.querySelectorAll('.gp,.gw,.gy')) { if (!e.offsetWidth) continue; e.style.fontSize = ''; const max = +e.dataset.max || 372; let z = parseFloat(getComputedStyle(e).fontSize); while (e.offsetWidth > max && z > 12) e.style.fontSize = --z + 'px'; } }
 // ---------- flow
-const SCR = ['home', 'levels', 'how', 'pause', 'end']; let paused = false;
-function show(id) { for (const s of SCR) $(s).hidden = s !== id; const m = id === 'home' || id === 'levels' || (id === 'how' && mode === 'home'); $('hud').hidden = m; $('me').hidden = m; if (id === 'levels') grid(); if (id === 'home') people(); fit(); }
+const SCR = ['home', 'mates', 'levels', 'how', 'pause', 'end']; let paused = false;
+function show(id) { for (const s of SCR) $(s).hidden = s !== id; const m = id === 'home' || id === 'mates' || id === 'levels' || (id === 'how' && mode === 'home'); $('hud').hidden = m; $('me').hidden = m; if (id === 'levels') grid(); if (id === 'home' || id === 'mates') people(); fit(); }
 function toHome(id = 'home') {
   mode = 'home'; paused = false; danger = false; straw = false; pieces.clear(); flies.length = 0; pair = null; tip(''); $('say').innerHTML = ''; SFX.ambient(0); SFX.mood(0); setWorld(LEVELS[nextLv() - 1].w).then(() => show(id)); show(id);
   const set = ['rygyrg', 'gyrpyr', 'prygrp', 'rgpyrg', 'yprgyp', 'gr ypr'], t = [0, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 0, 0]; let i = 0;
@@ -359,12 +359,12 @@ document.addEventListener('visibilitychange', () => document.hidden && pause());
 
 // ---------- buttons
 function grid() { const o = open(); $('grid').innerHTML = LEVELS.map((q, i) => `<button data-l="${i}" ${i < o ? '' : 'disabled'} aria-label="Level ${i + 1}, ${WORLDS[q.w].name}, ${save.stars[i] || 0} stars" style="background-image:url(a/th_${q.w}.webp)"><b>${i + 1}</b><i>${i < o ? [0, 1, 2].map(s => `<img src="${src(s < (save.stars[i] || 0) ? 'star1' : 'star0')}" alt="">`).join('') : '<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M6 10V8a6 6 0 0112 0v2h1a1 1 0 011 1v9a1 1 0 01-1 1H5a1 1 0 01-1-1v-9a1 1 0 011-1zm3 0h6V8a3 3 0 00-6 0z"/></svg>'}</i></button>`).join(''); }
-function people() { $('friends').innerHTML = PEOPLE.map(n => `<button data-n="${n}" aria-label="Friend ${PEOPLE.indexOf(n) + 1}" aria-pressed="${n === ME.n}"><i style="background-image:url(a/${n}_e.webp)"></i></button>`).join(''); $('play').textContent = save.stars.some(Boolean) ? 'Play level ' + nextLv() : 'Play'; }
+function people() { $('friends').innerHTML = PEOPLE.map(n => `<button data-n="${n}" aria-label="Friend ${PEOPLE.indexOf(n) + 1}" aria-pressed="${n === ME.n}"><i style="background-image:url(a/${n}_e.webp)"></i></button>`).join(''); $('play').innerHTML = save.stars.some(Boolean) ? `Continue<small>Level ${nextLv()}</small>` : 'Play'; $('bfi').style.backgroundImage = `url(a/${ME.n}_e.webp)`; }
 $('grid').onclick = e => { const b = e.target.closest('button'); if (b) begin(+b.dataset.l); };
 $('friends').onclick = e => { const b = e.target.closest('button'); if (!b) return; ME.n = save.me = b.dataset.n; keep(); SFX.coin(); SFX.vox('y', { gp: 0 }); people(); };
 let after = null; const how = f => { after = f; $('hok').textContent = f && mode === 'home' ? 'Let’s play!' : 'Got it'; show('how'); };
 $('play').onclick = () => { if (save.seen) return begin(nextLv() - 1); SFX.start(); how(() => begin(nextLv() - 1)); };
-$('blv').onclick = () => show('levels'); $('bhow').onclick = () => how(null); $('phow').onclick = () => how(() => show('pause'));
+$('blv').onclick = () => show('levels'); $('bfr').onclick = () => { SFX.tick(); show('mates'); }; $('bhow').onclick = () => how(null); $('phow').onclick = () => how(() => show('pause'));
 $('hok').onclick = () => { save.seen = 1; keep(); const f = after; after = null; f ? f() : show('home'); };
 for (const b of document.querySelectorAll('[data-go="home"]')) b.onclick = () => show('home');
 $('lvb').onclick = $('pau').onclick = pause; $('res').onclick = unpause; $('again').onclick = () => begin(lv); $('quit').onclick = $('back').onclick = () => toHome('levels');
@@ -372,7 +372,7 @@ $('lvb').onclick = $('pau').onclick = pause; $('res').onclick = unpause; $('agai
 const leave = e => { const r = e.currentTarget.getBoundingClientRect(); let solo = false; try { solo = sessionStorage.getItem('sq_solo') === 'fizz'; } catch { } if (window.SQW?.go && !solo) SQW.go('world', r.x + r.width / 2, r.y + r.height / 2); else toHome(); };
 $('exit').onclick = $('exit2').onclick = leave;
 $('next').onclick = e => begin(+e.currentTarget.dataset.go); $('more').onclick = e => resume(e.currentTarget.dataset.why); [0, 1, 2].forEach(i => $('t' + i).onclick = () => tool(i));
-{ const old = $('snd').onclick; $('snd').onclick = e => { old(e); $('snd').querySelector('.w').style.display = $('snd').getAttribute('aria-pressed') === 'true' ? '' : 'none'; }; }
+{ const old = $('snd').onclick; $('snd').onclick = e => { old(e); $('snd').querySelector('.w').style.display = $('snd').getAttribute('aria-pressed') === 'true' ? '' : 'none'; $('hsnd').setAttribute('aria-pressed', $('snd').getAttribute('aria-pressed')); }; $('hsnd').onclick = () => $('snd').click(); }
 document.head.insertAdjacentHTML('beforeend', '<style>@keyframes pop{0%{scale:0}60%{scale:1.2}100%{scale:1;opacity:1}}</style>');
 
 // ---------- start

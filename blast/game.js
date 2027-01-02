@@ -147,7 +147,7 @@ function reset(n) {
     bubble: null, ball: null, power: null, shake: 0, cakeShake: 0, endT: 0, winT: 0,
     nPack: 2.5, nPuff: 0, bubI: 0, lane: 2, taught: {}, hint: '', hintT: 0, dropped: 0,
   };
-  document.body.style.background = look().page;
+  document.body.style.background = look().page; $('home').style.backgroundImage = `url(${A[look().bg]})`;
 }
 const rnd = (a, b) => a + Math.random() * (b - a);
 function lane() { let i; do { i = Math.floor(Math.random() * 5); } while (i === G.lane); G.lane = i; return LANES[i]; }
@@ -775,8 +775,10 @@ let toastT = 0;
 function toast(tx) { const t = $('toast'); t.textContent = tx; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 1800); }
 
 // ---------- screens ----------
-function hideAll() { for (const id of ['menu', 'end', 'card', 'map']) $(id).hidden = true; $('toast').hidden = true; }
+function hideAll() { for (const id of ['home', 'how', 'end', 'card', 'map']) $(id).hidden = true; $('toast').hidden = true; }
 function showMap() { allOpen = owner(); hideAll(); reset(nowLevel()); $('map').hidden = false; paintMap(); }
+function paintHome() { const f = !save.stars.some(Boolean); $('play').disabled = false; $('play').innerHTML = f ? 'Play' : `Continue<small>Level ${nowLevel() + 1}</small>`; $('blv').hidden = f; }
+function showHome() { hideAll(); reset(nowLevel()); paintHome(); $('home').hidden = false; }
 const starRow = n => '<span>' + '★'.repeat(n) + '</span>' + '★'.repeat(3 - n);
 let picked = 0;
 function openCard(l) {
@@ -840,7 +842,7 @@ function release(id, p) {
 }
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); audioOn(); const p = point(e);
-  if (G.phase !== 'idle' && near(p, BTN_SOUND())) { muted = !muted; try { localStorage.setItem('sb_mute', muted ? '1' : '0'); } catch (x) {} return; }
+  if (G.phase !== 'idle' && near(p, BTN_SOUND())) { mute(!muted); return; }
   if (G.phase === 'play' && near(p, BTN_MAP())) { showMap(); return; }
   try { cv.setPointerCapture(e.pointerId); } catch (x) {}
   press(e.pointerId, p);
@@ -857,7 +859,11 @@ addEventListener('keydown', e => {
 });
 $('play').addEventListener('click', () => { audioOn(); showMap(); });
 $('toMap').addEventListener('click', showMap);
-$('title').addEventListener('click', () => { hideAll(); $('menu').hidden = false; });
+$('title').addEventListener('click', showHome);
+$('blv').addEventListener('click', () => { audioOn(); showMap(); });
+$('bhow').addEventListener('click', () => { $('how').hidden = false; }); $('hok').addEventListener('click', () => { $('how').hidden = true; });
+function mute(v) { muted = v; $('hsnd').setAttribute('aria-pressed', !v); try { localStorage.setItem('sb_mute', v ? '1' : '0'); } catch (x) {} }
+mute(muted); $('hsnd').addEventListener('click', () => { audioOn(); mute(!muted); });
 $('cGo').addEventListener('click', () => startLevel(picked));
 $('cX').addEventListener('click', () => { $('card').hidden = true; });
 addEventListener('resize', () => { resize(); if (!$('map').hidden) paintMap(); });
@@ -876,8 +882,8 @@ function boot(data) {
     const face = () => { myPic = offscreen(300, 500, g => { g.translate(150, 480); heroFrame(g, 'a', 0); }).toDataURL(); };
     face(); if (window.SQW?.hat?.()) SQW.hatKit().then(q => { hatKit = q; face(); if (!$('map').hidden) paintMap(); }).catch(() => {});
     const st = document.createElement('style'); st.textContent = `#way .hp{position:absolute;display:block;background-image:url(${A.harita});background-repeat:no-repeat;pointer-events:none}`; document.head.appendChild(st);
-    $('load').hidden = true; $('play').hidden = false;
-    if (data && data.G && data.G.queue) { G = data.G; $('menu').hidden = true; }
+    paintHome();
+    if (data && data.G && data.G.queue) { G = data.G; $('home').hidden = true; }
     requestAnimationFrame(frame);
   });
 }

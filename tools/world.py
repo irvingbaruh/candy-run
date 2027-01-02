@@ -66,6 +66,15 @@ def stamp():
                 return f'{m[1]}{src}?v={sq if src == "/world/sq.js" else digest([os.path.join(os.path.dirname(f), src)])}{m[3]}' \
                     if os.path.dirname(f) != d else f'{m[1]}{src}?v={sq if src == "/world/sq.js" else v}{m[3]}'
             write(f, re.sub(r'(<script[^>]*?\ssrc=")([^"?]+\.js)(?:\?v=[0-9a-f]+)?(")', ver, read(f)))
+HOME = os.path.join(ROOT, 'world', 'home.css'); KIT = os.path.join(ROOT, 'world', 'k', 'home')
+def home(g):   # ortak ana ekran: world/home.css oyunun sayfasına gömülür, görselleri a/sqh/ içine kopyalanır
+    p = os.path.join(ROOT, g, 'index.html'); t = read(p)
+    if 'class="sqh"' not in t: print(g, 'HATA: ortak ana ekran silinmiş (CLAUDE.md, "Ana ekran"). git diff ile bak, <section id="home"> bölümünü geri koy'); return 1
+    css = '<style id="sqhcss">' + re.sub(r'\n+', '\n', re.sub(r'/\*.*?\*/', '', read(HOME), flags=re.S)).strip() + '</style>'
+    t = re.sub(r'<style id="sqhcss">.*?</style>\n?', '', t, flags=re.S); write(p, t.replace('</head>', css + '\n</head>', 1))
+    d = os.path.join(ROOT, g, 'a', 'sqh'); os.makedirs(d, exist_ok=True)
+    for f in os.listdir(KIT): shutil.copy(os.path.join(KIT, f), d)
+    return 0
 HATS = {'racing', 'fizz', 'blast', 'towns', 'lava'}   # ortak dolaptaki şapkayı SQW.hatKit ile çizen oyunlar
 args = sys.argv[1:]
 if args[:1] == ['--yeni']: args = [add_game(args[1:])]
@@ -99,6 +108,7 @@ for g in args or [k for k in GAMES if k not in ('run', 'world')]:
             open(p, 'w', encoding='utf-8').write(t[:i] + line + t[i:]); print(g, 'game.js: ortak coin bağlandı')
     if g in HATS and 'hatKit' not in ''.join(read(f) for f in glob.glob(os.path.join(ROOT, g, '*.js'))):
         print(g, 'HATA: ortak şapka kodu silinmiş (eski dosyalar üstüne yazılmış). git diff ile bak, şapka satırlarını geri koy'); bad = 1
+    bad = home(g) or bad
     for f in ('manifest.webmanifest', 'icon-180.png', 'icon-192.png'):
         if not os.path.exists(os.path.join(ROOT, g, f)): print(g, 'HATA: eksik dosya', f); bad = 1
     print(g, 'tamam' if not bad else 'sorunlu')

@@ -1,7 +1,7 @@
 // "The lost colors": the whole town is gray. Red, yellow and blue ran away. Follow their drops, catch them, and mix the rainbow again.
 import * as THREE from 'three';
-import { toWorld, streetAt, Batch, box, sph, cyl, tor, G } from './world.js?v=570fe4d8';
-import { gate, own as mine, runaway, track, places, mix, FOUR, WHO } from './parts.js?v=570fe4d8';
+import { toWorld, streetAt, Batch, box, sph, cyl, tor, G } from './world.js?v=1229990c';
+import { gate, own as mine, runaway, track, places, mix, FOUR, WHO } from './parts.js?v=1229990c';
 const { sin, cos, PI, min, max, abs, hypot, atan2 } = Math, $ = id => document.getElementById(id);
 const TRIO = ['red', 'yellow', 'blue'], HEX = { red: '#ff2f4f', yellow: '#ffd21f', blue: '#2f8cff' }, POT = { r: HEX.red, y: HEX.yellow, b: HEX.blue };
 const MIX = { ry: ['orange', '#ff8a1f'], by: ['green', '#3fc24a'], br: ['purple', '#9a45e0'], rry: ['orange red', '#ff5a22'], ryy: ['honey yellow', '#ffb41f'], byy: ['lime green', '#a6dc2f'], bby: ['sea green', '#14b39a'], brr: ['berry red', '#d32a86'], bbr: ['violet', '#6a46e8'], bry: ['brown', '#8a5a3c'], r: ['red', HEX.red], y: ['yellow', HEX.yellow], b: ['blue', HEX.blue] };

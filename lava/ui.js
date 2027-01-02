@@ -132,7 +132,7 @@ function tapToday(e){const b=e.target.closest('[data-a]');if(!b||b.disabled)retu
  store();paintToday()}
 
 // ---------- ekranlar ----------
-function show(m){screen=m;for(const id of['home','help','pick','end'])$(id).hidden=id!=m;$('hud').hidden=m!='play';$('snd').hidden=m=='pick';$('hpurse').hidden=m!='home';$('shop').hidden=$('today').hidden=$('pause').hidden=true;clearInterval(tick);
+function show(m){screen=m;for(const id of['home','help','pick','end'])$(id).hidden=id!=m;$('hud').hidden=m!='play';$('snd').hidden=m!='play';$('shop').hidden=$('today').hidden=$('pause').hidden=true;clearInterval(tick);
  if(m=='home'){$('todayBtn').classList.toggle('dot',day.left()>0);purses()}}
 function home(){hooks.stop();show('home')}
 function paintPick(){const n=who(),pi=PARTS.indexOf(tab);ME.n=n;
@@ -155,10 +155,11 @@ function init(h){hooks=h;
  $('sws').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;if(v)LOOK[tab]=v;else delete LOOK[tab];ver++;SFX.tick();paintPick()};
  $('go').onclick=()=>{SFX.start();show('pick');paintPick()};
  $('sel').onclick=()=>{LOOK.name=$('nm').value.trim();ls('sl_look',LOOK);SFX.start();SFX.goal();SFX.vox('y',{n:who(),gp:0});$('sel').disabled=true;loadChar(who()).then(()=>{$('sel').disabled=false;hooks.play()})};
+ const snd=()=>$('hsnd').setAttribute('aria-pressed',$('snd').getAttribute('aria-pressed'));$('hsnd').onclick=()=>{$('snd').click();snd()};new MutationObserver(snd).observe($('snd'),{attributes:true,attributeFilter:['aria-pressed']});snd();
  $('how').onclick=()=>{SFX.start();show('help')};$('ok').onclick=$('pback').onclick=()=>{SFX.tick();show('home')};
  $('back').onclick=()=>{SFX.tick();hooks.pause(true)};$('pgo').onclick=()=>{SFX.tick();hooks.pause(false)};$('pre').onclick=()=>{SFX.tick();hooks.restart()};
  $('ehome').onclick=$('pmenu').onclick=()=>{SFX.tick();home()};$('again').onclick=()=>{SFX.start();hooks.play()};
- $('shopBtn').onclick=$('hpurse').onclick=()=>{SFX.start();SFX.pop();$('snote').textContent='';loadChar(who()).then(()=>pic('ptero0')).then(()=>{$('shop').hidden=false;paintShop();$('shop').querySelector('.sc').scrollTop=0})};
+ $('shopBtn').onclick=()=>{SFX.start();SFX.pop();$('snote').textContent='';loadChar(who()).then(()=>pic('ptero0')).then(()=>{$('shop').hidden=false;paintShop();$('shop').querySelector('.sc').scrollTop=0})};
  $('todayBtn').onclick=()=>{SFX.start();SFX.pop();fresh=null;$('today').hidden=false;paintToday();clearInterval(tick);tick=setInterval(count,20000)};
  $('shopb').onclick=buy;$('todayb').onclick=tapToday;
  const close=()=>{$('shop').hidden=$('today').hidden=true;clearInterval(tick);$('todayBtn').classList.toggle('dot',day.left()>0)};

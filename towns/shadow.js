@@ -1,7 +1,7 @@
 // "The shadow clock": an icicle stands in the street like the hand of a clock. Turn the sun to the right hour, and its shadow points to the gold.
 import * as THREE from 'three';
-import { toWorld, streetAt, Batch, box, sph, cyl, tor, heartStar, G } from './world.js?v=570fe4d8';
-import { gate, own as mine, mix, WHO, FOUR, NUM } from './parts.js?v=570fe4d8';
+import { toWorld, streetAt, Batch, box, sph, cyl, tor, heartStar, G } from './world.js?v=1229990c';
+import { gate, own as mine, mix, WHO, FOUR, NUM } from './parts.js?v=1229990c';
 const { sin, cos, PI, min, max, abs, hypot, atan2 } = Math, $ = id => document.getElementById(id), TAU = PI * 2;
 const DOES = { bakery: 'the baker opens the door', post: 'the letters fly out', restaurant: 'the soup is ready', grocery: 'the grocer counts the cookies' }, RH = 2.75, TALL = 3.35;
 const o12 = h => (h + 23) % 12 + 1;

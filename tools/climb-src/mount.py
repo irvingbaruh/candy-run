@@ -1,11 +1,11 @@
-exec(open('bake.py').read())
+exec(open('bake2.py').read())
 TOP=L['top'];Zs=lambda v:(v+0)/cT   # v ~ z*cosT + y*sinT; y=-r
 DZ=.0145;R0=3.55
+ZT=(TOP+.2)/cT+.1
 def rad(z):
-    r=R0-.35*(z/120)+.0;t=np.clip((z-(ZT-11))/11,0,1);return r*(1-t**1.7)**.72
-ZT=(TOP+1.2+R0*.0)/cT+.1
+    r=R0-.35*(z/120);t=np.clip((z-(ZT-7))/7,0,1);r=r*(1-.36*t**1.6);return r*np.sqrt(np.clip(1-np.clip((z-(ZT-.75))/.75,0,1)**2,0,1))
 nz=int((ZT+3)/DZ);z=np.linspace(-3,ZT*.99995,nz);nu=800;th=np.linspace(-1.75,1.75,nu);Rm=3.3;FL=.7
-NP='hf.npz'
+NP='hf2.npz'
 def n2v(z,th):y=-rad(z)*np.cos(th)*FL;return z*cT+y*sT
 def uv2(u,v):   # oyun (u,v) -> (th,z)
     zz=v/cT+R0*FL*sT/cT
@@ -24,22 +24,43 @@ if not os.path.exists(NP):
         else:a=a[:nz,:nu]
         return a/a.std()
     Z=z[:,None].astype(np.float32);T=th[None].astype(np.float32);fade=sm((ZT-Z)/1.5)
-    d=(noise(1.1/cell,1)*.15+noise(.45/cell,2)*.05)*fade+noise(.10/cell,3)*.012+noise(.045/cell,4)*.007
+    d=(noise(1.5/cell,1)*.16+noise(.5/cell,2)*.03)*fade+noise(.13/cell,3)*.006
     CV=[L['nodes'][i]['v'] for i in L['camps']];zc=[uv2(0,v-.25)[1] for v in CV]
-    choc=sm((Z-zc[2])/.1+.5)*(1-sm((Z-zc[4])/.1+.5));ice=sm((Z-zc[4])/.1+.5)
-    band=sm(.5+.9*np.sin(Z*1.5+noise(1./cell,5)*.5));A=np.array((.9,.84,.9));B=np.array((1.06,1.05,1.05));shade=(A+(B-A)*band[...,None]).astype(np.float32)
-    # buz çatlakları
-    r1=np.random.default_rng(9).standard_normal((nz,nu)).astype(np.float32);ck=gaussian_filter(r1,(.045/cell,.2/cell));ck/=ck.std();pt=noise(.6/cell,8);ck=sm((ck-1.35-.5*(pt<0))/.35)*ice;d=d-ck*.07;shade*=(1-.4*ck)[...,None]
+    zi=(np.arange(nz)*(z[1]-z[0])-3)[:,None].astype(np.float32);X=(th*Rm)[None].astype(np.float32)+noise(.9/cell,31)*.10;Y=Z+noise(.9/cell,32)*.09
+    def vor(cw,ch,sd):
+        gx=np.floor(X/cw).astype(np.int32);gy=np.floor(Y/ch).astype(np.int32);rg=np.random.default_rng(sd);NJ=int((ZT+12)/ch)+8;NI=64;jx=rg.uniform(.12,.88,(NJ,NI)).astype(np.float32);jy=rg.uniform(.12,.88,(NJ,NI)).astype(np.float32)
+        f1=np.full((nz,nu),9e9,np.float32);f2=f1.copy();idx=np.zeros((nz,nu),np.int32);cx=np.zeros((nz,nu),np.float32);cy=cx.copy()
+        for a_ in(-1,0,1):
+            for b_ in(-1,0,1):
+                i=(gx+a_+32)%NI;j=np.clip(gy+b_+int(5/ch)+2,0,NJ-1);px=(gx+a_+jx[j,i])*cw;py=(gy+b_+jy[j,i])*ch;q=np.hypot((X-px)/cw,(Y-py)/ch)*min(cw,ch)
+                m=q<f1;f2=np.where(m,f1,np.minimum(f2,q));idx=np.where(m,j*NI+i,idx);cx=np.where(m,px,cx);cy=np.where(m,py,cy);f1=np.where(m,q,f1)
+        R_=np.random.default_rng(sd+1);n=NJ*NI;return f1,f2-f1,X-cx,Y-cy,R_.random(n).astype(np.float32)[idx],R_.uniform(-1,1,n).astype(np.float32)[idx],R_.uniform(-1,1,n).astype(np.float32)[idx],R_.random(n).astype(np.float32)[idx]
+    def rock(cw,ch,sd,off,tilt,bev,gr):
+        f1,e,x_,y_,o,tx,ty,cc=vor(cw,ch,sd);k=sm(e/bev);return (off*o+tilt*(tx*x_+ty*y_)+.05)*k-gr*(1-sm(e/.13)),cc,1-sm(e/.16)
+    def bars(w,h,sd):
+        rw=np.floor(Y/h).astype(np.int32);xx=X/w+.5*(rw%2);cl_=np.floor(xx).astype(np.int32);fx=np.minimum(xx-cl_,1-(xx-cl_))*w;fy=np.minimum(Y/h-rw,1-(Y/h-rw))*h;e=np.minimum(fx,fy);R_=np.random.default_rng(sd);T_=R_.random(4096).astype(np.float32);hh=((rw*131+cl_*977)%4096);o=T_[hh];c2=T_[(hh*7+13)%4096]
+        return .36*o*sm(e/.07)+.085*np.clip((e-.03)/.17,0,1)-.10*(1-sm(e/.05)),c2,1-sm(e/.08)
+    w1=1-sm((Z-zc[1])/.1+.5);w2=sm((Z-zc[1])/.1+.5)*(1-sm((Z-zc[2])/.1+.5));w3=sm((Z-zc[2])/.1+.5)*(1-sm((Z-zc[3])/.1+.5));w4=sm((Z-zc[3])/.1+.5)*(1-sm((Z-zc[4])/.1+.5));ice=sm((Z-zc[4])/.1+.5);choc=w3+w4
+    r1,c1,g1=rock(1.75,1.25,41,.34,.16,.34,.07);r2,c2,g2=rock(1.25,1.75,51,.38,.2,.24,.08);r3,c3,g3=bars(1.18,.84,61);r4,c4,g4=bars(.98,1.12,71)
+    f1,e5,x5,y5,o5,_,_,c5=vor(2.3,1.9,81);r5=.42*np.sqrt(np.clip(1-(f1/1.25)**2,0,1))*(.6+.5*o5);g5=1-sm(e5/.3)
+    mel=sm((noise(1.3/cell,33)-.55)/.35);   # eriyip düzleşmiş çikolata
+    r3=r3*(1-mel)+.24*mel;r4=r4*(1-mel)+.24*mel;g3=g3*(1-mel);g4=g4*(1-mel)
+    d=d+(w1*r1+w2*r2+w3*r3+w4*r4)*fade+ice*r5*fade
+    def P3(a_,b_,c_):return [np.array(srgb(q),np.float32) for q in(a_,b_,c_)]
+    def tone(pal,t):t=t[...,None];return np.where(t<.5,pal[0]+(pal[1]-pal[0])*t*2,pal[1]+(pal[2]-pal[1])*(t*2-1))
+    shade=w1[...,None]*tone(P3('#f58bb4','#fba6c6','#ffc6da'),c1)+w2[...,None]*tone(P3('#6fcfae','#8fdfc0','#c0f2d8'),c2)+w3[...,None]*tone(P3('#7c4424','#945530','#ad6c40'),c3)+w4[...,None]*tone(P3('#4a2617','#5f3320','#74432b'),c4)+ice[...,None]*tone(P3('#a3a4f2','#b9b4f8','#d6ccff'),c5*.6+.4*sm(noise(.8/cell,34)*.5+.5))
+    gv=w1*g1+w2*g2+w3*g3+w4*g4+ice*g5*.5;shade=shade*(1-.2*gv)[...,None]
+    shade=shade.astype(np.float32)
     cav=np.zeros((nz,nu),np.float32);rr=rad(z)
-    HO=[(n['u'],n['v'],.66,.54) for n in L['nodes'] if n['k'] not in('camp','donut')]+[(2.3,34.78,.72,.66)]
+    HO=[(n['u'],n['v']-.03,.78,.44) for n in L['nodes'] if n['k'] not in('camp','donut','drop','jelly')]+[(L['chest']['u'],L['chest']['v'],.74,.64)]
     for x,y,a,b in HO:
         t,zz=uv2(x,y);r=float(rad(np.array(zz)));i0=int((zz-1.3+3)/(z[1]-z[0]));i1=int((zz+1.3+3)/(z[1]-z[0]));s=slice(max(0,i0),i1);zl=z[s][:,None]
         du=(np.sin(T)-math.sin(t))*r;dv=(zl-zz);an=np.arctan2(dv,du);rho=np.hypot(du/a,dv/b)*(1+.05*np.sin(3*an+x)+.03*np.sin(5*an+y));k=sm((1.14-rho)/.34)
         d[s]+=(-1.0*k+.09*np.exp(-((rho-1.17)/.16)**2)).astype(np.float32);cav[s]=np.maximum(cav[s],sm((1.08-rho)/.2))
-    shade*=(1-.3*cav)[...,None]
+    shade*=(1-.42*cav)[...,None]
     M=np.zeros((nz,nu),bool);gl=np.zeros((nz,nu,4),np.float32);x=th*Rm
-    def glz(zz):return ('#f3e6dc',.5) if zz<zc[1]-1 else ('#9fe4cc',.55) if zz<zc[2]-1 else ('#47210f',.72) if zz<zc[4]-1 else ('#eef0fa',.5) if zz<zc[4]+15 else ('#f6ece6',.5)
-    LE=[(q,75,.42) for q in zc]+[(zc[0]+9.6,55,.3),(zc[1]+6.1,55,.3),(zc[1]+15.5,60,.3),(zc[2]+12.2,50,.28),(zc[3]+17,55,.3)]
+    def glz(zz):return ('#fff0e0',.55) if zz<zc[1]-1 else ('#ff86b4',.62) if zz<zc[2]-1 else ('#f5a930',.72) if zz<zc[3]-1 else ('#ee3f78',.7) if zz<zc[4]-1 else ('#f4f5ff',.55) if zz<zc[4]+15 else ('#fff3ea',.55)
+    LE=[(q,70,.8) for q in zc]+[(zc[0]+9.2,45,.26),(zc[1]+7.1,50,.28),(zc[1]+16.5,45,.28),(zc[2]+12.6,45,.28),(zc[3]+15.2,50,.3)]
     LE.sort();edges=[-9]+[ (LE[i][0]+LE[i+1][0])/2 for i in range(len(LE)-1)]+[1e9]
     for (zl,ln,step),e0,e1 in zip(LE,edges,edges[1:]):
         h,g=glz(zl+.1);w=((z>=e0)&(z<e1));gl[w]=(*srgb(h),g)
@@ -48,9 +69,9 @@ if not os.path.exists(NP):
         while p<x[-1]:
             wd=r0.uniform(.2,.36);l=r0.uniform(.12,1)**1.3*ln/50;dr=np.maximum(dr,np.where(abs(x-p)<wd,l-wd+np.sqrt(np.maximum(0,wd**2-(x-p)**2)),0));p+=wd*r0.uniform(1.5,2.3)
         dr+=.16;s=slice(max(0,int((zl-4+3)/(z[1]-z[0]))),int((zl+2+3)/(z[1]-z[0])));Zl=z[s][:,None]
-        d[s]+=(step*sm((line-Zl)/.16+.5)-step*sm((line-Zl)/2.6)).astype(np.float32);M[s]|=(Zl<line+.24)&(Zl>line-dr)
+        line=zl+n1*(.02 if camp else .22);prof=step*sm((line-Zl)/.10+.5)*(1-sm((line-Zl-.34)/.75)) if camp else step*sm((line-Zl)/.16+.5)-step*sm((line-Zl)/1.9);d[s]=d[s]*(1-(.85*np.exp(-((line-Zl)/.9)**2) if camp else 0))+prof.astype(np.float32);M[s]|=(Zl<line+.24)&(Zl>line-dr)
     # zirve kreması
-    r0=np.random.default_rng(77);zcap=ZT-6.2;dr=np.zeros(nu);p=x[0]
+    r0=np.random.default_rng(77);zcap=ZT-3.4;dr=np.zeros(nu);p=x[0]
     while p<x[-1]:
         wd=r0.uniform(.2,.36)*1.1;l=r0.uniform(.1,1)**1.3*2.2;dr=np.maximum(dr,np.where(abs(x-p)<wd,l-wd+np.sqrt(np.maximum(0,wd**2-(x-p)**2)),0));p+=wd*r0.uniform(1.5,2.2)
     M|=Z>zcap-dr;gl[z>zcap-3]=(*srgb('#f6ece6'),.5)
@@ -64,7 +85,7 @@ if not os.path.exists(NP):
     np.savez(NP,d=d.astype(np.float32),shade=shade,al=al.astype(np.float32),gl=gl,cav=cav,dt=dt,choc=(choc*np.ones((1,nu))).astype(np.float32),ice=(ice*np.ones((1,nu))).astype(np.float32),flw=FLW,zc=np.array(zc))
     print('hf',nz,nu,cell)
 if __name__=='__main__' and len(sys.argv)>1:
-    Q=np.load(NP);Q={k:Q[k] for k in Q.files};setup(int(sys.argv[2]));os.makedirs('b',exist_ok=True)
+    Q=np.load(NP);Q={k:Q[k] for k in Q.files};setup(int(sys.argv[2]));os.makedirs('b2',exist_ok=True)
     M3=mat('mt',rough=.8,sss=.12);texmat3(M3);TH=1500;OV=24;WP=960
     def part(v0,v1):
         a=max(0,int((v0/cT+R0*FL*sT-1.2+3)/(z[1]-z[0])));b=min(nz,int((v1/cT+R0*FL*sT+1.5+3)/(z[1]-z[0])));s=slice(a,b);zl=z[s];Z,T=np.meshgrid(zl,th,indexing='ij');r=rad(zl)[:,None]
@@ -88,8 +109,8 @@ if __name__=='__main__' and len(sys.argv)>1:
     tiles=range(int(math.ceil((TOP+2.4)*PX/TH))) if sys.argv[1]=='all' else [int(x) for x in sys.argv[1].split(',')]
     for t in tiles:
         v0,v1=t*TH/PX-OV/PX,(t+1)*TH/PX+OV/PX
-        if os.path.exists(f'b/w{t}.png') and sys.argv[1]=='all':continue
-        ob=part(v0,v1);setcam(0,(v0+v1)/2,WP,TH+2*OV);f='/home/claude/cg/b/'
+        if os.path.exists(f'b2/w{t}.png') and sys.argv[1]=='all':continue
+        ob=part(v0,v1);setcam(0,(v0+v1)/2,WP,TH+2*OV);f='/home/claude/cg/b2/'
         if len(sys.argv)>3:sc.render.resolution_percentage=int(sys.argv[3])
         else:
             D,ok=depth(f+f'd{t}.exr',(v0+v1)/2);np.savez_compressed(f+f'd{t}.npz',D=D.astype(np.float32),ok=ok)

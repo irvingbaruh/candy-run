@@ -27,7 +27,7 @@ Köke `scene.js`, `ayar.js` koyma; Run dosyalarının yeri `run/`.
 Run (`run/`) ve platform (`index.html`, `world/`) doğrudan buradan geliştirilir. `sunucu/*.sql` dosyalarını canlı veritabanında
 kullanıcı onayı olmadan çalıştırma. Depo herkese açık: şifre, anahtar veya e-posta ekleme.
 
-**Climb:** kaynağı `tools/climb-src/`. Coin'i henüz ortak değil; `squizy.games` tablosuna `climb` eklenince `climb/index.html` içinde `ui.js`'ten önce `<script>window.CLIMB_WALLET=1</script>` yaz.
+**Climb:** kaynağı `tools/climb-src/`. `squizy.games` tablosunda (2 Ocak 2027). Coin'i henüz ortak değil: oyundaki "devam et" 50 coin ama 50 fiyat listesinde yok; Irving onaylayıp 50 eklenince `climb/index.html` içinde `ui.js`'ten önce `<script>window.CLIMB_WALLET=1</script>` yaz.
 
 **Sweet Strike:** kaynağı `tools/strike-src/` (derleme README'de); `strike/game.js` elle değiştirilmez. Coin'i kapalı: `sunucu/strike.sql` onaylanıp çalışınca `window.STRIKE_WALLET=1` yazılır.
 

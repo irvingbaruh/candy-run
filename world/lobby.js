@@ -13,7 +13,7 @@ $('snd').onclick=()=>{sound=!sound;ls('sq_snd',sound?1:0);paintSnd();beep(520)};
 
 // ---- oyun kartları: liste sq.js'ten gelir. Yeni oyun eklenince kart kendiliğinden çıkar
 // kapak: c/<oyun>-wide.jpg, yoksa /<oyun>/cover.jpg
-const IDS=Object.keys(GAMES).filter(g=>g!=='world'),grid=$('grid'),NEW=new Set(['lava','fizz','blast','climb']);
+const IDS=Object.keys(GAMES).filter(g=>g!=='world'),grid=$('grid'),NEW=new Set(['lava','fizz','blast','climb','strike']);
 const COV={},cover=(g,el)=>{const set=u=>{COV[g]=u;el.style.backgroundImage=`url(${u}),linear-gradient(160deg,${GAMES[g].c[0]},${GAMES[g].c[1]})`};if(COV[g])return set(COV[g]);
   const u=`/world/c/${g}-wide.jpg`,i=new Image();i.onload=()=>set(u);i.onerror=()=>set(`/${g}/cover.jpg`);i.src=u};
 // her oyunun ilerlemesi: yazı, oran (0..1, yoksa null), biten bölüm
@@ -24,6 +24,7 @@ const PROG={
   fizz(){const n=((ls('squizy_fizz')||{}).stars||[]).filter(Boolean).length;return{t:`Level ${Math.min(12,n+1)} of 12`,p:n/12,n}},
   blast(){const n=((ls('squizy_blast')||{}).stars||[]).filter(Boolean).length;return{t:`Level ${Math.min(15,n+1)} of 15`,p:n/15,n}},
   climb(){const n=Math.min(5,(ls('squizy_climb')||{}).level|0);return{t:`Peak ${Math.min(5,n+1)} of 5`,p:n/5,n}},
+  strike(){const n=((ls('squizy_strike')||{}).stars||[]).filter(Boolean).length;return{t:`Level ${Math.min(10,n+1)} of 10`,p:n/10,n}},
   lava(){return{t:'Jump the islands',p:null,n:0}}};
 const prog=g=>PROG[g]?PROG[g]():{t:'',p:null,n:0};
 const known=new Set([...Object.keys(PROG)]);

@@ -1,0 +1,13 @@
+// Leveller. secs: her kol çiftinden sonraki parça, '|' tüpe giriş (dünya değişir). worlds: tema sırası.
+// goal: boss (dev ayıyı devir), bears, strikes, lamps, letters, score. diff: 0 kolay, 1 zor.
+export const LEVELS=[
+ {n:'Candy Park',worlds:[0,1],secs:['keys','pins|','gateBig','carousel','boss'],hp:2,diff:0,goal:{t:'boss'},tip:'Hit the giant bear 2 times!',neu:'Learn the candy arms',x:[1600,2700],curve:[.58,62,0]},
+ {n:'Choco Hills',worlds:[1,7],secs:['slings','pins','gateBig','pins2|','garden','finish'],diff:.15,goal:{t:'bears',n:12},tip:'Knock down 12 bears',neu:'The star gate makes your ball BIG',x:[1900,2600],curve:[.66,70,8]},
+ {n:'Ice Slide',worlds:[2,0],secs:['garden','pins2','domes','pins|','keys','gateMulti','finish'],diff:.25,slip:1,goal:{t:'strikes',n:1},tip:'Make a STRIKE: all 10 bears in one pass',neu:'Slippery ice and 3 balls at once',x:[1900,2700],curve:[.5,54,0]},
+ {n:'Neon City',worlds:[3,2],secs:['garden','slings','sweeper','garden|','gateBig','boss'],hp:3,diff:.35,dark:1,goal:{t:'lamps',n:10},tip:'Light up 10 lamps in the dark, then beat the King Bear',neu:'It is dark. Watch the spinning arm!',x:[1500,2800],curve:[.7,66,10]},
+ {n:'Cookie Castle',worlds:[4,1],secs:['slings','hammers','pins','sweeper|','hammers','carousel','boss'],hp:3,diff:.45,move:1,goal:{t:'boss'},tip:'The King Bear moves! Hit him 3 times',neu:'Marshmallow hammers',x:[1700,2700],curve:[.6,58,4]},
+ {n:'Soda Falls',worlds:[5,7,2],secs:['garden','gateMulti','pins2|','bridge','pins|','domes','pinsMove','finish'],diff:.5,goal:{t:'bears',n:28},tip:'Knock down 28 bears',neu:'Windy bridge without rails',x:[2300,3300],curve:[.62,64,16]},
+ {n:'Jelly Jungle',worlds:[6,4],secs:['letters','bridge','lettersB','sweeper|','lettersA','lettersB','lettersC','finish'],diff:.55,goal:{t:'letters',n:6},tip:'Collect 6 letters: S Q U I Z Y',neu:'Letters on the road. Nudge to reach them!',x:[700,1300],curve:[.72,60,0]},
+ {n:'Gum Rush',worlds:[7,5,3],secs:['keys','slings','sweeper|','gateBig','hammers','pins|','bridge','garden','finish'],diff:.6,fast:1.18,time:45,goal:{t:'time'},tip:'Reach the end before the time is up',neu:'The clock is ticking',x:[1300,2200],curve:[.56,72,20]},
+ {n:'Midnight Factory',worlds:[1,3,6],secs:['hammers','pinsMove','gateMulti','pins2|','sweeper','pins|','bridge','pinsMove','carousel','finish'],diff:.75,dark:.6,goal:{t:'strikes',n:2},tip:'Make 2 STRIKES',neu:'The bears are moving',x:[2300,3600],curve:[.68,58,6]},
+ {n:'Grand Finale',worlds:[0,5,4,2,3],secs:['keys','sweeper','pinsMove|','bridge','gateMulti','hammers|','lettersB','pins2|','domes','garden','gateBig|','sweeper','boss'],hp:5,diff:.85,move:1.5,goal:{t:'boss'},tip:'The last King Bear: 5 hits!',neu:'Everything at once',x:[3300,4600],curve:[.64,66,12]}];

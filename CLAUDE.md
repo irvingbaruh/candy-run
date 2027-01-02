@@ -2,7 +2,7 @@
 
 Bu depodaki `main` dalı canlı sitedir: GoDaddy 5 dakikada bir çeker (squizy.playablecloud.com).
 
-Racing (`racing/`), Sweet Towns (`towns/`), Lava Jump (`lava/`), Sweet Blast (`blast/`) veya Climb (`climb/`) üzerinde bir değişiklik bitince,
+Racing (`racing/`), Sweet Towns (`towns/`), Lava Jump (`lava/`), Sweet Blast (`blast/`), Climb (`climb/`) veya Sweet Strike (`strike/`) üzerinde bir değişiklik bitince,
 artifact'ı yayınlamak yetmez. Aynı turda siteyi de güncelle:
 
 1. Değişen oyun dosyalarını ilgili klasöre koy (`icon-*.png` ve `manifest.webmanifest` dosyalarını silme).
@@ -28,6 +28,8 @@ Run (`run/`) ve platform (`index.html`, `world/`) doğrudan buradan geliştirili
 kullanıcı onayı olmadan çalıştırma. Depo herkese açık: şifre, anahtar veya e-posta ekleme.
 
 **Climb:** kaynağı `tools/climb-src/`. Coin'i henüz ortak değil; `squizy.games` tablosuna `climb` eklenince `climb/index.html` içinde `ui.js`'ten önce `<script>window.CLIMB_WALLET=1</script>` yaz.
+
+**Sweet Strike:** kaynağı `tools/strike-src/` (derleme README'de); `strike/game.js` elle değiştirilmez. Coin'i kapalı: `sunucu/strike.sql` onaylanıp çalışınca `window.STRIKE_WALLET=1` yazılır.
 
 **Ana ekran:** bütün oyunların giriş ekranı Run'la aynıdır (Irving'in isteği, 2 Ocak 2027). Tek kaynak `world/home.css`; `world.py` onu her oyunun `index.html`'ine gömer, `<style id="sqhcss">` içini elle değiştirme.
 Düzen: `<section id="home" class="sqw"><div class="sqh">` içinde `.sqh-l` (?), `.sqh-r` (ses), `.sqh-in` > `.sqh-logo` (maskot, logo, `<small>` "Ad. Kısa soru?"), `.sqh-pn` (4 figure), `.sqh-trio`, `.sqh-go` (Play; ilerleme varsa Continue ve küçük satır), `.sqh-row` (en çok 4 kısa düğme).

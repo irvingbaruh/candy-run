@@ -16,6 +16,7 @@ const GAMES=/*GAMES*/{
 "fizz":{"name":"Fizz","url":"/fizz/","c":["#ff8fc4","#d81e74"],"anchor":"play","plays":["play"],"pts":"#coins","saves":["squizy_fizz"],"desc":"Drop candy into a glass of soda, merge it up to a marshmallow and do not overflow."},
 "blast":{"name":"Sweet Blast","url":"/blast/","c":["#3ccf95","#0f7f5c"],"anchor":"play","plays":["cGo","again"],"saves":["squizy_blast"],"desc":"Throw candy at the jelly bears before they melt your five-layer cake."},
 "climb":{"name":"Climb","url":"/climb/","c":["#ff6a6a","#c21f3a"],"anchor":"go","plays":["sel","re2","re3"],"saves":["squizy_climb","squizy_climb_look"],"desc":"Climb a candy mountain hand over hand, smash, swing and throw your hook and reach the finish."},
+"strike":{"name":"Sweet Strike","url":"/strike/","c":["#a457ff","#5a1fb8"],"anchor":"go","plays":["play","again"],"saves":["squizy_strike"],"desc":"Roll a candy ball down a rainbow road, hit it with candy arms and knock down the jelly bears."},
 "world":{"name":"Squizy World","url":"/","c":["#ff7ac0","#7b2fc4"]}
 }/*END*/;
 const seg=location.pathname.split('/').filter(Boolean)[0]||'',me=GAMES[seg]?seg:'world';

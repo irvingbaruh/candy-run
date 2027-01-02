@@ -121,7 +121,9 @@ body:has(#home:not([hidden])) #snd{display:none}
 <div id="intro" class="scr ov" hidden><div class="panel"><div id="in" style="font-size:18px"></div><h2 id="it"></h2><div id="ib"></div><div id="ig"></div><p id="iw"></p><p id="ix"></p><button class="big" id="play">Start</button><br><button class="lnk" id="ibk">All levels</button></div></div>
 <div id="pause" class="scr ov" hidden><div class="panel"><h2>Paused</h2><button class="big" id="rs">Resume</button><br><button class="big" id="rt">Restart</button><br><button class="lnk" id="pm">All levels</button></div></div>
 <div id="end" class="scr ov" hidden><div class="panel"><h2 id="et"></h2><div id="es"></div><div id="ep"></div><div id="ec" hidden><img src="a/coin.webp" alt="Coins"><b></b></div><dl id="ed"></dl><button class="big" id="next">Next level</button><button class="big" id="again">Play again</button><br><button class="lnk" id="mp">All levels</button></div></div>
-<script>const $=i=>document.getElementById(i),ME={n:'boy'};</script>
+<script>const $=i=>document.getElementById(i),ME={n:'boy'};
+// 3D açılamazsa sonsuza kadar Loading'de kalma
+addEventListener('error',e=>{if(!window.__ready&&/webgl/i.test(e.message||'')){const g=$('go');g.textContent='No 3D here';g.style.fontSize='22px';$('lv').hidden=true}});addEventListener('unhandledrejection',e=>{if(!window.__ready&&/webgl/i.test(e.reason?.message||''))$('go').textContent='No 3D here'})</script>
 <script src="sfx.js?v=f9e8e73e"></script>
 <script type="module" src="game.js?v=f9e8e73e"></script>
 </body></html>
